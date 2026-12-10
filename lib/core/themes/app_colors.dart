@@ -5,7 +5,7 @@ class AppColors {
   AppColors._();
 
   /// 默认主题色。
-  static const Color seed = Color(0xFF673AB7);
+  static const Color seed = Color(0xFF4FC3F7);
 
   /// 酷安品牌绿，社区相关卡片用它做点缀色。
   static const Color coolapk = Color(0xFF11B36E);
