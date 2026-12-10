@@ -194,7 +194,8 @@ jobs:
           echo "::group::architecture"
           file "$new" || true
           echo "::endgroup::"
-          # 仓库内预编译库目前仍是旧符号，重编后需要用产物替换它。
+          # 仓库内预编译库已是新符号（提交 8b500b8）。
+          # 两者哈希不一致不代表错（工具链或依赖微调都会变），但需要人看一眼。
           echo "::group::sha256"
           sha256sum "$old" "$new"
           echo "::endgroup::"
@@ -216,5 +217,6 @@ jobs:
             echo "- 产物: \`${{ steps.artifact.outputs.path }}\`"
             echo
             echo "本 workflow **不改动源码**，只确认工具链可用并产出新符号的 .so。"
-            echo "通过后下载 \\`vrext-rebuilt\\` 产物，替换仓库内旧符号的预编译库。"
+            echo "仓库内预编译库已是新符号（提交 8b500b8）；"
+            echo "若两者哈希不一致，请人工确认差异后决定是否替换。"
           } >> "$GITHUB_STEP_SUMMARY"
