@@ -129,6 +129,8 @@
   "aiBaseUrlHint": "https://api.deepseek.com/v1",
   "aiApiKey": "API Key",
   "aiApiKeyHint": "sk-...",
+  "aiApiKeyBuiltinHint": "Leave blank to use the built-in key",
+  "aiApiKeyBuiltinNote": "A built-in key is included and works out of the box. Entering your own key overrides it; clearing the field restores the default.",
   "aiApiType": "Protocol",
   "aiModelName": "Model",
   "aiModelHint": "Fetch the model list first",

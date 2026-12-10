@@ -16,13 +16,23 @@ part 'ai_config_query_provider.g.dart';
 /// AI 配置列表与当前启用项。
 @immutable
 class AiConfigState {
-  const AiConfigState({required this.configs, required this.currentId});
+  const AiConfigState({
+    required this.configs,
+    required this.currentId,
+    this.builtinUserApiKey = '',
+  });
 
   /// 全部配置，按存储顺序排列。
   final List<AiConfig> configs;
 
   /// 当前启用的配置 id，未设置时为空串。
   final String currentId;
+
+  /// 用户在内置配置里保存的 API Key 原始值（未回退构建期默认值）。
+  ///
+  /// [configs] 里内置配置的 `apiKey` 是合并后的有效值，构建期默认值也在里面；
+  /// 编辑页要拿这个原始值，否则会把默认 Key 当成用户输入回写进安全存储。
+  final String builtinUserApiKey;
 
   /// 当前启用的配置，未匹配到时回退到首项。
   AiConfig? get current {
@@ -71,8 +81,12 @@ Future<AiConfigState> aiConfig(Ref ref) async {
   final String storedId = await repository.readCurrentId();
 
   // 内置配置不落用户列表，读取时拼在最前，保证列表永远至少有一项。
+  // 用户保存的 Key 为空时，buildBuiltinAiConfig 会回退到构建期默认值。
+  final String builtinUserApiKey = await repository.readApiKey(
+    builtinAiConfigId,
+  );
   final AiConfig builtin = buildBuiltinAiConfig(
-    apiKey: await repository.readApiKey(builtinAiConfigId),
+    apiKey: builtinUserApiKey,
     modelName: await repository.readBuiltinModel(),
     apiType: AiApiType.fromName(await repository.readBuiltinApiTypeName()),
   );
@@ -81,12 +95,15 @@ Future<AiConfigState> aiConfig(Ref ref) async {
     ...stored.where((AiConfig config) => !isBuiltinAiConfig(config)),
   ];
 
-  final String currentId = configs.any(
-    (AiConfig config) => config.id == storedId,
-  )
+  final String currentId =
+      configs.any((AiConfig config) => config.id == storedId)
       ? storedId
       : configs.first.id;
-  return AiConfigState(configs: configs, currentId: currentId);
+  return AiConfigState(
+    configs: configs,
+    currentId: currentId,
+    builtinUserApiKey: builtinUserApiKey,
+  );
 }
 
 /// AI 是否可用（首页状态卡与底栏共用）。

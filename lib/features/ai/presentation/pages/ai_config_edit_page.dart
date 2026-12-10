@@ -49,6 +49,16 @@ class AiConfigEditPage extends HookConsumerWidget {
     final bool isCurrent =
         existing != null && configState?.currentId == existing.id;
 
+    // 内置配置在输入框里只展示用户自己保存的 Key，不展示构建期默认值：
+    // 默认 Key 一旦填进输入框，保存时就会被写回安全存储，
+    // 既违反「默认 Key 不落盘」的约束，也会让用户分不清用的是哪个 Key。
+    final String storedApiKey = isBuiltinEditing
+        ? (configState?.builtinUserApiKey ?? '')
+        : (existing?.apiKey ?? '');
+
+    // 内置渠道构建期已注入默认 Key 时，空白 Key 是合法输入（表示沿用默认）。
+    final bool builtinKeyOptional = isBuiltinEditing && builtinApiKeyAvailable;
+
     // 已保存的配置才需要底部操作；内置配置只能「设为当前」，不能删除。
     final bool showFooterActions =
         existing != null && (!isCurrent || !isBuiltinEditing);
@@ -60,7 +70,7 @@ class AiConfigEditPage extends HookConsumerWidget {
       text: existing?.apiUrl ?? '',
     );
     final TextEditingController apiKeyController = useTextEditingController(
-      text: existing?.apiKey ?? '',
+      text: storedApiKey,
     );
     final TextEditingController maxTokensController = useTextEditingController(
       text: (existing?.maxToken ?? 0) > 0 ? '${existing!.maxToken}' : '',
@@ -102,21 +112,28 @@ class AiConfigEditPage extends HookConsumerWidget {
     useEffect(() {
       final AiConfig? config = existing;
       if (config == null) return null;
-      if (config.apiKey.isNotEmpty && apiKeyController.text != config.apiKey) {
-        apiKeyController.text = config.apiKey;
+      if (storedApiKey.isNotEmpty && apiKeyController.text != storedApiKey) {
+        apiKeyController.text = storedApiKey;
       }
       if (config.modelName.isNotEmpty && model.value != config.modelName) {
         model.value = config.modelName;
       }
       if (config.apiType != apiType.value) apiType.value = config.apiType;
       return null;
-    }, <Object?>[existing?.apiKey, existing?.modelName, existing?.apiType]);
+    }, <Object?>[storedApiKey, existing?.modelName, existing?.apiType]);
 
     void clearFieldError(String key) {
       if (!errors.value.containsKey(key)) return;
       errors.value = <String, String>{...errors.value}..remove(key);
     }
 
+    /// 当前输入框内容是否为空（内置渠道空白时表示沿用默认 Key）。
+    bool keyFieldEmpty() => apiKeyController.text.trim().isEmpty;
+
+    /// 用于请求的配置：内置渠道在这里合并构建期默认 Key。
+    ///
+    /// 只用于拉模型、测试等发请求的场景；落盘走 [buildStoredConfig]，
+    /// 避免默认 Key 被写进安全存储。
     AiConfig buildConfig() => isBuiltinEditing
         ? buildBuiltinAiConfig(
             apiKey: apiKeyController.text.trim(),
@@ -134,6 +151,18 @@ class AiConfigEditPage extends HookConsumerWidget {
                 double.tryParse(temperatureController.text.trim()) ?? -1,
             apiType: apiType.value,
           );
+
+    /// 用于落盘的配置：内置渠道不合并构建期默认 Key。
+    ///
+    /// 输入框留空就写空串，运行时由查询侧回退到默认 Key。
+    AiConfig buildStoredConfig() => isBuiltinEditing
+        ? buildBuiltinAiConfig(
+            apiKey: apiKeyController.text.trim(),
+            modelName: model.value.trim(),
+            apiType: apiType.value,
+            resolveDefaultKey: false,
+          )
+        : buildConfig();
 
     String describeError(AiRequestException error) {
       final int? code = error.statusCode;
@@ -160,7 +189,7 @@ class AiConfigEditPage extends HookConsumerWidget {
         };
         return false;
       }
-      if (apiKeyController.text.trim().isEmpty) {
+      if (keyFieldEmpty() && !builtinKeyOptional) {
         errors.value = <String, String>{
           ...errors.value,
           'key': l10n.aiFieldRequired,
@@ -218,7 +247,7 @@ class AiConfigEditPage extends HookConsumerWidget {
           nextErrors['url'] = l10n.aiInvalidUrl;
         }
       }
-      if (apiKeyController.text.trim().isEmpty) {
+      if (keyFieldEmpty() && !builtinKeyOptional) {
         nextErrors['key'] = l10n.aiFieldRequired;
       }
       errors.value = nextErrors;
@@ -246,7 +275,7 @@ class AiConfigEditPage extends HookConsumerWidget {
         );
         if (!context.mounted) return;
 
-        await ref.read(aiConfigActionsProvider).save(buildConfig());
+        await ref.read(aiConfigActionsProvider).save(buildStoredConfig());
         ToastMessage.success(l10n.aiSaveSuccess);
         if (context.mounted) context.pop();
       } catch (error) {
@@ -304,7 +333,7 @@ class AiConfigEditPage extends HookConsumerWidget {
 
     /// 打开测试窗口；先做最基本的完整性检查。
     void handleTest() {
-      if (apiKeyController.text.trim().isEmpty) {
+      if (keyFieldEmpty() && !builtinKeyOptional) {
         errors.value = <String, String>{
           ...errors.value,
           'key': l10n.aiFieldRequired,
@@ -407,11 +436,37 @@ class AiConfigEditPage extends HookConsumerWidget {
         AiTextField(
           controller: apiKeyController,
           label: l10n.aiApiKey,
-          hint: l10n.aiApiKeyHint,
+          hint: builtinKeyOptional
+              ? l10n.aiApiKeyBuiltinHint
+              : l10n.aiApiKeyHint,
           obscure: true,
           errorText: errors.value['key'],
           onChanged: (String _) => clearFieldError('key'),
         ),
+        if (builtinKeyOptional) ...<Widget>[
+          SizedBox(height: 8.h),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Icon(
+                Icons.verified_user_outlined,
+                size: 14.sp,
+                color: context.colorScheme.onSurfaceVariant,
+              ),
+              SizedBox(width: 6.w),
+              Expanded(
+                child: Text(
+                  l10n.aiApiKeyBuiltinNote,
+                  style: TextStyle(
+                    fontSize: 11.5.sp,
+                    height: 1.4,
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
         SizedBox(height: 14.h),
         apiTypeField,
       ],

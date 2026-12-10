@@ -404,6 +404,14 @@
   "@aiApiKeyHint": {
     "description": "AI 服务密钥示例"
   },
+  "aiApiKeyBuiltinHint": "留空则使用内置 Key",
+  "@aiApiKeyBuiltinHint": {
+    "description": "内置渠道已注入默认 Key 时，输入框的占位提示"
+  },
+  "aiApiKeyBuiltinNote": "已内置默认 Key，可直接使用。填写自己的 Key 会覆盖它，清空则恢复默认。",
+  "@aiApiKeyBuiltinNote": {
+    "description": "内置渠道默认 Key 的说明，不展示 Key 本身"
+  },
   "aiApiType": "接口类型",
   "@aiApiType": {
     "description": "AI 接口协议类型"
