@@ -23,7 +23,7 @@ $OutputEncoding = [System.Text.Encoding]::UTF8
 $PIGEON_DIR = "lib/pigeons"
 $DART_OUT_DIR = "lib/generated"
 $KOTLIN_SRC_ROOT = "android/app/src/main/kotlin"
-$BASE_PACKAGE = "org.supass.ai_su_pass"
+$BASE_PACKAGE = "com.huli.aisupass"
 
 if (-not (Test-Path $PIGEON_DIR -PathType Container)) {
     Write-Host ">>> Contract dir not found: $PIGEON_DIR" -ForegroundColor Red

@@ -43,10 +43,10 @@ foreach(ko IN LISTS KO_FILES)
     endif()
     file(READ "${ko}" ko_hex HEX)
     string(TOLOWER "${ko_hex}" ko_hex)                                              # file(READ HEX) 输出大写，统一转小写
-    string(FIND "${ko_hex}" "6f72672e7375706173732e61695f73755f70617373" hit_ours)  # "org.supass.ai_su_pass"
+    string(FIND "${ko_hex}" "636f6d2e68756c692e6169737570617373" hit_ours)  # "com.huli.aisupass"
     string(FIND "${ko_hex}" "64662e726f6f74" hit_stale)                              # "df.root"
     if(hit_ours EQUAL -1)
-        message(FATAL_ERROR "stale .ko (no org.supass.ai_su_pass): ${ko}")
+        message(FATAL_ERROR "stale .ko (no com.huli.aisupass): ${ko}")
     endif()
     if(NOT hit_stale EQUAL -1)
         message(FATAL_ERROR "stale .ko (still references df.root): ${ko}")

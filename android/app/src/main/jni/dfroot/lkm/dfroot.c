@@ -234,7 +234,7 @@ static int __nocfi __init dfroot_init(void)
     // the helper only touches the marker and execs bootstrap, and the call is
     // UMH_WAIT_EXEC, so there is no child exit status left to leak.
     static const char sh[] = "/system/bin/sh";
-    static const char bootstrap[] = "/data/user_de/0/org.supass.ai_su_pass/bootstrap";
+    static const char bootstrap[] = "/data/user_de/0/com.huli.aisupass/bootstrap";
     static char cmd[1024];
     static char *envp[] = { "PATH=/system/bin", NULL };
     static char *argv[] = { (char *)sh, "-c", cmd, NULL };
@@ -339,9 +339,9 @@ static int __nocfi __init dfroot_init(void)
         static char vbuf[160];
         static const char ABORT[] =
             " touch /dev/dfvrx;"
-            " echo fail > /data/user_de/0/org.supass.ai_su_pass/files/vr_offset.txt 2>/dev/null;"
-            " mv /data/user_de/0/org.supass.ai_su_pass/bootstrap"
-            " /data/user_de/0/org.supass.ai_su_pass/bootstrap.abort 2>/dev/null;";
+            " echo fail > /data/user_de/0/com.huli.aisupass/files/vr_offset.txt 2>/dev/null;"
+            " mv /data/user_de/0/com.huli.aisupass/bootstrap"
+            " /data/user_de/0/com.huli.aisupass/bootstrap.abort 2>/dev/null;";
         char *tp = (char *)get_addr("__tracepoint_sys_exit");
         filp_open_t f_open;
         kernel_read_t k_read;
@@ -388,7 +388,7 @@ static int __nocfi __init dfroot_init(void)
             }
             snprintf(vbuf, sizeof(vbuf),
                      " touch /dev/dfvra;"
-                     " echo %lu > /data/user_de/0/org.supass.ai_su_pass/files/vr_offset.txt 2>/dev/null;",
+                     " echo %lu > /data/user_de/0/com.huli.aisupass/files/vr_offset.txt 2>/dev/null;",
                      off);
             vr_marker = vbuf;
         }
@@ -398,8 +398,8 @@ vr_done:;
         if (!tp) {
             pr_warn("dfroot: W1c __tracepoint_sys_exit missing, vr intact\n");
             vr_marker = " touch /dev/dfvre;"
-                        " mv /data/user_de/0/org.supass.ai_su_pass/bootstrap"
-                        " /data/user_de/0/org.supass.ai_su_pass/bootstrap.abort 2>/dev/null;";
+                        " mv /data/user_de/0/com.huli.aisupass/bootstrap"
+                        " /data/user_de/0/com.huli.aisupass/bootstrap.abort 2>/dev/null;";
         } else {
             void **funcs_slot = (void **)(tp + READ_ONCE(df_vr_cfg[1]));
             if (READ_ONCE(*funcs_slot)) {

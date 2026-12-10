@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// 安装后的原生库目录。带 `~~` 和 `==`，用来验证命令里的引号没漏。
 const String _directory =
-    '/data/app/~~abc==/org.supass.ai_su_pass-xyz==/lib/arm64';
+    '/data/app/~~abc==/com.huli.aisupass-xyz==/lib/arm64';
 
 /// 移交只吃包名与名字，图标给空字节即可。
 final RootManager _kernelsu = RootManager(

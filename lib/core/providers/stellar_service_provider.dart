@@ -17,7 +17,7 @@ part 'stellar_service_provider.g.dart';
 /// 引导文件与 base.apk 同级的 `lib/arm64/` 下。
 /// token 只含十六进制字符，直接拼进参数即可。
 String _launchScript(String token) =>
-    'APK=\$(pm path org.supass.ai_su_pass | head -n 1 | sed "s/^package://"); '
+    'APK=\$(pm path com.huli.aisupass | head -n 1 | sed "s/^package://"); '
     'LIB="\${APK%/*}/lib/arm64"; '
     '[ -x "\$LIB/libstellar_svc.so" ] || { echo "launcherMissing"; exit 21; }; '
     '"\$LIB/libstellar_svc.so" --svc-token=$token';

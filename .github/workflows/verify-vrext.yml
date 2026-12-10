@@ -1,9 +1,9 @@
 name: Verify vrext build
 
 # 只验证 libvrext.so 能否在 CI 里从源码重编，不改动任何源码。
-# 目的：在做包名迁移（com.huli.aisupass）之前，先确认 Rust 工具链可用，
-# 因为 JNI 符号名 Java_org_supass_ai_1su_1pass_* 带 .gnu.hash，
-# 改名后长度变化会破坏哈希表，必须重编而不能静态补丁。
+# 包名迁移（com.huli.aisupass）已落地：JNI 符号名现为 Java_com_huli_aisupass_*。
+# 符号名长度变化会破坏 .gnu.hash，必须重编而不能静态补丁，
+# 因此这里同时校验「4 个新符号齐全」和「旧符号彻底消失」。
 #
 # 手动触发，不随 push 自动跑。
 on:
@@ -155,13 +155,13 @@ jobs:
           echo "::group::JNI symbols"
           "$NM" -D --defined-only "$so" | grep -i java_ || echo "(no Java_ symbols)"
           echo "::endgroup::"
-          # 当前源码仍是旧包名，这里校验旧符号必须齐全。
+          # 源码已改为新包名：4 个新符号必须齐全。
           missing=0
           for s in \
-            Java_org_supass_ai_1su_1pass_dirtyfrag_DirtyFragVrExtractor_nativeProgress \
-            Java_org_supass_ai_1su_1pass_dirtyfrag_DirtyFragVrExtractor_nativeDerive \
-            Java_org_supass_ai_1su_1pass_cve43499_GhostLockProfileExtractor_nativeProfileProgress \
-            Java_org_supass_ai_1su_1pass_cve43499_GhostLockProfileExtractor_nativeDeriveProfile ; do
+            Java_com_huli_aisupass_dirtyfrag_DirtyFragVrExtractor_nativeProgress \
+            Java_com_huli_aisupass_dirtyfrag_DirtyFragVrExtractor_nativeDerive \
+            Java_com_huli_aisupass_cve43499_GhostLockProfileExtractor_nativeProfileProgress \
+            Java_com_huli_aisupass_cve43499_GhostLockProfileExtractor_nativeDeriveProfile ; do
             if "$NM" -D --defined-only "$so" | grep -q " $s\$"; then
               echo "OK      $s"
             else
@@ -170,10 +170,20 @@ jobs:
             fi
           done
           if [ "$missing" != "0" ]; then
-            echo "::error::rebuilt .so is missing JNI symbols"
+            echo "::error::rebuilt .so is missing new JNI symbols"
             exit 1
           fi
-          echo "all 4 JNI symbols present"
+          echo "all 4 new JNI symbols present"
+
+          # 旧包名符号必须一个都不剩，否则运行时仍会绑到旧类名。
+          if "$NM" -D --defined-only "$so" | grep -q 'Java_org_supass_ai_1su_1pass'; then
+            echo "::group::leftover old symbols"
+            "$NM" -D --defined-only "$so" | grep 'Java_org_supass_ai_1su_1pass' || true
+            echo "::endgroup::"
+            echo "::error::rebuilt .so still exports old-package JNI symbols"
+            exit 1
+          fi
+          echo "no old-package JNI symbols"
 
       - name: Compare with committed prebuilt
         run: |
@@ -184,7 +194,7 @@ jobs:
           echo "::group::architecture"
           file "$new" || true
           echo "::endgroup::"
-          # 只做信息性对比，不作为通过条件（重编产物字节必然不同）。
+          # 仓库内预编译库目前仍是旧符号，重编后需要用产物替换它。
           echo "::group::sha256"
           sha256sum "$old" "$new"
           echo "::endgroup::"
@@ -205,6 +215,6 @@ jobs:
             echo "- 构建: ${{ steps.build.outcome }}"
             echo "- 产物: \`${{ steps.artifact.outputs.path }}\`"
             echo
-            echo "本 workflow **不改动源码**，只确认工具链可用。"
-            echo "通过后才会进行包名迁移并重编符号名。"
+            echo "本 workflow **不改动源码**，只确认工具链可用并产出新符号的 .so。"
+            echo "通过后下载 \\`vrext-rebuilt\\` 产物，替换仓库内旧符号的预编译库。"
           } >> "$GITHUB_STEP_SUMMARY"

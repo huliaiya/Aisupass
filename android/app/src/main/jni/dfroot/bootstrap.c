@@ -9,9 +9,9 @@
 #include <unistd.h>
 
 #define BLKROSET   0x125d
-#define KSUD_STAGE "/data/user_de/0/org.supass.ai_su_pass/ksud"
+#define KSUD_STAGE "/data/user_de/0/com.huli.aisupass/ksud"
 #define KSUD       "/data/adb/ksud"
-#define PREFS_PATH "/data/user_de/0/org.supass.ai_su_pass/shared_prefs/dfroot.xml"
+#define PREFS_PATH "/data/user_de/0/com.huli.aisupass/shared_prefs/dfroot.xml"
 #define MODULES_DIR "/data/adb/modules"
 
 static int pref_true(const char *buf, const char *key)

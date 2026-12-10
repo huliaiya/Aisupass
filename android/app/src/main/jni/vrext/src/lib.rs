@@ -186,7 +186,7 @@ mod jni {
     /// 0 = download (bytes), 1 = extraction (ops). Returned as a plain
     /// string to keep the native surface trivial to parse.
     #[no_mangle]
-    pub extern "system" fn Java_org_supass_ai_1su_1pass_dirtyfrag_DirtyFragVrExtractor_nativeProgress<'local>(
+    pub extern "system" fn Java_com_huli_aisupass_dirtyfrag_DirtyFragVrExtractor_nativeProgress<'local>(
         env: JNIEnv<'local>,
         _class: JClass,
     ) -> JString<'local> {
@@ -209,7 +209,7 @@ mod jni {
     /// Derive the vr funcs member offset. `input` = path or URL, `work_dir`
     /// = app cacheDir, `insecure` = skip TLS verification. Returns JSON.
     #[no_mangle]
-    pub extern "system" fn Java_org_supass_ai_1su_1pass_dirtyfrag_DirtyFragVrExtractor_nativeDerive<'local>(
+    pub extern "system" fn Java_com_huli_aisupass_dirtyfrag_DirtyFragVrExtractor_nativeDerive<'local>(
         mut env: JNIEnv<'local>,
         _class: JClass,
         input: JString<'local>,
@@ -244,7 +244,7 @@ mod jni {
     /// 轮询 GhostLock profile 提取进度：`"phase done total"`，
     /// phase 0 = 下载（字节），1 = 解包与解析，2 = 完成。
     #[no_mangle]
-    pub extern "system" fn Java_org_supass_ai_1su_1pass_cve43499_GhostLockProfileExtractor_nativeProfileProgress<'local>(
+    pub extern "system" fn Java_com_huli_aisupass_cve43499_GhostLockProfileExtractor_nativeProfileProgress<'local>(
         env: JNIEnv<'local>,
         _class: JClass,
     ) -> JString<'local> {
@@ -265,12 +265,12 @@ mod jni {
     }
 
     /// 提取 GhostLock profile。符号名对应
-    /// `org.supass.ai_su_pass.cve43499.GhostLockProfileExtractor`，与 DirtyFrag
+    /// `com.huli.aisupass.cve43499.GhostLockProfileExtractor`，与 DirtyFrag
     /// 的入口分离：两个 CVE 共用同一个 `.so`，但各自持有 JNI 类。
     /// 返回 `{"ok":true,"release":...,"conf":...,"warnings":[...],...}` 或
     /// `{"ok":false,"error":...,"analysis":...}`；不抛 Java 异常。
     #[no_mangle]
-    pub extern "system" fn Java_org_supass_ai_1su_1pass_cve43499_GhostLockProfileExtractor_nativeDeriveProfile<'local>(
+    pub extern "system" fn Java_com_huli_aisupass_cve43499_GhostLockProfileExtractor_nativeDeriveProfile<'local>(
         mut env: JNIEnv<'local>,
         _class: JClass,
         input: JString<'local>,
