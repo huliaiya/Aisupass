@@ -83,7 +83,7 @@ root 管理器**不链接、不随包**：运行时只在**全局选中的那个
 
 ## 8. 本项目自行实现
 
-[dugongzi/Aisupass](https://github.com/dugongzi/Aisupass)：`libaisup_probe.so`、`libvrext.so` 的 JNI 入口代码，`jni/CMakeLists.txt`、`jni/cve43499/CMakeLists.txt`、`jni/cve98260/CMakeLists.txt`、`jni/dfroot/CMakeLists.txt`，以及 `lib/`、`kotlin/` 下的业务代码，均为本项目原创，按本项目的 GPL-3.0 分发。
+[huliaiya/Aisupass](https://github.com/huliaiya/Aisupass)（上游 [dugongzi/Aisupass](https://github.com/dugongzi/Aisupass)）：`libaisup_probe.so`、`libvrext.so` 的 JNI 入口代码，`jni/CMakeLists.txt`、`jni/cve43499/CMakeLists.txt`、`jni/cve98260/CMakeLists.txt`、`jni/dfroot/CMakeLists.txt`，以及 `lib/`、`kotlin/` 下的业务代码，均为本项目原创，按本项目的 GPL-3.0 分发。
 
 ## 9. 继承的致谢
 

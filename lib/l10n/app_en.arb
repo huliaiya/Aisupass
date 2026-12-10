@@ -7,7 +7,6 @@
   "settingsAppearanceSection": "Appearance",
   "settingsAboutSection": "About",
   "settingsAboutVersionTitle": "Version",
-  "settingsAboutWebsiteTitle": "Website",
   "updateCheckTitle": "Check for Updates",
   "updateCurrentVersion": "Current version {version} ({buildNumber})",
   "@updateCurrentVersion": {
@@ -38,7 +37,6 @@
   "updateNotConfigured": "Update endpoint not configured",
   "announcementTitle": "Latest Notice",
   "announcementClose": "Got it",
-  "announcementTutorial": "Get Tutorial",
   "settingsAboutRepoTitle": "Repository",
   "settingsAboutLicenseTitle": "License",
   "settingsAboutLicenseSubtitle": "GNU General Public License v3.0",
@@ -324,10 +322,6 @@
   "chatSuggestionEscalation": "Analyze the escalation options for my device",
   "@chatSuggestionEscalation": {
     "description": "Suggestion: analyze escalation options"
-  },
-  "chatSuggestionSupport": "Get technical support",
-  "@chatSuggestionSupport": {
-    "description": "Suggestion button that opens the community group"
   },
   "chatSessions": "Conversations",
   "chatSessionEmpty": "No conversations",
@@ -1765,22 +1759,9 @@
   "ghostKeyDiagFallbackGenericCause1": "The timing-sensitive race window was missed, or the environment failed temporarily",
   "ghostKeyDiagFallbackGenericSuggestion1": "Do not just retry: copy and save the full contents of the Run Log page to help locate kernel compatibility issues",
   "ghostKeyDiagFallbackGenericSuggestion2": "After repeated failures, reboot and retry; if it still fails, save the run log for investigation",
-  "settingsFollowAuthorSection": "Follow the Author",
-  "settingsCreatorPlatformsTitle": "Creator Platforms",
-  "settingsTutorialTitle": "Tutorials",
-  "settingsTutorialSubtitle": "Watch tutorials on creator platforms",
-  "settingsCommunityGroupTitle": "Community Group",
-  "settingsCommunityGroupSubtitle": "Join the group for help",
-  "settingsCreatorPlatformsIntro": "Choose a platform to keep up with the latest creator updates.",
-  "settingsWechatTitle": "WeChat Channel",
   "settingsFeatureWishTitle": "Feature Wish",
-  "settingsFeatureWishSubtitle": "Tip the author and wish for a new feature",
-  "featureWishDialogDesc": "Scan the code to tip the author, then submit your feature idea on GitHub.",
+  "settingsFeatureWishSubtitle": "Submit your feature idea on GitHub",
+  "featureWishDialogDesc": "Submit your feature idea on the GitHub repository.",
   "featureWishIssueButton": "Submit a Feature Issue",
-  "featureWishNetworkTip": "Please open it with a proper network environment",
-  "platformFacebook": "Facebook",
-  "platformTiktok": "TikTok",
-  "platformDouyin": "Douyin",
-  "platformBilibili": "Bilibili",
-  "platformYoutube": "YouTube"
+  "featureWishNetworkTip": "Please open it with a proper network environment"
 }

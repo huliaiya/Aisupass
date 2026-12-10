@@ -31,9 +31,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAboutVersionTitle => '版本';
 
   @override
-  String get settingsAboutWebsiteTitle => '官网';
-
-  @override
   String get updateCheckTitle => '检查更新';
 
   @override
@@ -75,9 +72,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get announcementClose => '知道了';
-
-  @override
-  String get announcementTutorial => '获取教程';
 
   @override
   String get settingsAboutRepoTitle => '开源地址';
@@ -745,9 +739,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatSuggestionEscalation => '分析一下本机型的提权方案';
-
-  @override
-  String get chatSuggestionSupport => '获取技术支持';
 
   @override
   String get chatSessions => '会话';
@@ -3656,37 +3647,13 @@ class AppLocalizationsZh extends AppLocalizations {
       '连续失败请重启设备后再试；仍失败请保存运行日志以便排查';
 
   @override
-  String get settingsFollowAuthorSection => '关注作者';
-
-  @override
-  String get settingsCreatorPlatformsTitle => '作者平台';
-
-  @override
-  String get settingsTutorialTitle => '使用教程';
-
-  @override
-  String get settingsTutorialSubtitle => '在作者各平台查看教程视频';
-
-  @override
-  String get settingsCommunityGroupTitle => '交流群';
-
-  @override
-  String get settingsCommunityGroupSubtitle => '加入交流群获取帮助';
-
-  @override
-  String get settingsCreatorPlatformsIntro => '选择一个平台，继续关注作者的最新内容与动态。';
-
-  @override
-  String get settingsWechatTitle => '微信公众号';
-
-  @override
   String get settingsFeatureWishTitle => '功能许愿';
 
   @override
-  String get settingsFeatureWishSubtitle => '打赏支持作者，许愿新功能';
+  String get settingsFeatureWishSubtitle => '到仓库提交你的功能想法';
 
   @override
-  String get featureWishDialogDesc => '扫码打赏支持作者，再到 GitHub 提交你的功能想法。';
+  String get featureWishDialogDesc => '前往 GitHub 仓库提交你的功能想法。';
 
   @override
   String get featureWishIssueButton => '提交功能 Issue';
@@ -3694,18 +3661,4 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get featureWishNetworkTip => '请使用合理的网络环境打开';
 
-  @override
-  String get platformFacebook => 'Facebook';
-
-  @override
-  String get platformTiktok => 'TikTok';
-
-  @override
-  String get platformDouyin => '抖音';
-
-  @override
-  String get platformBilibili => '哔哩哔哩';
-
-  @override
-  String get platformYoutube => 'YouTube';
 }

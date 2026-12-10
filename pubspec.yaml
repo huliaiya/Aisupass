@@ -164,12 +164,11 @@ flutter:
   assets:
     # 更新链接等公开配置；缺此文件会导致构建失败，首次 clone 后由 .env.example 复制。
     - .env
-    # 设置页「关注作者」使用的平台图标与公众号二维码。
-    - assets/images/
+    # AI 服务商品牌图标。
     - assets/images/ai_icons/
     # 终端按键栏用的界面图标（三点菜单等）。
     - assets/images/icons/
-    # 设置页「官网」行使用的应用图标。
+    # 空会话引导与设置页使用的应用图标。
     - assets/images/branding/
     # Flutter 的目录声明只包含该目录下的直接文件，不会递归子目录，
     # 因此 escalation 下的清单必须逐个文件声明。

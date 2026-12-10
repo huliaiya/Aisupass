@@ -1,17 +1,12 @@
-import 'dart:async';
-
 import 'package:Aisupass/core/constants/app_links.dart';
-import 'package:Aisupass/core/constants/community_links.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/platform.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-/// 空会话引导：应用图标、标题、说明与两个可发送的建议问题，
-/// 另附一个跳转交流群的「获取技术支持」入口。
+/// 空会话引导：应用图标、标题、说明与两个可发送的建议问题。
 class ChatEmptyState extends HookWidget {
   const ChatEmptyState({super.key, required this.onSuggestion});
 
@@ -25,11 +20,6 @@ class ChatEmptyState extends HookWidget {
       context.l10n.chatSuggestionRom,
       context.l10n.chatSuggestionEscalation,
     ];
-
-    Future<void> openSupport() => launchUrl(
-      Uri.parse(CommunityLinks.communityGroup),
-      mode: LaunchMode.externalApplication,
-    );
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
@@ -80,12 +70,6 @@ class ChatEmptyState extends HookWidget {
                             text: suggestion,
                             onTap: () => onSuggestion(suggestion),
                           ),
-                        _SuggestionChip(
-                          text: context.l10n.chatSuggestionSupport,
-                          icon: Icons.headset_mic_outlined,
-                          highlighted: true,
-                          onTap: () => unawaited(openSupport()),
-                        ),
                       ],
                     ),
                   ],
@@ -104,15 +88,11 @@ class _SuggestionChip extends HookWidget {
     required this.text,
     required this.onTap,
     this.icon = Icons.north_east_rounded,
-    this.highlighted = false,
   });
 
   final String text;
   final VoidCallback onTap;
   final IconData icon;
-
-  /// 强调色样式，用于跳转外部的特殊入口。
-  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
@@ -120,14 +100,11 @@ class _SuggestionChip extends HookWidget {
     final bool isDesktop = isDesktopPlatform;
     final bool isDark = context.isDark;
     final BorderRadius radius = BorderRadius.circular(999);
-    final Color tint = highlighted ? colors.primary : colors.onSurfaceVariant;
 
     return Material(
-      color: highlighted
-          ? colors.primary.withValues(alpha: isDark ? 0.18 : 0.1)
-          : colors.surfaceContainerHighest.withValues(
-              alpha: isDark ? 0.4 : 0.55,
-            ),
+      color: colors.surfaceContainerHighest.withValues(
+        alpha: isDark ? 0.4 : 0.55,
+      ),
       borderRadius: radius,
       child: InkWell(
         borderRadius: radius,
@@ -140,24 +117,20 @@ class _SuggestionChip extends HookWidget {
           decoration: BoxDecoration(
             borderRadius: radius,
             border: Border.all(
-              color: highlighted
-                  ? colors.primary.withValues(alpha: 0.4)
-                  : colors.outline.withValues(alpha: isDark ? 0.24 : 0.14),
+              color: colors.outline.withValues(alpha: isDark ? 0.24 : 0.14),
             ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(icon, size: isDesktop ? 13 : 13.sp, color: tint),
+              Icon(icon, size: isDesktop ? 13 : 13.sp, color: colors.onSurfaceVariant),
               SizedBox(width: isDesktop ? 5 : 5.w),
               Text(
                 text,
                 style: TextStyle(
                   fontSize: isDesktop ? 12.5 : 12.5.sp,
-                  fontWeight: highlighted ? FontWeight.w600 : FontWeight.w400,
-                  color: highlighted
-                      ? colors.primary
-                      : colors.onSurface.withValues(alpha: 0.86),
+                  fontWeight: FontWeight.w400,
+                  color: colors.onSurface.withValues(alpha: 0.86),
                 ),
               ),
             ],

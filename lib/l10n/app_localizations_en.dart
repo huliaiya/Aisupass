@@ -31,9 +31,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAboutVersionTitle => 'Version';
 
   @override
-  String get settingsAboutWebsiteTitle => 'Website';
-
-  @override
   String get updateCheckTitle => 'Check for Updates';
 
   @override
@@ -76,9 +73,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get announcementClose => 'Got it';
-
-  @override
-  String get announcementTutorial => 'Get Tutorial';
 
   @override
   String get settingsAboutRepoTitle => 'Repository';
@@ -764,9 +758,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatSuggestionEscalation =>
       'Analyze the escalation options for my device';
-
-  @override
-  String get chatSuggestionSupport => 'Get technical support';
 
   @override
   String get chatSessions => 'Conversations';
@@ -3919,40 +3910,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'After repeated failures, reboot and retry; if it still fails, save the run log for investigation';
 
   @override
-  String get settingsFollowAuthorSection => 'Follow the Author';
-
-  @override
-  String get settingsCreatorPlatformsTitle => 'Creator Platforms';
-
-  @override
-  String get settingsTutorialTitle => 'Tutorials';
-
-  @override
-  String get settingsTutorialSubtitle => 'Watch tutorials on creator platforms';
-
-  @override
-  String get settingsCommunityGroupTitle => 'Community Group';
-
-  @override
-  String get settingsCommunityGroupSubtitle => 'Join the group for help';
-
-  @override
-  String get settingsCreatorPlatformsIntro =>
-      'Choose a platform to keep up with the latest creator updates.';
-
-  @override
-  String get settingsWechatTitle => 'WeChat Channel';
-
-  @override
   String get settingsFeatureWishTitle => 'Feature Wish';
 
   @override
   String get settingsFeatureWishSubtitle =>
-      'Tip the author and wish for a new feature';
+      'Submit your feature idea on GitHub';
 
   @override
   String get featureWishDialogDesc =>
-      'Scan the code to tip the author, then submit your feature idea on GitHub.';
+      'Submit your feature idea on the GitHub repository.';
 
   @override
   String get featureWishIssueButton => 'Submit a Feature Issue';
@@ -3961,18 +3927,4 @@ class AppLocalizationsEn extends AppLocalizations {
   String get featureWishNetworkTip =>
       'Please open it with a proper network environment';
 
-  @override
-  String get platformFacebook => 'Facebook';
-
-  @override
-  String get platformTiktok => 'TikTok';
-
-  @override
-  String get platformDouyin => 'Douyin';
-
-  @override
-  String get platformBilibili => 'Bilibili';
-
-  @override
-  String get platformYoutube => 'YouTube';
 }

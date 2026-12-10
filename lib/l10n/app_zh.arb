@@ -28,10 +28,6 @@
   "@settingsAboutVersionTitle": {
     "description": "设置页关于分组-当前版本号"
   },
-  "settingsAboutWebsiteTitle": "官网",
-  "@settingsAboutWebsiteTitle": {
-    "description": "设置页关于分组-官网入口"
-  },
   "updateCheckTitle": "检查更新",
   "@updateCheckTitle": {
     "description": "设置页关于分组-检查更新入口"
@@ -96,10 +92,6 @@
   "announcementClose": "知道了",
   "@announcementClose": {
     "description": "关闭公告弹层的按钮"
-  },
-  "announcementTutorial": "获取教程",
-  "@announcementTutorial": {
-    "description": "公告弹层中跳转交流群的按钮"
   },
   "settingsAboutRepoTitle": "开源地址",
   "@settingsAboutRepoTitle": {
@@ -741,10 +733,6 @@
   "chatSuggestionEscalation": "分析一下本机型的提权方案",
   "@chatSuggestionEscalation": {
     "description": "空会话建议提问-分析提权方案"
-  },
-  "chatSuggestionSupport": "获取技术支持",
-  "@chatSuggestionSupport": {
-    "description": "空会话建议按钮-跳转交流群"
   },
   "chatSessions": "会话",
   "@chatSessions": {
@@ -4358,47 +4346,15 @@
   "@ghostKeyDiagFallbackGenericSuggestion2": {
     "description": "失败归因兜底规则的建议 2"
   },
-  "settingsFollowAuthorSection": "关注作者",
-  "@settingsFollowAuthorSection": {
-    "description": "设置页分组标题-关注作者"
-  },
-  "settingsCreatorPlatformsTitle": "作者平台",
-  "@settingsCreatorPlatformsTitle": {
-    "description": "设置页关注作者分组-作者各大平台入口"
-  },
-  "settingsTutorialTitle": "使用教程",
-  "@settingsTutorialTitle": {
-    "description": "设置页关注作者分组-使用教程入口"
-  },
-  "settingsTutorialSubtitle": "在作者各平台查看教程视频",
-  "@settingsTutorialSubtitle": {
-    "description": "设置页关注作者分组-使用教程副标题"
-  },
-  "settingsCommunityGroupTitle": "交流群",
-  "@settingsCommunityGroupTitle": {
-    "description": "设置页关注作者分组-交流群入口"
-  },
-  "settingsCommunityGroupSubtitle": "加入交流群获取帮助",
-  "@settingsCommunityGroupSubtitle": {
-    "description": "设置页关注作者分组-交流群副标题"
-  },
-  "settingsCreatorPlatformsIntro": "选择一个平台，继续关注作者的最新内容与动态。",
-  "@settingsCreatorPlatformsIntro": {
-    "description": "作者平台弹窗的说明文字"
-  },
-  "settingsWechatTitle": "微信公众号",
-  "@settingsWechatTitle": {
-    "description": "设置页关注作者分组-微信公众号入口"
-  },
   "settingsFeatureWishTitle": "功能许愿",
   "@settingsFeatureWishTitle": {
     "description": "设置页通用分组-功能许愿入口"
   },
-  "settingsFeatureWishSubtitle": "打赏支持作者，许愿新功能",
+  "settingsFeatureWishSubtitle": "到仓库提交你的功能想法",
   "@settingsFeatureWishSubtitle": {
     "description": "设置页通用分组-功能许愿副标题"
   },
-  "featureWishDialogDesc": "扫码打赏支持作者，再到 GitHub 提交你的功能想法。",
+  "featureWishDialogDesc": "前往 GitHub 仓库提交你的功能想法。",
   "@featureWishDialogDesc": {
     "description": "功能许愿弹窗说明"
   },
@@ -4409,25 +4365,5 @@
   "featureWishNetworkTip": "请使用合理的网络环境打开",
   "@featureWishNetworkTip": {
     "description": "功能许愿弹窗-网络环境提示"
-  },
-  "platformFacebook": "Facebook",
-  "@platformFacebook": {
-    "description": "作者平台名称-Facebook"
-  },
-  "platformTiktok": "TikTok",
-  "@platformTiktok": {
-    "description": "作者平台名称-TikTok"
-  },
-  "platformDouyin": "抖音",
-  "@platformDouyin": {
-    "description": "作者平台名称-抖音"
-  },
-  "platformBilibili": "哔哩哔哩",
-  "@platformBilibili": {
-    "description": "作者平台名称-哔哩哔哩"
-  },
-  "platformYoutube": "YouTube",
-  "@platformYoutube": {
-    "description": "作者平台名称-YouTube"
   }
 }

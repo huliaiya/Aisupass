@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -47,9 +47,28 @@ jobs:
       - name: Build debug APK
         run: flutter build apk --debug
 
+      - name: Read version
+        id: version
+        run: |
+          version=$(grep -E '^version:' pubspec.yaml | head -n1 | sed 's/^version:[[:space:]]*//')
+          echo "value=${version}" >> "$GITHUB_OUTPUT"
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
         with:
           name: app-debug
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
+
+      - name: Publish APK to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Build ${{ github.run_number }} (${{ steps.version.outputs.value }})
+          body: |
+            Commit: `${{ github.sha }}`
+
+            下载 `app-debug.apk` 直接安装。
+          files: build/app/outputs/flutter-apk/app-debug.apk
+          fail_on_unmatched_files: true
+          make_latest: true

@@ -23,12 +23,10 @@
 
 <table align="center">
   <tr>
-    <th align="center" width="50%">Website</th>
-    <th align="center" width="50%">Releases</th>
+    <th align="center">Releases</th>
   </tr>
   <tr>
-    <td align="center"><a href="https://aisupass.org"><b>aisupass.org</b></a></td>
-    <td align="center"><a href="https://github.com/dugongzi/Aisupass/releases"><b>GitHub Releases</b></a></td>
+    <td align="center"><a href="https://github.com/huliaiya/Aisupass/releases"><b>GitHub Releases</b></a></td>
   </tr>
 </table>
 

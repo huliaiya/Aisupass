@@ -1,13 +1,9 @@
-import 'dart:async';
-
-import 'package:Aisupass/core/constants/community_links.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/features/announcement/domain/models/announcement.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// 展示公告底部弹层，等用户关闭后返回。
 Future<void> showAnnouncementPrompt(
@@ -68,28 +64,12 @@ class _AnnouncementSheet extends HookWidget {
                 ),
               ),
               SizedBox(height: 20.h),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => unawaited(
-                        launchUrl(
-                          Uri.parse(CommunityLinks.communityGroup),
-                          mode: LaunchMode.externalApplication,
-                        ),
-                      ),
-                      icon: Icon(Icons.menu_book_rounded, size: 18.sp),
-                      label: Text(l10n.announcementTutorial),
-                    ),
-                  ),
-                  SizedBox(width: 12.w),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(l10n.announcementClose),
-                    ),
-                  ),
-                ],
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(l10n.announcementClose),
+                ),
               ),
             ],
           ),

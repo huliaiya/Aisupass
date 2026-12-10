@@ -1,6 +1,5 @@
 import 'package:Aisupass/common/tabs/setting/about_setting_section.dart';
 import 'package:Aisupass/common/tabs/setting/feature_wish_setting_row.dart';
-import 'package:Aisupass/common/tabs/setting/follow_author_setting_section.dart';
 import 'package:Aisupass/common/widgets/app_adb_pairing_mode_switch.dart';
 import 'package:Aisupass/common/widgets/app_command_channel_switch.dart';
 import 'package:Aisupass/common/widgets/app_language_switch.dart';
@@ -44,11 +43,6 @@ class SettingTab extends HookWidget {
             Divider(height: 1, indent: 62.w, endIndent: 16.w),
             FeatureWishSettingRow(),
           ],
-        ),
-        SizedBox(height: 20.h),
-        AppSettingsSection(
-          title: context.l10n.settingsFollowAuthorSection,
-          children: const <Widget>[FollowAuthorSettingSection()],
         ),
         SizedBox(height: 20.h),
         AppSettingsSection(

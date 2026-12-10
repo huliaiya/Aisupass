@@ -140,12 +140,6 @@ abstract class AppLocalizations {
   /// **'版本'**
   String get settingsAboutVersionTitle;
 
-  /// 设置页关于分组-官网入口
-  ///
-  /// In zh, this message translates to:
-  /// **'官网'**
-  String get settingsAboutWebsiteTitle;
-
   /// 设置页关于分组-检查更新入口
   ///
   /// In zh, this message translates to:
@@ -223,12 +217,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'知道了'**
   String get announcementClose;
-
-  /// 公告弹层中跳转交流群的按钮
-  ///
-  /// In zh, this message translates to:
-  /// **'获取教程'**
-  String get announcementTutorial;
 
   /// 设置页关于分组-源码仓库入口
   ///
@@ -1489,12 +1477,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'分析一下本机型的提权方案'**
   String get chatSuggestionEscalation;
-
-  /// 空会话建议按钮-跳转交流群
-  ///
-  /// In zh, this message translates to:
-  /// **'获取技术支持'**
-  String get chatSuggestionSupport;
 
   /// 会话列表标题
   ///
@@ -6764,54 +6746,6 @@ abstract class AppLocalizations {
   /// **'连续失败请重启设备后再试；仍失败请保存运行日志以便排查'**
   String get ghostKeyDiagFallbackGenericSuggestion2;
 
-  /// 设置页分组标题-关注作者
-  ///
-  /// In zh, this message translates to:
-  /// **'关注作者'**
-  String get settingsFollowAuthorSection;
-
-  /// 设置页关注作者分组-作者各大平台入口
-  ///
-  /// In zh, this message translates to:
-  /// **'作者平台'**
-  String get settingsCreatorPlatformsTitle;
-
-  /// 设置页关注作者分组-使用教程入口
-  ///
-  /// In zh, this message translates to:
-  /// **'使用教程'**
-  String get settingsTutorialTitle;
-
-  /// 设置页关注作者分组-使用教程副标题
-  ///
-  /// In zh, this message translates to:
-  /// **'在作者各平台查看教程视频'**
-  String get settingsTutorialSubtitle;
-
-  /// 设置页关注作者分组-交流群入口
-  ///
-  /// In zh, this message translates to:
-  /// **'交流群'**
-  String get settingsCommunityGroupTitle;
-
-  /// 设置页关注作者分组-交流群副标题
-  ///
-  /// In zh, this message translates to:
-  /// **'加入交流群获取帮助'**
-  String get settingsCommunityGroupSubtitle;
-
-  /// 作者平台弹窗的说明文字
-  ///
-  /// In zh, this message translates to:
-  /// **'选择一个平台，继续关注作者的最新内容与动态。'**
-  String get settingsCreatorPlatformsIntro;
-
-  /// 设置页关注作者分组-微信公众号入口
-  ///
-  /// In zh, this message translates to:
-  /// **'微信公众号'**
-  String get settingsWechatTitle;
-
   /// 设置页通用分组-功能许愿入口
   ///
   /// In zh, this message translates to:
@@ -6821,13 +6755,13 @@ abstract class AppLocalizations {
   /// 设置页通用分组-功能许愿副标题
   ///
   /// In zh, this message translates to:
-  /// **'打赏支持作者，许愿新功能'**
+  /// **'到仓库提交你的功能想法'**
   String get settingsFeatureWishSubtitle;
 
   /// 功能许愿弹窗说明
   ///
   /// In zh, this message translates to:
-  /// **'扫码打赏支持作者，再到 GitHub 提交你的功能想法。'**
+  /// **'前往 GitHub 仓库提交你的功能想法。'**
   String get featureWishDialogDesc;
 
   /// 功能许愿弹窗-跳转 GitHub Issue 按钮
@@ -6842,35 +6776,6 @@ abstract class AppLocalizations {
   /// **'请使用合理的网络环境打开'**
   String get featureWishNetworkTip;
 
-  /// 作者平台名称-Facebook
-  ///
-  /// In zh, this message translates to:
-  /// **'Facebook'**
-  String get platformFacebook;
-
-  /// 作者平台名称-TikTok
-  ///
-  /// In zh, this message translates to:
-  /// **'TikTok'**
-  String get platformTiktok;
-
-  /// 作者平台名称-抖音
-  ///
-  /// In zh, this message translates to:
-  /// **'抖音'**
-  String get platformDouyin;
-
-  /// 作者平台名称-哔哩哔哩
-  ///
-  /// In zh, this message translates to:
-  /// **'哔哩哔哩'**
-  String get platformBilibili;
-
-  /// 作者平台名称-YouTube
-  ///
-  /// In zh, this message translates to:
-  /// **'YouTube'**
-  String get platformYoutube;
 }
 
 class _AppLocalizationsDelegate

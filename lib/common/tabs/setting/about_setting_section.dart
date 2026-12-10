@@ -13,7 +13,7 @@ import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// 设置页「关于」分组：版本号、检查更新、官网、开源地址、开源协议、第三方声明。
+/// 设置页「关于」分组：版本号、检查更新、开源地址、开源协议、第三方声明。
 class AboutSettingSection extends HookWidget {
   const AboutSettingSection({super.key});
 
@@ -34,18 +34,6 @@ class AboutSettingSection extends HookWidget {
         ),
         const _AboutDivider(),
         const UpdateCheckRow(),
-        const _AboutDivider(),
-        _AboutRow(
-          svgAsset: AppLinks.appIconAsset,
-          title: context.l10n.settingsAboutWebsiteTitle,
-          subtitle: AppLinks.websiteDisplay,
-          onTap: () => unawaited(
-            launchUrl(
-              Uri.parse(AppLinks.website),
-              mode: LaunchMode.externalApplication,
-            ),
-          ),
-        ),
         const _AboutDivider(),
         _AboutRow(
           svgAsset: AppLinks.githubIconAsset,
