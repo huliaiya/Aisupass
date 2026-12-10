@@ -7,12 +7,30 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// 发布签名配置来自 android/key.properties（不入库），缺失时回退 debug 签名。
+// 发布签名配置来自 android/key.properties（不入库）。
+//
+// 缺失时不再静默回退 debug 签名：那会产出一个带 debug 证书的「正式包」，
+// 用户无法区分，也装不上已用正式证书发布的升级版本。
+// 本地调试 release 构建请显式传 -PallowDebugSigning=true。
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties().apply {
     if (keystorePropertiesFile.exists()) {
         FileInputStream(keystorePropertiesFile).use { load(it) }
     }
+}
+
+// 仅用于本地 `flutter run --release`，CI 永远不传这个参数。
+val allowDebugSigning = (project.findProperty("allowDebugSigning") as String?)
+    ?.toBooleanStrictOrNull() ?: false
+
+fun requireSigningProperty(name: String): String {
+    val value = keystoreProperties.getProperty(name)?.trim().orEmpty()
+    if (value.isEmpty()) {
+        throw GradleException(
+            "key.properties 缺少必填项 $name：发布构建必须使用正式签名。",
+        )
+    }
+    return value
 }
 
 android {
@@ -65,22 +83,25 @@ android {
     signingConfigs {
         if (keystorePropertiesFile.exists()) {
             create("release") {
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                keyPassword = keystoreProperties.getProperty("keyPassword")
+                keyAlias = requireSigningProperty("keyAlias")
+                keyPassword = requireSigningProperty("keyPassword")
                 // storeFile 相对 android/app/ 解析。
-                storeFile = file(keystoreProperties.getProperty("storeFile"))
-                storePassword = keystoreProperties.getProperty("storePassword")
+                storeFile = file(requireSigningProperty("storeFile"))
+                storePassword = requireSigningProperty("storePassword")
             }
         }
     }
 
     buildTypes {
         release {
-            // 无 key.properties 时（如 CI）沿用 debug 签名，保证 flutter run --release 可用。
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            // 有 key.properties 就用正式签名；本地调试可显式放开。
+            // 其余情况留 null（无签名），绝不再回退 debug 证书：
+            // 真正的拦截在下方 taskGraph 校验里，配置期不能抛，
+            // 否则连 `flutter build apk --debug` 都会在配置期炸掉。
+            signingConfig = when {
+                keystorePropertiesFile.exists() -> signingConfigs.getByName("release")
+                allowDebugSigning -> signingConfigs.getByName("debug")
+                else -> null
             }
 
             // 注意：当前未开启 minify（libadb 的 AAR 没有 consumer-rules），
@@ -96,6 +117,31 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+// 正式包必须用正式签名：只有当任务图里真的出现 Release 产出任务时才拦，
+// 这样 `flutter build apk --debug` / `flutter test` 不受影响。
+if (!keystorePropertiesFile.exists() && !allowDebugSigning) {
+    project.gradle.taskGraph.whenReady { graph ->
+        val releaseTasks = graph.allTasks
+            .map { it.name }
+            .filter { name ->
+                name.endsWith("Release", ignoreCase = true) &&
+                    (
+                        name.startsWith("assemble", ignoreCase = true) ||
+                            name.startsWith("bundle", ignoreCase = true) ||
+                            name.startsWith("package", ignoreCase = true) ||
+                            name.startsWith("sign", ignoreCase = true)
+                        )
+            }
+        if (releaseTasks.isNotEmpty()) {
+            throw GradleException(
+                "未找到 android/key.properties，release 构建无法签名（已拒绝回退 debug 证书）。\n" +
+                    "正式发布请提供 key.properties；本地调试请加 -PallowDebugSigning=true。\n" +
+                    "触发任务: ${releaseTasks.joinToString(", ")}",
+            )
+        }
     }
 }
 
