@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+env:
+  NDK_VERSION: '28.2.13676358'
+  ANDROID_API: '33'
+
 jobs:
   verify:
     name: Build libvrext.so (verification only)
@@ -31,71 +35,101 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-36 ndk;28.2.13676358'
 
-      # 不依赖 runner 预装的 rustup，显式安装并报告版本。
-      # extract_rs 声明 rust-version = "1.97.1" + edition 2024，
-      # 先用 stable 试；若 stable 低于 1.97.1，构建会失败并提示，
-      # 再据此钉版本。
       - name: Install Rust (stable)
         run: |
           rustup toolchain install stable --profile minimal --no-self-update
           rustup default stable
+          rustc --version
+          cargo --version
 
+      # runner 预装的 ANDROID_NDK_HOME 可能指向别的版本（实测是 27.3.13750724），
+      # 而 setup-android 装的是 NDK_VERSION。这里显式钉到已安装的那一份，
+      # 避免"装的是 A、用的是 B"。
       - name: Resolve NDK paths
         id: ndk
         run: |
-          # android-actions/setup-android 安装 ndk 后会设 ANDROID_NDK_HOME，
-          # 但不保证；这里显式从 SDK root 推导，避免 env 为空导致链接器路径失效。
-          ndk="${ANDROID_NDK_HOME:-}"
-          if [ -z "$ndk" ] || [ ! -d "$ndk" ]; then
-            ndk="$ANDROID_SDK_ROOT/ndk/28.2.13676358"
-          fi
+          ndk="${ANDROID_SDK_ROOT}/ndk/${NDK_VERSION}"
           if [ ! -d "$ndk" ]; then
-            echo "::error::NDK not found (ANDROID_NDK_HOME=$ANDROID_NDK_HOME, ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT)"
-            ls "$ANDROID_SDK_ROOT/ndk" 2>/dev/null || echo "no ndk dir"
+            echo "::error::pinned NDK not found at $ndk"
+            ls "${ANDROID_SDK_ROOT}/ndk" 2>/dev/null || echo "no ndk dir"
             exit 1
           fi
           host=linux-x86_64
           bin="$ndk/toolchains/llvm/prebuilt/$host/bin"
-          libdir="$ndk/toolchains/llvm/prebuilt/$host/lib/aarch64-linux-android/30"
-          if [ ! -x "$bin/aarch64-linux-android30-clang" ]; then
-            echo "::error::clang wrapper missing at $bin"
-            ls "$bin" | head -20
-            exit 1
-          fi
+          for t in clang clang++ llvm-ar llvm-ranlib; do
+            if [ ! -x "$bin/$t" ]; then
+              echo "::error::missing tool $bin/$t"
+              ls "$bin" | head -40
+              exit 1
+            fi
+          done
           {
             echo "ndk=$ndk"
             echo "bin=$bin"
-            echo "libdir=$libdir"
           } >> "$GITHUB_OUTPUT"
           echo "NDK=$ndk"
           echo "bin=$bin"
-          echo "libdir=$libdir"
 
       - name: Install Rust target
         run: rustup target add aarch64-linux-android
 
-      # extract_rs 声明 rust-version = "1.97.1" + edition 2024。
-      # 先用 stable 试；失败时日志会给出实际需要的版本，再决定钉版本。
-      - name: Build libvrext.so (stable)
-        id: build_stable
-        continue-on-error: true
+      # 仓库里 android/app/src/main/jni/vrext/.cargo/config.toml 写死了 Windows NDK 路径
+      # （K:\Android\Sdk\ndk\28.2.13676358\...\clang.exe）。在 Linux runner 上这份 [env]
+      # 会把 CC_aarch64_linux_android 指到不存在的 clang.exe，ring 的 cc-rs 直接失败
+      # （第一次运行就是这个错）。
+      # 这里只在 runner 工作区生成一份 Linux 版配置，**不修改仓库里的文件**。
+      - name: Write CI cargo config (Linux NDK)
         working-directory: android/app/src/main/jni/vrext
         env:
-          CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER: ${{ steps.ndk.outputs.bin }}/aarch64-linux-android30-clang
-          RUSTFLAGS: -L ${{ steps.ndk.outputs.libdir }}
+          NDK_BIN: ${{ steps.ndk.outputs.bin }}
         run: |
+          cp .cargo/config.toml .cargo/config.toml.windows.bak
+          api="aarch64-linux-android${ANDROID_API}"
+          {
+            printf '[target.aarch64-linux-android]\n'
+            printf "linker = '%s/clang'\n" "$NDK_BIN"
+            printf "rustflags = ['-Clink-arg=--target=%s']\n" "$api"
+            printf '\n[env]\n'
+            printf "CC_aarch64_linux_android = '%s/clang'\n" "$NDK_BIN"
+            printf "CXX_aarch64_linux_android = '%s/clang++'\n" "$NDK_BIN"
+            printf "AR_aarch64_linux_android = '%s/llvm-ar'\n" "$NDK_BIN"
+            printf "RANLIB_aarch64_linux_android = '%s/llvm-ranlib'\n" "$NDK_BIN"
+            printf "CFLAGS_aarch64_linux_android = '--target=%s'\n" "$api"
+            printf "CXXFLAGS_aarch64_linux_android = '--target=%s'\n" "$api"
+          } > .cargo/config.toml
+          echo "::group::effective cargo config"
+          cat .cargo/config.toml
+          echo "::endgroup::"
+
+      # 必须带 --features http，否则 payload-extract 不编 HTTP 后端，
+      # URL 会被当本地路径打开。
+      # 注意：不能用 `| tail`，管道会吞掉 cargo 的退出码，
+      # 上一次运行就是这样把失败显示成 success 的。
+      - name: Build libvrext.so
+        id: build
+        working-directory: android/app/src/main/jni/vrext
+        run: |
+          set -euo pipefail
           echo "rustc: $(rustc --version)"
           echo "cargo: $(cargo --version)"
-          # Cargo.toml 注释明确：必须带 --features http，否则 payload-extract
-          # 不编 HTTP 后端，URL 会被当本地路径打开。
-          cargo build --release --features http \
-            --target aarch64-linux-android \
-            --lib 2>&1 | tail -80
+          if ! cargo build --release --features http \
+               --target aarch64-linux-android \
+               --lib > build.log 2>&1; then
+            echo "::group::cargo build failed (last 120 lines)"
+            tail -120 build.log
+            echo "::endgroup::"
+            echo "::error::cargo build failed"
+            exit 1
+          fi
+          echo "::group::cargo build tail"
+          tail -20 build.log
+          echo "::endgroup::"
 
       - name: Locate built artifact
         id: artifact
         run: |
-          # .cargo/config 把 target-dir 指到仓库根 build/extract
+          set -euo pipefail
+          # vrext/.cargo/config.toml 没有设 target-dir，产物默认在 vrext/target 下
           for d in \
             android/app/src/main/jni/vrext/target/aarch64-linux-android/release \
             build/extract/aarch64-linux-android/release \
@@ -107,12 +141,14 @@ jobs:
             fi
           done
           echo "::error::libvrext.so not found in any expected target dir"
+          find android/app/src/main/jni/vrext/target -name 'libvrext*' 2>/dev/null | head -20 || true
           exit 1
 
       - name: Verify exported JNI symbols
         env:
           NM: ${{ steps.ndk.outputs.bin }}/llvm-nm
         run: |
+          set -euo pipefail
           so="${{ steps.artifact.outputs.path }}"
           echo "artifact: $so"
           ls -l "$so"
@@ -166,7 +202,7 @@ jobs:
           {
             echo "### vrext 重编验证"
             echo
-            echo "- stable 构建: ${{ steps.build_stable.outcome }}"
+            echo "- 构建: ${{ steps.build.outcome }}"
             echo "- 产物: \`${{ steps.artifact.outputs.path }}\`"
             echo
             echo "本 workflow **不改动源码**，只确认工具链可用。"
