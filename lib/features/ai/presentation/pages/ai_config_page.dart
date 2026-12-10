@@ -1,6 +1,5 @@
 import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/common/widgets/ref_error.dart';
-import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/routes/app_route.dart';
 import 'package:Aisupass/core/themes/ai_activation_theme.dart';
@@ -15,7 +14,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// AI 配置列表页。
 ///
@@ -33,26 +31,6 @@ class AiConfigPage extends HookConsumerWidget {
     void openEditor(String id) =>
         context.push(AppRoute.aiConfigEditPath(id));
 
-    /// 打开内置服务的站点获取 API Key。
-    Future<void> openGetKey() => launchUrl(
-      Uri.parse(builtinAiConfigPurchaseUrl),
-      mode: LaunchMode.externalApplication,
-    );
-
-    /// 进入内置登录页，网页里注册登录后自动创建密钥并写进内置配置。
-    ///
-    /// 拿到密钥说明配置已写好，直接进入编辑配置页，让用户看到额度与已选项。
-    Future<void> openBuiltinLogin() async {
-      final String? issued = await context.push<String>(
-        AppRoute.aiBuiltinLogin,
-      );
-      if (!context.mounted) return;
-      ref.invalidate(aiConfigProvider);
-      if ((issued ?? '').trim().isEmpty) return;
-      ToastMessage.success(l10n.aiSaveSuccess);
-      context.push(AppRoute.aiConfigEditPath(builtinAiConfigId));
-    }
-
     final Widget content = configsAsync.when(
       loading: () => const Loading(),
       error: (Object error, StackTrace stackTrace) =>
@@ -63,8 +41,6 @@ class AiConfigPage extends HookConsumerWidget {
               configs: state.configs,
               currentId: state.currentId,
               onEdit: (AiConfig config) => openEditor(config.id),
-              onGetKey: openGetKey,
-              onBuiltinLogin: openBuiltinLogin,
             ),
     );
 
@@ -128,15 +104,11 @@ class _ConfigList extends HookWidget {
     required this.configs,
     required this.currentId,
     required this.onEdit,
-    required this.onGetKey,
-    required this.onBuiltinLogin,
   });
 
   final List<AiConfig> configs;
   final String currentId;
   final ValueChanged<AiConfig> onEdit;
-  final VoidCallback onGetKey;
-  final VoidCallback onBuiltinLogin;
 
   @override
   Widget build(BuildContext context) {
@@ -193,8 +165,6 @@ class _ConfigList extends HookWidget {
                 config: configs[index],
                 isCurrent: configs[index].id == currentId,
                 onEdit: () => onEdit(configs[index]),
-                onGetKey: onGetKey,
-                onBuiltinLogin: onBuiltinLogin,
               ),
             ],
           ],
@@ -210,15 +180,11 @@ class _ConfigCard extends HookWidget {
     required this.config,
     required this.isCurrent,
     required this.onEdit,
-    required this.onGetKey,
-    required this.onBuiltinLogin,
   });
 
   final AiConfig config;
   final bool isCurrent;
   final VoidCallback onEdit;
-  final VoidCallback onGetKey;
-  final VoidCallback onBuiltinLogin;
 
   @override
   Widget build(BuildContext context) {
@@ -348,19 +314,6 @@ class _ConfigCard extends HookWidget {
                               ),
                             ),
                           ),
-                          if (isBuiltin) ...<Widget>[
-                            SizedBox(width: 6.w),
-                            _GetKeyLink(
-                              label: l10n.aiConfigGetKey,
-                              onTap: onGetKey,
-                            ),
-                            SizedBox(width: 10.w),
-                            _GetKeyLink(
-                              label: l10n.aiBuiltinGetKey,
-                              onTap: onBuiltinLogin,
-                              icon: Icons.login_rounded,
-                            ),
-                          ],
                         ],
                       ),
                     ],
@@ -427,49 +380,6 @@ class _BuiltinBadge extends HookWidget {
           fontWeight: FontWeight.w700,
           letterSpacing: 0.3,
           color: scheme.onSurfaceVariant,
-        ),
-      ),
-    );
-  }
-}
-
-/// 卡片上的取密钥入口。
-class _GetKeyLink extends HookWidget {
-  const _GetKeyLink({
-    required this.label,
-    required this.onTap,
-    this.icon = Icons.open_in_new_rounded,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-
-  /// 链接前的图标，默认外链图标。
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme scheme = context.colorScheme;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(6.r),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 2.h),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 10.5.sp,
-                fontWeight: FontWeight.w600,
-                color: scheme.primary,
-              ),
-            ),
-            SizedBox(width: 2.w),
-            Icon(icon, size: 11.sp, color: scheme.primary),
-          ],
         ),
       ),
     );
