@@ -1,0 +1,174 @@
+name: Verify vrext build
+
+# 只验证 libvrext.so 能否在 CI 里从源码重编，不改动任何源码。
+# 目的：在做包名迁移（com.huli.aisupass）之前，先确认 Rust 工具链可用，
+# 因为 JNI 符号名 Java_org_supass_ai_1su_1pass_* 带 .gnu.hash，
+# 改名后长度变化会破坏哈希表，必须重编而不能静态补丁。
+#
+# 手动触发，不随 push 自动跑。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build libvrext.so (verification only)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 ndk;28.2.13676358'
+
+      # 不依赖 runner 预装的 rustup，显式安装并报告版本。
+      # extract_rs 声明 rust-version = "1.97.1" + edition 2024，
+      # 先用 stable 试；若 stable 低于 1.97.1，构建会失败并提示，
+      # 再据此钉版本。
+      - name: Install Rust (stable)
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+
+      - name: Resolve NDK paths
+        id: ndk
+        run: |
+          # android-actions/setup-android 安装 ndk 后会设 ANDROID_NDK_HOME，
+          # 但不保证；这里显式从 SDK root 推导，避免 env 为空导致链接器路径失效。
+          ndk="${ANDROID_NDK_HOME:-}"
+          if [ -z "$ndk" ] || [ ! -d "$ndk" ]; then
+            ndk="$ANDROID_SDK_ROOT/ndk/28.2.13676358"
+          fi
+          if [ ! -d "$ndk" ]; then
+            echo "::error::NDK not found (ANDROID_NDK_HOME=$ANDROID_NDK_HOME, ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT)"
+            ls "$ANDROID_SDK_ROOT/ndk" 2>/dev/null || echo "no ndk dir"
+            exit 1
+          fi
+          host=linux-x86_64
+          bin="$ndk/toolchains/llvm/prebuilt/$host/bin"
+          libdir="$ndk/toolchains/llvm/prebuilt/$host/lib/aarch64-linux-android/30"
+          if [ ! -x "$bin/aarch64-linux-android30-clang" ]; then
+            echo "::error::clang wrapper missing at $bin"
+            ls "$bin" | head -20
+            exit 1
+          fi
+          {
+            echo "ndk=$ndk"
+            echo "bin=$bin"
+            echo "libdir=$libdir"
+          } >> "$GITHUB_OUTPUT"
+          echo "NDK=$ndk"
+          echo "bin=$bin"
+          echo "libdir=$libdir"
+
+      - name: Install Rust target
+        run: rustup target add aarch64-linux-android
+
+      # extract_rs 声明 rust-version = "1.97.1" + edition 2024。
+      # 先用 stable 试；失败时日志会给出实际需要的版本，再决定钉版本。
+      - name: Build libvrext.so (stable)
+        id: build_stable
+        continue-on-error: true
+        working-directory: android/app/src/main/jni/vrext
+        env:
+          CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER: ${{ steps.ndk.outputs.bin }}/aarch64-linux-android30-clang
+          RUSTFLAGS: -L ${{ steps.ndk.outputs.libdir }}
+        run: |
+          echo "rustc: $(rustc --version)"
+          echo "cargo: $(cargo --version)"
+          # Cargo.toml 注释明确：必须带 --features http，否则 payload-extract
+          # 不编 HTTP 后端，URL 会被当本地路径打开。
+          cargo build --release --features http \
+            --target aarch64-linux-android \
+            --lib 2>&1 | tail -80
+
+      - name: Locate built artifact
+        id: artifact
+        run: |
+          # .cargo/config 把 target-dir 指到仓库根 build/extract
+          for d in \
+            android/app/src/main/jni/vrext/target/aarch64-linux-android/release \
+            build/extract/aarch64-linux-android/release \
+            build/extract/release ; do
+            if [ -f "$d/libvrext.so" ]; then
+              echo "path=$d/libvrext.so" >> "$GITHUB_OUTPUT"
+              echo "found at $d/libvrext.so"
+              exit 0
+            fi
+          done
+          echo "::error::libvrext.so not found in any expected target dir"
+          exit 1
+
+      - name: Verify exported JNI symbols
+        env:
+          NM: ${{ steps.ndk.outputs.bin }}/llvm-nm
+        run: |
+          so="${{ steps.artifact.outputs.path }}"
+          echo "artifact: $so"
+          ls -l "$so"
+          echo "::group::JNI symbols"
+          "$NM" -D --defined-only "$so" | grep -i java_ || echo "(no Java_ symbols)"
+          echo "::endgroup::"
+          # 当前源码仍是旧包名，这里校验旧符号必须齐全。
+          missing=0
+          for s in \
+            Java_org_supass_ai_1su_1pass_dirtyfrag_DirtyFragVrExtractor_nativeProgress \
+            Java_org_supass_ai_1su_1pass_dirtyfrag_DirtyFragVrExtractor_nativeDerive \
+            Java_org_supass_ai_1su_1pass_cve43499_GhostLockProfileExtractor_nativeProfileProgress \
+            Java_org_supass_ai_1su_1pass_cve43499_GhostLockProfileExtractor_nativeDeriveProfile ; do
+            if "$NM" -D --defined-only "$so" | grep -q " $s\$"; then
+              echo "OK      $s"
+            else
+              echo "MISSING $s"
+              missing=1
+            fi
+          done
+          if [ "$missing" != "0" ]; then
+            echo "::error::rebuilt .so is missing JNI symbols"
+            exit 1
+          fi
+          echo "all 4 JNI symbols present"
+
+      - name: Compare with committed prebuilt
+        run: |
+          new="${{ steps.artifact.outputs.path }}"
+          old=android/app/src/main/jniLibs/arm64-v8a/libvrext.so
+          echo "committed: $(stat -c%s "$old") bytes"
+          echo "rebuilt  : $(stat -c%s "$new") bytes"
+          echo "::group::architecture"
+          file "$new" || true
+          echo "::endgroup::"
+          # 只做信息性对比，不作为通过条件（重编产物字节必然不同）。
+          echo "::group::sha256"
+          sha256sum "$old" "$new"
+          echo "::endgroup::"
+
+      - name: Upload rebuilt libvrext.so
+        uses: actions/upload-artifact@v7
+        with:
+          name: vrext-rebuilt
+          path: ${{ steps.artifact.outputs.path }}
+          if-no-files-found: error
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### vrext 重编验证"
+            echo
+            echo "- stable 构建: ${{ steps.build_stable.outcome }}"
+            echo "- 产物: \`${{ steps.artifact.outputs.path }}\`"
+            echo
+            echo "本 workflow **不改动源码**，只确认工具链可用。"
+            echo "通过后才会进行包名迁移并重编符号名。"
+          } >> "$GITHUB_STEP_SUMMARY"
