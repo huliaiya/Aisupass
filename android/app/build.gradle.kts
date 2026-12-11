@@ -1,5 +1,7 @@
 import java.io.FileInputStream
 import java.util.Properties
+import org.gradle.api.Action
+import org.gradle.api.execution.TaskExecutionGraph
 
 plugins {
     id("com.android.application")
@@ -122,27 +124,32 @@ kotlin {
 
 // 正式包必须用正式签名：只有当任务图里真的出现 Release 产出任务时才拦，
 // 这样 `flutter build apk --debug` / `flutter test` 不受影响。
+// 显式用 Action<TaskExecutionGraph>：whenReady 还有 Closure 重载，
+// 不写类型时 Kotlin 会解析到 Closure<Any>，导致图对象推不出类型。
+// 注意 Action 的 lambda 是接收者 lambda，图对象就是 this，不能写成 { graph -> }。
 if (!keystorePropertiesFile.exists() && !allowDebugSigning) {
-    project.gradle.taskGraph.whenReady { graph ->
-        val releaseTasks = graph.allTasks
-            .map { it.name }
-            .filter { name ->
-                name.endsWith("Release", ignoreCase = true) &&
-                    (
-                        name.startsWith("assemble", ignoreCase = true) ||
-                            name.startsWith("bundle", ignoreCase = true) ||
-                            name.startsWith("package", ignoreCase = true) ||
-                            name.startsWith("sign", ignoreCase = true)
-                        )
+    project.gradle.taskGraph.whenReady(
+        Action<TaskExecutionGraph> {
+            val releaseTasks = allTasks
+                .map { it.name }
+                .filter { name ->
+                    name.endsWith("Release", ignoreCase = true) &&
+                        (
+                            name.startsWith("assemble", ignoreCase = true) ||
+                                name.startsWith("bundle", ignoreCase = true) ||
+                                name.startsWith("package", ignoreCase = true) ||
+                                name.startsWith("sign", ignoreCase = true)
+                            )
+                }
+            if (releaseTasks.isNotEmpty()) {
+                throw GradleException(
+                    "未找到 android/key.properties，release 构建无法签名（已拒绝回退 debug 证书）。\n" +
+                        "正式发布请提供 key.properties；本地调试请加 -PallowDebugSigning=true。\n" +
+                        "触发任务: ${releaseTasks.joinToString(", ")}",
+                )
             }
-        if (releaseTasks.isNotEmpty()) {
-            throw GradleException(
-                "未找到 android/key.properties，release 构建无法签名（已拒绝回退 debug 证书）。\n" +
-                    "正式发布请提供 key.properties；本地调试请加 -PallowDebugSigning=true。\n" +
-                    "触发任务: ${releaseTasks.joinToString(", ")}",
-            )
-        }
-    }
+        },
+    )
 }
 
 flutter {
