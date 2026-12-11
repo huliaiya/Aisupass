@@ -8,12 +8,19 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 ///
 /// 与工具步骤同款单行样式：图标 + 摘要 + 展开箭头，
 /// 不填充、不描边，避免抢占对话正文的视觉重心。
+///
+/// 折叠态固定露出两行预览，不随思考状态变化：早期版本在 [active] 时
+/// 直接全量展开、思考结束又自动收回，列表会在生成过程中反复跳动，
+/// 长思考也会把正文顶到屏幕外。需要全文时点一下即可展开。
 class ChatReasoningCard extends HookWidget {
   const ChatReasoningCard({
     super.key,
     required this.reasoning,
     this.active = false,
   });
+
+  /// 折叠态露出的行数。
+  static const int collapsedLines = 2;
 
   final String reasoning;
 
@@ -26,7 +33,8 @@ class ChatReasoningCard extends HookWidget {
     final bool isDesktop = isDesktopPlatform;
     final Color muted = colors.onSurfaceVariant.withValues(alpha: 0.6);
 
-    final ValueNotifier<bool> expanded = useState(active);
+    // 一律从折叠态开始：展开与否只由用户点击决定，不受 [active] 影响。
+    final ValueNotifier<bool> expanded = useState(false);
     final ObjectRef<Stopwatch?> stopwatch = useRef<Stopwatch?>(null);
     final ValueNotifier<Duration?> elapsed = useState<Duration?>(null);
 
@@ -50,6 +58,12 @@ class ChatReasoningCard extends HookWidget {
               ? context.l10n.chatThought
               : context.l10n.chatThoughtFor(_formatSeconds(elapsed.value!)));
     final String text = active ? '$reasoning▌' : reasoning;
+
+    final TextStyle bodyStyle = TextStyle(
+      fontSize: isDesktop ? 12.5 : 12.5.sp,
+      height: 1.55,
+      color: colors.onSurfaceVariant,
+    );
 
     return Padding(
       padding: EdgeInsets.only(bottom: isDesktop ? 2 : 2.h),
@@ -115,33 +129,33 @@ class ChatReasoningCard extends HookWidget {
               ),
             ),
           ),
-          if (expanded.value)
-            Container(
-              margin: EdgeInsets.only(
-                left: isDesktop ? 8 : 8.w,
-                bottom: isDesktop ? 4 : 4.h,
-              ),
-              padding: EdgeInsets.only(
-                left: isDesktop ? 10 : 10.w,
-                top: isDesktop ? 2 : 2.h,
-                bottom: isDesktop ? 2 : 2.h,
-              ),
-              decoration: BoxDecoration(
-                border: Border(
-                  left: BorderSide(
-                    color: colors.outlineVariant.withValues(alpha: 0.6),
-                  ),
-                ),
-              ),
-              child: SelectableText(
-                text,
-                style: TextStyle(
-                  fontSize: isDesktop ? 12.5 : 12.5.sp,
-                  height: 1.55,
-                  color: colors.onSurfaceVariant,
+          Container(
+            margin: EdgeInsets.only(
+              left: isDesktop ? 8 : 8.w,
+              bottom: isDesktop ? 4 : 4.h,
+            ),
+            padding: EdgeInsets.only(
+              left: isDesktop ? 10 : 10.w,
+              top: isDesktop ? 2 : 2.h,
+              bottom: isDesktop ? 2 : 2.h,
+            ),
+            decoration: BoxDecoration(
+              border: Border(
+                left: BorderSide(
+                  color: colors.outlineVariant.withValues(alpha: 0.6),
                 ),
               ),
             ),
+            // 折叠态用 Text 才能拿到省略号；展开态换成可选中的全文。
+            child: expanded.value
+                ? SelectableText(text, style: bodyStyle)
+                : Text(
+                    text,
+                    maxLines: collapsedLines,
+                    overflow: TextOverflow.ellipsis,
+                    style: bodyStyle,
+                  ),
+          ),
         ],
       ),
     );
