@@ -28,6 +28,11 @@ import com.huli.aisupass.R
  *
  * 生命周期：**同一时间只允许一条配对通知**，重复 [show] 会先撤掉上一轮，
  * 避免用户把码输进了已经作废的会话。
+ *
+ * 通知带兜底超时（[INPUT_TIMEOUT_MS] / [CONNECT_TIMEOUT_MS]）：用户把 App
+ * 从最近任务里划掉时进程会被直接杀掉，`finally` 里的 [dismiss] 根本没机会执行，
+ * 而普通通知在进程死后仍由系统持有、`setOngoing(true)` 又不让用户划走——
+ * 结果就是通知栏永远挂着一条「正在连接…」。超时是唯一能在进程之外生效的收尾手段。
  */
 internal class PairingNotification(context: Context) {
 
@@ -141,6 +146,8 @@ internal class PairingNotification(context: Context) {
         val notification = buildNotification(
             context.getString(R.string.pairing_notification_text),
             withInput = true,
+            timeoutMs = INPUT_TIMEOUT_MS,
+            ongoing = true,
         )
         logNotification(notification, "show")
         manager.notify(NOTIFICATION_ID, notification)
@@ -153,16 +160,29 @@ internal class PairingNotification(context: Context) {
      *
      * [withInput] 为 true 时挂上 RemoteInput 输入入口；提交过配对码之后必须去掉，
      * 否则用户可能把第二个码输进一个已经开始握手的会话。
+     *
+     * [timeoutMs] 是进程被杀的兜底：系统按发布时刻计时，到点自动撤掉这条通知。
+     * 每次重发（发现端点、码被拒等）都会重新计时，也就是用户还在操作时不会提前消失。
+     *
+     * [ongoing] 只在等码阶段为 true：那时误划会丢掉唯一的输入入口。连接阶段的
+     * 通知没有输入入口，允许用户自己划掉比留着一条无人收尾的常驻通知更好。
      */
-    private fun buildNotification(text: String, withInput: Boolean): Notification {
+    private fun buildNotification(
+        text: String,
+        withInput: Boolean,
+        timeoutMs: Long,
+        ongoing: Boolean,
+    ): Notification {
         val builder = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
             .setContentTitle(context.getString(R.string.pairing_notification_title))
             .setContentText(text)
             // 展开后才能看到完整操作说明；RemoteInput 的输入框在收起态也能点开。
             .setStyle(Notification.BigTextStyle().bigText(text))
-            .setOngoing(true)
+            .setOngoing(ongoing)
             .setAutoCancel(false)
+            // 进程被杀后唯一的收尾机制，详见类注释。
+            .setTimeoutAfter(timeoutMs)
             // 只改文案时不要再次振动或发声，也尽量别打断已经展开的输入框。
             .setOnlyAlertOnce(true)
             // 诊断用：正文点击只回报日志，不切前台，避免打乱配对流程。
@@ -240,6 +260,8 @@ internal class PairingNotification(context: Context) {
             val notification = buildNotification(
                 context.getString(R.string.pairing_notification_device_found),
                 withInput = true,
+                timeoutMs = INPUT_TIMEOUT_MS,
+                ongoing = true,
             )
             logNotification(notification, "deviceFound")
             manager.notify(NOTIFICATION_ID, notification)
@@ -259,6 +281,8 @@ internal class PairingNotification(context: Context) {
             val notification = buildNotification(
                 context.getString(R.string.pairing_notification_empty_code),
                 withInput = true,
+                timeoutMs = INPUT_TIMEOUT_MS,
+                ongoing = true,
             )
             logNotification(notification, "codeRejected")
             manager.notify(NOTIFICATION_ID, notification)
@@ -270,6 +294,9 @@ internal class PairingNotification(context: Context) {
      *
      * 保留同一条通知（同一 ID 覆盖）而不是撤掉：从提交到 TLS 握手结束可能持续十几秒，
      * 通知消失会让用户以为流程已经结束，而它其实还在跑。
+     *
+     * 这一段可划掉、且只活 [CONNECT_TIMEOUT_MS]：握手早该结束了，通知还挂着说明
+     * 会话已经死在某个角落（典型是用户把 App 从最近任务里划掉）。
      */
     private fun markReceived() {
         val manager = manager ?: return
@@ -278,6 +305,8 @@ internal class PairingNotification(context: Context) {
             val notification = buildNotification(
                 context.getString(R.string.pairing_notification_received),
                 withInput = false,
+                timeoutMs = CONNECT_TIMEOUT_MS,
+                ongoing = false,
             )
             logNotification(notification, "received")
             manager.notify(NOTIFICATION_ID, notification)
@@ -300,6 +329,8 @@ internal class PairingNotification(context: Context) {
             val notification = buildNotification(
                 context.getString(R.string.pairing_notification_dialog_closed),
                 withInput = true,
+                timeoutMs = INPUT_TIMEOUT_MS,
+                ongoing = true,
             )
             logNotification(notification, "dialogClosed")
             manager.notify(NOTIFICATION_ID, notification)
@@ -314,6 +345,23 @@ internal class PairingNotification(context: Context) {
         manager = null
         runCatching {
             context.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
+        }
+    }
+
+    /**
+     * 清掉上一条可能残留的配对通知。
+     *
+     * 进程重建时调用：进程既然重新起来了，上一轮配对会话必然已经随旧进程一起死掉，
+     * 但通知是系统持有的、不会跟着进程走。用户把 App 从最近任务里划掉后立刻重开，
+     * 靠这一步能让通知马上消失，不必等 [INPUT_TIMEOUT_MS] 到期。
+     */
+    fun cancelStale(context: Context) {
+        runCatching {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            if (manager?.activeNotifications?.any { it.id == NOTIFICATION_ID } == true) {
+                Log.i(TAG, "cancelStale: removing leftover pairing notification")
+                manager.cancel(NOTIFICATION_ID)
+            }
         }
     }
 
@@ -351,6 +399,21 @@ internal class PairingNotification(context: Context) {
 
         /** 系统配对码固定 6 位数字，长度不符直接判为输错。 */
         const val CODE_LENGTH = 6
+
+        /**
+         * 等码阶段的兜底超时，与配对会话自身的等码上限（5 分钟）对齐。
+         *
+         * 进程活着时会话超时会走 [dismiss]；进程被划掉后没人收尾，只能靠这个
+         * 时间让系统替我们撤掉通知。重发通知会重新计时，用户还在操作时不会提前消失。
+         */
+        const val INPUT_TIMEOUT_MS = 5 * 60_000L
+
+        /**
+         * 连接阶段的兜底超时。
+         *
+         * TLS 握手十几秒就该结束，给 60 秒余量；超过还挂着说明会话已经没了。
+         */
+        const val CONNECT_TIMEOUT_MS = 60_000L
 
         /** RemoteInput 需要 SystemUI 把结果回填进 PendingIntent，所以必须 mutable。 */
         val PENDING_FLAGS: Int = PendingIntent.FLAG_UPDATE_CURRENT or

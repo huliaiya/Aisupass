@@ -82,6 +82,14 @@ class AdbShellNativeImpl(private val context: Context) : AdbShellNative {
      */
     private val pairingNotification = PairingNotification(context)
 
+    init {
+        // 本实例只在进程首次注册时创建（NativeProvider 会复用），所以这里等价于
+        // 「进程刚起来」：上一轮配对会话必然已经随旧进程死掉，但通知是系统持有的、
+        // 不会跟着进程走。用户把 App 从最近任务里划掉后重开时，靠这一步把僵尸
+        // 「正在连接…」立刻清掉，不必等通知自身的兜底超时到期。
+        PairingNotification.cancelStale(context)
+    }
+
     /** 配对会话表；配对是长动作，跑在独立线程里，轮询只读快照。 */
     private val pairingLock = Any()
     private val pairingSessions = LinkedHashMap<String, PairingJob>()
