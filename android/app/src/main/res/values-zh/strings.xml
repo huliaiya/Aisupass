@@ -11,5 +11,6 @@
     <string name="pairing_notification_received">已收到配对码，正在连接…</string>
     <string name="pairing_notification_device_found">已找到设备，请输入六位配对码</string>
     <string name="pairing_notification_empty_code">未收到配对码，请重新输入</string>
+    <string name="pairing_notification_cancel">取消</string>
     <string name="pairing_notification_dialog_closed">没有找到配对服务：配对弹窗可能已关闭，刚才的配对码已失效。请回到系统设置重新打开「使用配对码配对设备」，再输入新的配对码</string>
 </resources>

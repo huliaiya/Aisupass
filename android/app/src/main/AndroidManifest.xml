@@ -49,6 +49,12 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- 配对通知的进程外收尾：进程被划掉后，AlarmManager 到点会直接拉起
+             这个接收器撤掉残留的「正在连接…」。显式 Intent 唤起，不需要 intent-filter，
+             exported=false 挡住外部伪造。 -->
+        <receiver
+            android:name=".core.adb.PairingNotificationCleanupReceiver"
+            android:exported="false" />
         <!-- 开机自启。默认禁用，唯一开关是组件启用态；
              directBootAware 才能在用户解锁前读到 DE 存储。 -->
         <receiver

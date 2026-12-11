@@ -1,5 +1,6 @@
 package com.huli.aisupass.core.adb
 
+import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -32,7 +33,13 @@ import com.huli.aisupass.R
  * 通知带兜底超时（[INPUT_TIMEOUT_MS] / [CONNECT_TIMEOUT_MS]）：用户把 App
  * 从最近任务里划掉时进程会被直接杀掉，`finally` 里的 [dismiss] 根本没机会执行，
  * 而普通通知在进程死后仍由系统持有、`setOngoing(true)` 又不让用户划走——
- * 结果就是通知栏永远挂着一条「正在连接…」。超时是唯一能在进程之外生效的收尾手段。
+ * 结果就是通知栏永远挂着一条「正在连接…」。
+ *
+ * 收尾走两道保险，缺一不可：
+ * 1. 通知自身的 `setTimeoutAfter`——省事，但 MIUI / HyperOS 实测会忽略它，
+ *    通知能挂几个小时（用户就是这么撞上的）；
+ * 2. [scheduleCleanup] 排的 AlarmManager 闹钟——到点由系统拉起
+ *    [PairingNotificationCleanupReceiver] 撤销通知，不要求进程存活。
  */
 internal class PairingNotification(context: Context) {
 
@@ -149,9 +156,8 @@ internal class PairingNotification(context: Context) {
             timeoutMs = INPUT_TIMEOUT_MS,
             ongoing = true,
         )
-        logNotification(notification, "show")
-        manager.notify(NOTIFICATION_ID, notification)
-        Log.i(TAG, "pairing notification posted, active=${manager.activeNotifications?.size}")
+        post(manager, notification, INPUT_TIMEOUT_MS, "show")
+        Log.i(TAG, "pairing notification posted, active=${activeCount(manager)}")
         return true
     }
 
@@ -172,6 +178,7 @@ internal class PairingNotification(context: Context) {
         withInput: Boolean,
         timeoutMs: Long,
         ongoing: Boolean,
+        withCancel: Boolean = false,
     ): Notification {
         val builder = Notification.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
@@ -181,15 +188,31 @@ internal class PairingNotification(context: Context) {
             .setStyle(Notification.BigTextStyle().bigText(text))
             .setOngoing(ongoing)
             .setAutoCancel(false)
-            // 进程被杀后唯一的收尾机制，详见类注释。
+            // 第一道兜底，详见类注释。
             .setTimeoutAfter(timeoutMs)
             // 只改文案时不要再次振动或发声，也尽量别打断已经展开的输入框。
             .setOnlyAlertOnce(true)
             // 诊断用：正文点击只回报日志，不切前台，避免打乱配对流程。
             .setContentIntent(buildProbeIntent())
         if (withInput) builder.addAction(buildInputAction())
+        // 连接阶段再给一个显式的「取消」：用户就是被一条划不掉的僵尸通知卡过，
+        // 不该要求他去翻系统设置关通知。点一下直接撤掉。
+        if (withCancel) builder.addAction(buildCancelAction())
         return builder.build()
     }
+
+    /** 「取消」按钮：走 [PairingNotificationCleanupReceiver] 的撤销广播，与闹钟共用一条路径。 */
+    private fun buildCancelAction(): Notification.Action = Notification.Action.Builder(
+        Icon.createWithResource(context, android.R.drawable.ic_menu_close_clear_cancel),
+        context.getString(R.string.pairing_notification_cancel),
+        PendingIntent.getBroadcast(
+            context,
+            CANCEL_REQUEST_CODE,
+            Intent(context, PairingNotificationCleanupReceiver::class.java)
+                .setAction(ACTION_CLEANUP),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        ),
+    ).build()
 
     /** 诊断：正文点击探针，与输入框广播分开 requestCode，互不覆盖。 */
     private fun buildProbeIntent(): PendingIntent = PendingIntent.getBroadcast(
@@ -222,6 +245,68 @@ internal class PairingNotification(context: Context) {
                 "ongoing=${notification.flags and Notification.FLAG_ONGOING_EVENT != 0}",
         )
     }
+
+    /**
+     * 发通知，并排一道进程外的撤销闹钟。
+     *
+     * 所有 `notify` 必须走这里：`setTimeoutAfter` 在 MIUI / HyperOS 上被忽略（用户实测
+     * 通知挂了四个多小时），只能自己排闹钟。
+     */
+    private fun post(
+        manager: NotificationManager,
+        notification: Notification,
+        timeoutMs: Long,
+        reason: String,
+    ) {
+        logNotification(notification, reason)
+        manager.notify(NOTIFICATION_ID, notification)
+        scheduleCleanup(timeoutMs)
+    }
+
+    /**
+     * 排一个到点撤销通知的闹钟。
+     *
+     * 用 `setAndAllowWhileIdle` 而不是精确闹钟：后者要 `SCHEDULE_EXACT_ALARM`
+     * 特殊权限（Android 13+ 默认拒绝），为一个几十秒后就要失效的通知去要权限
+     * 不值得。非精确闹钟在屏亮时基本准时，doze 下可能晚几分钟，但一定会来。
+     *
+     * 同一个 [CLEANUP_REQUEST_CODE] + `FLAG_UPDATE_CURRENT`，每次重发只是把已有的
+     * 那个闹钟往后推，不会堆出一串。
+     */
+    private fun scheduleCleanup(timeoutMs: Long) {
+        val alarm = context.getSystemService(AlarmManager::class.java) ?: return
+        val triggerAt = System.currentTimeMillis() + timeoutMs
+        runCatching {
+            // 有精确闹钟权限就用精确的（准时得多）；没有就退到 allow-while-idle，
+            // 屏亮时基本准时，doze 下可能晚几分钟，但一定会来。
+            val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarm.canScheduleExactAlarms()
+            if (exact) {
+                alarm.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, cleanupIntent())
+            } else {
+                alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, cleanupIntent())
+            }
+            Log.i(TAG, "cleanup alarm scheduled in ${timeoutMs}ms exact=$exact")
+        }.onFailure { Log.w(TAG, "scheduleCleanup failed: ${it.message}") }
+    }
+
+    /** 会话已经自行收尾，撤销闹钟就没必要再拉起进程了。 */
+    private fun cancelCleanup() {
+        val alarm = context.getSystemService(AlarmManager::class.java) ?: return
+        runCatching { alarm.cancel(cleanupIntent()) }
+    }
+
+    private fun cleanupIntent(): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        CLEANUP_REQUEST_CODE,
+        Intent(context, PairingNotificationCleanupReceiver::class.java)
+            .setAction(ACTION_CLEANUP),
+        // 闹钟要在进程死后的新进程里重建，只能是 IMMUTABLE。
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    /** `activeNotifications` 在部分 ROM 上会抛异常或返回空，仅用于日志。 */
+    private fun activeCount(manager: NotificationManager): Int =
+        runCatching { manager.activeNotifications?.size ?: 0 }.getOrDefault(-1)
 
     /**
      * 输入入口。
@@ -263,8 +348,7 @@ internal class PairingNotification(context: Context) {
                 timeoutMs = INPUT_TIMEOUT_MS,
                 ongoing = true,
             )
-            logNotification(notification, "deviceFound")
-            manager.notify(NOTIFICATION_ID, notification)
+            post(manager, notification, INPUT_TIMEOUT_MS, "deviceFound")
         }
     }
 
@@ -284,8 +368,7 @@ internal class PairingNotification(context: Context) {
                 timeoutMs = INPUT_TIMEOUT_MS,
                 ongoing = true,
             )
-            logNotification(notification, "codeRejected")
-            manager.notify(NOTIFICATION_ID, notification)
+            post(manager, notification, INPUT_TIMEOUT_MS, "codeRejected")
         }
     }
 
@@ -307,9 +390,9 @@ internal class PairingNotification(context: Context) {
                 withInput = false,
                 timeoutMs = CONNECT_TIMEOUT_MS,
                 ongoing = false,
+                withCancel = true,
             )
-            logNotification(notification, "received")
-            manager.notify(NOTIFICATION_ID, notification)
+            post(manager, notification, CONNECT_TIMEOUT_MS, "received")
         }
     }
 
@@ -332,8 +415,7 @@ internal class PairingNotification(context: Context) {
                 timeoutMs = INPUT_TIMEOUT_MS,
                 ongoing = true,
             )
-            logNotification(notification, "dialogClosed")
-            manager.notify(NOTIFICATION_ID, notification)
+            post(manager, notification, INPUT_TIMEOUT_MS, "dialogClosed")
         }
     }
 
@@ -343,6 +425,8 @@ internal class PairingNotification(context: Context) {
         receiver?.let { runCatching { context.unregisterReceiver(it) } }
         receiver = null
         manager = null
+        // 通知已经没人要了，别让闹钟到点再把进程拉起来跑一趟。
+        cancelCleanup()
         runCatching {
             context.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
         }
@@ -352,17 +436,21 @@ internal class PairingNotification(context: Context) {
      * 清掉上一条可能残留的配对通知。
      *
      * 进程重建时调用：进程既然重新起来了，上一轮配对会话必然已经随旧进程一起死掉，
-     * 但通知是系统持有的、不会跟着进程走。用户把 App 从最近任务里划掉后立刻重开，
-     * 靠这一步能让通知马上消失，不必等 [INPUT_TIMEOUT_MS] 到期。
+     * 但通知是系统持有的、不会跟着进程走。用户把 App 从最近任务里划掉后重开，
+     * 靠这一步能让通知马上消失，不必等兜底超时到期。
+     *
+     * **无条件 `cancel`**：不先查 `activeNotifications`。那个 API 在 MIUI / HyperOS
+     * 上经常返回空数组，拿它做前置判断等于什么都没做——上一版就是这么漏掉的。
+     * `cancel` 一个不存在的通知是无害的 no-op。
      */
     fun cancelStale() {
         runCatching {
-            val manager = context.getSystemService(NotificationManager::class.java)
-            if (manager?.activeNotifications?.any { it.id == NOTIFICATION_ID } == true) {
-                Log.i(TAG, "cancelStale: removing leftover pairing notification")
-                manager.cancel(NOTIFICATION_ID)
-            }
-        }
+            val manager = context.getSystemService(NotificationManager::class.java) ?: return
+            Log.i(TAG, "cancelStale: cancelling (active=${activeCount(manager)})")
+            manager.cancel(NOTIFICATION_ID)
+        }.onFailure { Log.w(TAG, "cancelStale failed: ${it.message}") }
+        // 残留的闹钟也一并清掉：它服务的那条通知已经没了。
+        cancelCleanup()
     }
 
     private fun ensureChannel(manager: NotificationManager) {
@@ -396,6 +484,13 @@ internal class PairingNotification(context: Context) {
         const val SOURCE_REMOTE_INPUT = "remote_input"
         const val SOURCE_CONTENT_TAP = "content_tap"
         const val PROBE_REQUEST_CODE = 0x5043
+
+        /** 撤销闹钟的 requestCode / action，与输入广播分开，互不覆盖。 */
+        const val CLEANUP_REQUEST_CODE = 0x5044
+        const val ACTION_CLEANUP = "com.huli.aisupass.action.PAIR_CODE_CLEANUP"
+
+        /** 通知上的「取消」按钮，与闹钟分开 requestCode，否则两者会互相覆盖。 */
+        const val CANCEL_REQUEST_CODE = 0x5045
 
         /** 系统配对码固定 6 位数字，长度不符直接判为输错。 */
         const val CODE_LENGTH = 6
