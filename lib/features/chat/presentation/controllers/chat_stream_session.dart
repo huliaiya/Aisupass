@@ -39,6 +39,9 @@ class ChatStreamSession {
   /// 是否已被外部中止。
   bool cancelled = false;
 
+  /// 单轮的自动重试上限，避免坏网关下无限重试。
+  static const int maxAutoRetries = 2;
+
   /// 已挂起、等用户操作的轮次 id；空串表示没有挂起。
   ///
   /// 由挂起分支直接写入，不靠轮次上的 notice 反推，
@@ -91,10 +94,14 @@ class ChatStreamSession {
   }
 
   /// 跑完整轮请求；异常由调用方兜底。
+  ///
+  /// [autoRetry] 为真时，本轮若「干净失败」（没吐过任何正文、思考或工具调用）
+  /// 会自动补发，最多 [maxAutoRetries] 次。
   Future<void> run({
     required ChatActionRepository repository,
     required AiConfig config,
     required List<ChatToolDefinition> tools,
+    bool autoRetry = false,
   }) async {
     // 不设轮次上限：模型自己决定何时收尾，由用户随时停止或取消。
     while (true) {
@@ -119,11 +126,12 @@ class ChatStreamSession {
       ];
       _publish();
 
-      await _streamRound(
+      await _streamRoundWithRetry(
         repository: repository,
         config: config,
         tools: tools,
         turnId: turnId,
+        autoRetry: autoRetry,
       );
       watch.stop();
       _updateTurn(
@@ -189,6 +197,57 @@ class ChatStreamSession {
         );
         continue;
       }
+    }
+  }
+
+  /// 订阅一轮流式响应；失败且本轮还没产出任何内容时，按需自动重试。
+  ///
+  /// 只重试「干净失败」：一旦已经收到正文、思考或工具调用，重发会让新内容
+  /// 叠在旧内容后面，变成重复正文，因此直接放弃并把错误交给界面。
+  Future<void> _streamRoundWithRetry({
+    required ChatActionRepository repository,
+    required AiConfig config,
+    required List<ChatToolDefinition> tools,
+    required String turnId,
+    required bool autoRetry,
+  }) async {
+    int attempt = 0;
+    while (true) {
+      await _streamRound(
+        repository: repository,
+        config: config,
+        tools: tools,
+        turnId: turnId,
+      );
+      if (cancelled) return;
+
+      final ChatTurn? turn = _turnById(turnId);
+      if (turn == null || !turn.hasError) return;
+      if (!autoRetry || attempt >= maxAutoRetries) return;
+      if (turn.text.isNotEmpty ||
+          turn.reasoning.isNotEmpty ||
+          turn.toolCalls.isNotEmpty) {
+        return;
+      }
+
+      attempt += 1;
+      // 上一轮可能已经声明过工具调用槽位，重试前必须清掉。
+      _toolSlots.clear();
+      // 清空错误并回到「正在思考」，避免界面在重试间隙闪一下错误提示。
+      _updateTurn(
+        turnId,
+        (ChatTurn item) => item.copyWith(
+          text: '',
+          reasoning: '',
+          error: '',
+          rawError: '',
+          toolCalls: const <ChatToolCall>[],
+          streaming: true,
+        ),
+      );
+      // 退避一下再发：网关抖动通常不会立刻恢复，马上重发多半还是失败。
+      await Future<void>.delayed(Duration(milliseconds: 400 * attempt));
+      if (cancelled) return;
     }
   }
 

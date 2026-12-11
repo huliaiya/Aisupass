@@ -4514,6 +4514,18 @@ abstract class AppLocalizations {
   /// **'配对失败，请重试'**
   String get shellReasonHostPairingFailed;
 
+  /// 设置页-对话自动重试开关的标题
+  ///
+  /// In zh, this message translates to:
+  /// **'自动重试'**
+  String get settingsAutoRetryTitle;
+
+  /// 设置页-对话自动重试开关的说明
+  ///
+  /// In zh, this message translates to:
+  /// **'对话请求失败且还没收到任何内容时自动重发，最多两次'**
+  String get settingsAutoRetryDesc;
+
   /// 设置页-命令通道切换项的标题
   ///
   /// In zh, this message translates to:

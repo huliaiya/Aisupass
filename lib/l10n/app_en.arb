@@ -1313,6 +1313,8 @@
   "shellReasonDeviceRebooted": "Device rebooted, connection dropped",
   "shellReasonCancelled": "Pairing cancelled",
   "shellReasonHostPairingFailed": "Pairing failed, please retry",
+  "settingsAutoRetryTitle": "Auto retry",
+  "settingsAutoRetryDesc": "Resend a failed chat request automatically, up to two times, when nothing has been received yet.",
   "settingsCommandChannelTitle": "Command channel",
   "settingsCommandChannelDesc": "The link AI tools use to run commands. Switch it here.",
   "commandChannelAdb": "Wireless ADB",

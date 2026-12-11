@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:Aisupass/core/models/command_channel.dart';
+import 'package:Aisupass/core/providers/auto_retry_provider.dart';
 import 'package:Aisupass/core/providers/command_channel_provider.dart';
 import 'package:Aisupass/core/providers/device_info_provider.dart';
 import 'package:Aisupass/core/providers/system_status_provider.dart';
@@ -515,11 +516,16 @@ class ChatController extends _$ChatController {
 
   /// 跑完一个会话的整轮请求，并在收尾时落盘。
   Future<void> _runSession(ChatStreamSession job, AiConfig config) async {
+    // 等持久化的开关读回再发：直接读 state 可能还停在默认值上。
+    final bool autoRetry = await ref
+        .read(autoRetryProvider.notifier)
+        .resolve();
     try {
       await job.run(
         repository: ref.read(chatActionRepositoryProvider),
         config: config,
         tools: ref.read(chatToolsProvider),
+        autoRetry: autoRetry,
       );
     } catch (error) {
       // 请求层异常必须落到界面：否则续跑失败时用户只看到「什么都没发生」。

@@ -2579,6 +2579,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shellReasonHostPairingFailed => 'Pairing failed, please retry';
 
   @override
+  String get settingsAutoRetryTitle => 'Auto retry';
+
+  @override
+  String get settingsAutoRetryDesc =>
+      'Resend a failed chat request automatically, up to two times, when nothing has been received yet.';
+
+  @override
   String get settingsCommandChannelTitle => 'Command channel';
 
   @override

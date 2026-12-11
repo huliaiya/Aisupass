@@ -2389,6 +2389,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get shellReasonHostPairingFailed => '配对失败，请重试';
 
   @override
+  String get settingsAutoRetryTitle => '自动重试';
+
+  @override
+  String get settingsAutoRetryDesc => '对话请求失败且还没收到任何内容时自动重发，最多两次';
+
+  @override
   String get settingsCommandChannelTitle => '命令通道';
 
   @override

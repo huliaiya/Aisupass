@@ -1,5 +1,6 @@
 import 'package:Aisupass/common/tabs/setting/about_setting_section.dart';
 import 'package:Aisupass/common/tabs/setting/feature_wish_setting_row.dart';
+import 'package:Aisupass/common/widgets/app_auto_retry_switch.dart';
 import 'package:Aisupass/common/widgets/app_command_channel_switch.dart';
 import 'package:Aisupass/common/widgets/app_language_switch.dart';
 import 'package:Aisupass/common/widgets/app_settings_section.dart';
@@ -38,6 +39,8 @@ class PcSettingTab extends HookWidget {
                 const AppLanguageSwitch(),
                 Divider(height: 1, indent: 62.w, endIndent: 16.w),
                 const AppCommandChannelSwitch(),
+                Divider(height: 1, indent: 62.w, endIndent: 16.w),
+                const AppAutoRetrySwitch(),
                 Divider(height: 1, indent: 62.w, endIndent: 16.w),
                 const FeatureWishSettingRow(),
               ],
