@@ -4381,5 +4381,70 @@
   "featureWishNetworkTip": "请使用合理的网络环境打开",
   "@featureWishNetworkTip": {
     "description": "功能许愿弹窗-网络环境提示"
+  },
+  "settingsCoolapkSection": "酷安",
+  "@settingsCoolapkSection": {
+    "description": "设置页-酷安分组标题"
+  },
+  "settingsCoolapkAccountTitle": "酷安账号",
+  "@settingsCoolapkAccountTitle": {
+    "description": "设置页-酷安账号入口标题"
+  },
+  "settingsCoolapkAccountDescGuest": "未登录，帖子正文和评论要登录后才能读",
+  "@settingsCoolapkAccountDescGuest": {
+    "description": "设置页-酷安账号未登录时的说明"
+  },
+  "settingsCoolapkAccountDescLoading": "正在读取登录状态…",
+  "@settingsCoolapkAccountDescLoading": {
+    "description": "设置页-酷安账号读取登录态时的说明"
+  },
+  "settingsCoolapkAccountSignedInAs": "已登录：{name}",
+  "@settingsCoolapkAccountSignedInAs": {
+    "description": "设置页-酷安账号已登录时的说明，带昵称",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCoolapkAccountSignedIn": "已登录",
+  "@settingsCoolapkAccountSignedIn": {
+    "description": "设置页-酷安账号已登录但取不到昵称时的说明"
+  },
+  "settingsCoolapkAccountLogin": "登录",
+  "@settingsCoolapkAccountLogin": {
+    "description": "设置页-酷安账号登录按钮"
+  },
+  "settingsCoolapkAccountLogout": "退出",
+  "@settingsCoolapkAccountLogout": {
+    "description": "设置页-酷安账号退出按钮"
+  },
+  "settingsCoolapkAccountLogoutConfirm": "退出后需要重新登录酷安才能读取帖子正文和评论。",
+  "@settingsCoolapkAccountLogoutConfirm": {
+    "description": "设置页-酷安账号退出确认说明"
+  },
+  "settingsCoolapkAccountLoggedOut": "已退出酷安登录",
+  "@settingsCoolapkAccountLoggedOut": {
+    "description": "设置页-酷安账号退出成功的提示"
+  },
+  "settingsCoolapkDesktopUnsupported": "桌面端无法登录酷安，请在 Android 设备上操作",
+  "@settingsCoolapkDesktopUnsupported": {
+    "description": "设置页-桌面端点击酷安账号时的提示"
+  },
+  "chatCoolapkLoginSignedInTitle": "已登录酷安",
+  "@chatCoolapkLoginSignedInTitle": {
+    "description": "对话内-酷安登录卡片的已登录标题"
+  },
+  "chatCoolapkLoginSignedInHint": "登录已生效，可以让我重试刚才的请求。",
+  "@chatCoolapkLoginSignedInHint": {
+    "description": "对话内-酷安登录卡片的已登录说明"
+  },
+  "chatCoolapkLoginSignedInAction": "已登录",
+  "@chatCoolapkLoginSignedInAction": {
+    "description": "对话内-酷安登录卡片的已登录按钮"
+  },
+  "chatCoolapkLoginSettingsHint": "也可以从「设置 › 酷安」登录或退出。",
+  "@chatCoolapkLoginSettingsHint": {
+    "description": "对话内-酷安登录卡片指向设置入口的提示"
   }
 }

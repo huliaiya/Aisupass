@@ -1767,5 +1767,20 @@
   "settingsFeatureWishSubtitle": "Submit your feature idea on GitHub",
   "featureWishDialogDesc": "Submit your feature idea on the GitHub repository.",
   "featureWishIssueButton": "Submit a Feature Issue",
-  "featureWishNetworkTip": "Please open it with a proper network environment"
+  "featureWishNetworkTip": "Please open it with a proper network environment",
+  "settingsCoolapkSection": "Coolapk",
+  "settingsCoolapkAccountTitle": "Coolapk account",
+  "settingsCoolapkAccountDescGuest": "Not signed in. Post bodies and comments need an account.",
+  "settingsCoolapkAccountDescLoading": "Reading sign-in state…",
+  "settingsCoolapkAccountSignedInAs": "Signed in: {name}",
+  "settingsCoolapkAccountSignedIn": "Signed in",
+  "settingsCoolapkAccountLogin": "Sign in",
+  "settingsCoolapkAccountLogout": "Sign out",
+  "settingsCoolapkAccountLogoutConfirm": "After signing out you need to sign in again to read post bodies and comments.",
+  "settingsCoolapkAccountLoggedOut": "Signed out of Coolapk",
+  "settingsCoolapkDesktopUnsupported": "Coolapk sign-in needs an Android device",
+  "chatCoolapkLoginSignedInTitle": "Signed in to Coolapk",
+  "chatCoolapkLoginSignedInHint": "The sign-in is active now, ask me to retry the request.",
+  "chatCoolapkLoginSignedInAction": "Signed in",
+  "chatCoolapkLoginSettingsHint": "You can also sign in or out from Settings › Coolapk."
 }

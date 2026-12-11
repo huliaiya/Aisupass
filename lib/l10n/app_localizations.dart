@@ -6427,6 +6427,96 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'请使用合理的网络环境打开'**
   String get featureWishNetworkTip;
+
+  /// 设置页-酷安分组标题
+  ///
+  /// In zh, this message translates to:
+  /// **'酷安'**
+  String get settingsCoolapkSection;
+
+  /// 设置页-酷安账号入口标题
+  ///
+  /// In zh, this message translates to:
+  /// **'酷安账号'**
+  String get settingsCoolapkAccountTitle;
+
+  /// 设置页-酷安账号未登录时的说明
+  ///
+  /// In zh, this message translates to:
+  /// **'未登录，帖子正文和评论要登录后才能读'**
+  String get settingsCoolapkAccountDescGuest;
+
+  /// 设置页-酷安账号读取登录态时的说明
+  ///
+  /// In zh, this message translates to:
+  /// **'正在读取登录状态…'**
+  String get settingsCoolapkAccountDescLoading;
+
+  /// 设置页-酷安账号已登录时的说明，带昵称
+  ///
+  /// In zh, this message translates to:
+  /// **'已登录：{name}'**
+  String settingsCoolapkAccountSignedInAs(String name);
+
+  /// 设置页-酷安账号已登录但取不到昵称时的说明
+  ///
+  /// In zh, this message translates to:
+  /// **'已登录'**
+  String get settingsCoolapkAccountSignedIn;
+
+  /// 设置页-酷安账号登录按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'登录'**
+  String get settingsCoolapkAccountLogin;
+
+  /// 设置页-酷安账号退出按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'退出'**
+  String get settingsCoolapkAccountLogout;
+
+  /// 设置页-酷安账号退出确认说明
+  ///
+  /// In zh, this message translates to:
+  /// **'退出后需要重新登录酷安才能读取帖子正文和评论。'**
+  String get settingsCoolapkAccountLogoutConfirm;
+
+  /// 设置页-酷安账号退出成功的提示
+  ///
+  /// In zh, this message translates to:
+  /// **'已退出酷安登录'**
+  String get settingsCoolapkAccountLoggedOut;
+
+  /// 设置页-桌面端点击酷安账号时的提示
+  ///
+  /// In zh, this message translates to:
+  /// **'桌面端无法登录酷安，请在 Android 设备上操作'**
+  String get settingsCoolapkDesktopUnsupported;
+
+  /// 对话内-酷安登录卡片的已登录标题
+  ///
+  /// In zh, this message translates to:
+  /// **'已登录酷安'**
+  String get chatCoolapkLoginSignedInTitle;
+
+  /// 对话内-酷安登录卡片的已登录说明
+  ///
+  /// In zh, this message translates to:
+  /// **'登录已生效，可以让我重试刚才的请求。'**
+  String get chatCoolapkLoginSignedInHint;
+
+  /// 对话内-酷安登录卡片的已登录按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'已登录'**
+  String get chatCoolapkLoginSignedInAction;
+
+  /// 对话内-酷安登录卡片指向设置入口的提示
+  ///
+  /// In zh, this message translates to:
+  /// **'也可以从「设置 › 酷安」登录或退出。'**
+  String get chatCoolapkLoginSettingsHint;
 }
 
 class _AppLocalizationsDelegate

@@ -3467,4 +3467,51 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get featureWishNetworkTip => '请使用合理的网络环境打开';
+
+  @override
+  String get settingsCoolapkSection => '酷安';
+
+  @override
+  String get settingsCoolapkAccountTitle => '酷安账号';
+
+  @override
+  String get settingsCoolapkAccountDescGuest => '未登录，帖子正文和评论要登录后才能读';
+
+  @override
+  String get settingsCoolapkAccountDescLoading => '正在读取登录状态…';
+
+  @override
+  String settingsCoolapkAccountSignedInAs(String name) {
+    return '已登录：$name';
+  }
+
+  @override
+  String get settingsCoolapkAccountSignedIn => '已登录';
+
+  @override
+  String get settingsCoolapkAccountLogin => '登录';
+
+  @override
+  String get settingsCoolapkAccountLogout => '退出';
+
+  @override
+  String get settingsCoolapkAccountLogoutConfirm => '退出后需要重新登录酷安才能读取帖子正文和评论。';
+
+  @override
+  String get settingsCoolapkAccountLoggedOut => '已退出酷安登录';
+
+  @override
+  String get settingsCoolapkDesktopUnsupported => '桌面端无法登录酷安，请在 Android 设备上操作';
+
+  @override
+  String get chatCoolapkLoginSignedInTitle => '已登录酷安';
+
+  @override
+  String get chatCoolapkLoginSignedInHint => '登录已生效，可以让我重试刚才的请求。';
+
+  @override
+  String get chatCoolapkLoginSignedInAction => '已登录';
+
+  @override
+  String get chatCoolapkLoginSettingsHint => '也可以从「设置 › 酷安」登录或退出。';
 }

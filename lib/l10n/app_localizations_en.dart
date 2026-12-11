@@ -3728,4 +3728,56 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get featureWishNetworkTip =>
       'Please open it with a proper network environment';
+
+  @override
+  String get settingsCoolapkSection => 'Coolapk';
+
+  @override
+  String get settingsCoolapkAccountTitle => 'Coolapk account';
+
+  @override
+  String get settingsCoolapkAccountDescGuest =>
+      'Not signed in. Post bodies and comments need an account.';
+
+  @override
+  String get settingsCoolapkAccountDescLoading => 'Reading sign-in state…';
+
+  @override
+  String settingsCoolapkAccountSignedInAs(String name) {
+    return 'Signed in: $name';
+  }
+
+  @override
+  String get settingsCoolapkAccountSignedIn => 'Signed in';
+
+  @override
+  String get settingsCoolapkAccountLogin => 'Sign in';
+
+  @override
+  String get settingsCoolapkAccountLogout => 'Sign out';
+
+  @override
+  String get settingsCoolapkAccountLogoutConfirm =>
+      'After signing out you need to sign in again to read post bodies and comments.';
+
+  @override
+  String get settingsCoolapkAccountLoggedOut => 'Signed out of Coolapk';
+
+  @override
+  String get settingsCoolapkDesktopUnsupported =>
+      'Coolapk sign-in needs an Android device';
+
+  @override
+  String get chatCoolapkLoginSignedInTitle => 'Signed in to Coolapk';
+
+  @override
+  String get chatCoolapkLoginSignedInHint =>
+      'The sign-in is active now, ask me to retry the request.';
+
+  @override
+  String get chatCoolapkLoginSignedInAction => 'Signed in';
+
+  @override
+  String get chatCoolapkLoginSettingsHint =>
+      'You can also sign in or out from Settings › Coolapk.';
 }
