@@ -355,7 +355,7 @@ internal class PairingNotification(context: Context) {
      * 但通知是系统持有的、不会跟着进程走。用户把 App 从最近任务里划掉后立刻重开，
      * 靠这一步能让通知马上消失，不必等 [INPUT_TIMEOUT_MS] 到期。
      */
-    fun cancelStale(context: Context) {
+    fun cancelStale() {
         runCatching {
             val manager = context.getSystemService(NotificationManager::class.java)
             if (manager?.activeNotifications?.any { it.id == NOTIFICATION_ID } == true) {
