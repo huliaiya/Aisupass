@@ -6,6 +6,7 @@ import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/themes/app_fonts.dart';
 import 'package:Aisupass/features/escalation/domain/models/root_manager.dart';
+import 'package:Aisupass/features/escalation/domain/models/root_manager_catalog.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_action_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_query_provider.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
@@ -13,6 +14,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+/// 打开外部链接，失败时给一条提示。
+///
+/// 一律走系统浏览器：下载页是给用户手动装 APK 用的，塞进应用内 WebView
+/// 反而拿不到下载动作。
+Future<void> _openUrl(BuildContext context, String url) async {
+  final Uri? uri = Uri.tryParse(url.trim());
+  if (uri == null) return;
+
+  bool opened = false;
+  try {
+    opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } on Object {
+    // 没有可用浏览器时平台会抛异常，按失败处理。
+    opened = false;
+  }
+  if (!opened && context.mounted) {
+    ToastMessage.error(context.l10n.rootManagerOpenFailed(url));
+  }
+}
 
 /// 标题栏右侧的 root 管理器胶囊。
 ///
@@ -175,19 +197,42 @@ class _RootManagerDialog extends HookConsumerWidget {
               ),
             ),
             data: (List<RootManager> list) {
-              if (list.isEmpty) return const _ManagerEmptyState();
+              // 已装的从下载区剔掉：不能让人去下载一个正开着的管理器。
+              final List<RootManagerDownload> downloads = rootManagerDownloads
+                  .where(
+                    (RootManagerDownload item) => !list.any(
+                      (RootManager manager) => item.isInstalledOn(
+                        installedPackage: manager.packageName,
+                        installedDisplayName: manager.displayName,
+                      ),
+                    ),
+                  )
+                  .toList(growable: false);
+
               return ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: 360.h),
+                constraints: BoxConstraints(maxHeight: 420.h),
                 child: ListView(
                   shrinkWrap: true,
                   padding: EdgeInsets.symmetric(vertical: 6.h),
                   children: <Widget>[
-                    for (final RootManager manager in list)
-                      _ManagerTile(
-                        manager: manager,
-                        isCurrent: manager.packageName == currentPackage,
-                        onTap: () => unawaited(pick(manager)),
-                      ),
+                    if (list.isEmpty)
+                      const _ManagerEmptyState()
+                    else
+                      for (final RootManager manager in list)
+                        _ManagerTile(
+                          manager: manager,
+                          isCurrent: manager.packageName == currentPackage,
+                          onTap: () => unawaited(pick(manager)),
+                          onOpenLink: () => unawaited(
+                            _openUrl(
+                              context,
+                              manager.homeUrl.isEmpty
+                                  ? rootManagerSearchUrl(manager.packageName)
+                                  : manager.homeUrl,
+                            ),
+                          ),
+                        ),
+                    _DownloadSection(downloads: downloads),
                   ],
                 ),
               );
@@ -232,12 +277,13 @@ class _DialogHeader extends StatelessWidget {
   }
 }
 
-/// 一个管理器条目：图标、名字、包名，当前项打勾。
+/// 一个管理器条目：图标、名字、包名，当前项打勾，右侧是官网入口。
 class _ManagerTile extends StatelessWidget {
   const _ManagerTile({
     required this.manager,
     required this.isCurrent,
     required this.onTap,
+    required this.onOpenLink,
   });
 
   final RootManager manager;
@@ -245,6 +291,9 @@ class _ManagerTile extends StatelessWidget {
   final bool isCurrent;
 
   final VoidCallback onTap;
+
+  /// 点右侧小图标：有官网就跳官网，未登记的包名去 GitHub 搜它自己的仓库。
+  final VoidCallback onOpenLink;
 
   @override
   Widget build(BuildContext context) {
@@ -306,6 +355,200 @@ class _ManagerTile extends StatelessWidget {
                   ),
                 ],
               ),
+            SizedBox(width: 4.w),
+            Tooltip(
+              message: manager.homeUrl.isEmpty
+                  ? l10n.rootManagerSearchRepo
+                  : l10n.rootManagerOpenHome,
+              excludeFromSemantics: true,
+              child: InkResponse(
+                onTap: onOpenLink,
+                radius: 18.r,
+                child: Padding(
+                  padding: EdgeInsets.all(4.r),
+                  child: Icon(
+                    manager.homeUrl.isEmpty
+                        ? Icons.travel_explore_rounded
+                        : Icons.open_in_new_rounded,
+                    size: 15.sp,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 弹窗下半段：内置的官方下载入口。
+///
+/// 已装的条目会被上层剔掉；即使一条都不剩，底部的官方仓库兜底也仍然保留——
+/// 「目录里没有」正是最需要指路的时候。
+class _DownloadSection extends StatelessWidget {
+  const _DownloadSection({required this.downloads});
+
+  final List<RootManagerDownload> downloads;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final ColorScheme scheme = context.colorScheme;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Divider(
+          height: 1,
+          thickness: 0.5,
+          indent: 20.w,
+          endIndent: 20.w,
+          color: scheme.outline.withValues(alpha: 0.24),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 2.h),
+          child: Row(
+            children: <Widget>[
+              Icon(
+                Icons.download_rounded,
+                size: 14.sp,
+                color: scheme.primary,
+              ),
+              SizedBox(width: 6.w),
+              Text(
+                l10n.rootManagerGetTitle,
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w700,
+                  color: scheme.onSurface,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 6.h),
+          child: Text(
+            l10n.rootManagerGetHint,
+            style: TextStyle(
+              fontSize: 11.sp,
+              height: 1.45,
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        for (final RootManagerDownload item in downloads)
+          _DownloadTile(
+            download: item,
+            onTap: () => unawaited(_openUrl(context, item.downloadUrl)),
+          ),
+        _RepoFallbackRow(
+          onTap: () =>
+              unawaited(_openUrl(context, rootManagerOfficialRepoUrl)),
+        ),
+      ],
+    );
+  }
+}
+
+/// 一条内置下载入口：名字、仓库地址，点一下开官方下载页。
+class _DownloadTile extends StatelessWidget {
+  const _DownloadTile({required this.download, required this.onTap});
+
+  final RootManagerDownload download;
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = context.colorScheme;
+
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
+        child: Row(
+          children: <Widget>[
+            Icon(
+              Icons.system_update_alt_rounded,
+              size: 18.sp,
+              color: scheme.onSurfaceVariant,
+            ),
+            SizedBox(width: 12.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    download.name,
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w600,
+                      color: scheme.onSurface,
+                    ),
+                  ),
+                  SizedBox(height: 3.h),
+                  Text(
+                    download.repositoryLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: AppFonts.code,
+                      fontSize: 10.5.sp,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(width: 10.w),
+            Icon(
+              Icons.arrow_outward_rounded,
+              size: 15.sp,
+              color: scheme.primary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 目录兜底：连内置清单里都没有的，只能去官方仓库自己找。
+class _RepoFallbackRow extends StatelessWidget {
+  const _RepoFallbackRow({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final ColorScheme scheme = context.colorScheme;
+
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 14.h),
+        child: Row(
+          children: <Widget>[
+            Icon(
+              Icons.travel_explore_rounded,
+              size: 14.sp,
+              color: scheme.primary,
+            ),
+            SizedBox(width: 6.w),
+            Expanded(
+              child: Text(
+                l10n.rootManagerFallbackRepo,
+                style: TextStyle(
+                  fontSize: 11.5.sp,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.primary,
+                ),
+              ),
+            ),
           ],
         ),
       ),

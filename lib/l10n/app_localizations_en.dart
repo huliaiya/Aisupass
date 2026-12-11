@@ -2704,6 +2704,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get rootManagerGetTitle => 'Get a root manager';
+
+  @override
+  String get rootManagerGetHint =>
+      'KernelSU-family builds this app can hand off to. Tap one to open its official download page.';
+
+  @override
+  String get rootManagerOpenHome => 'Open website';
+
+  @override
+  String get rootManagerSearchRepo => 'Search this manager on GitHub';
+
+  @override
+  String get rootManagerFallbackRepo =>
+      'Not listed? Download from the official repository';
+
+  @override
+  String rootManagerOpenFailed(String url) {
+    return 'Can\'t open link: $url';
+  }
+
+  @override
   String get kernelProfileTitle => 'Kernel table';
 
   @override

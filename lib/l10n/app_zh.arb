@@ -3126,6 +3126,35 @@
       }
     }
   },
+  "rootManagerGetTitle": "获取 root 管理器",
+  "@rootManagerGetTitle": {
+    "description": "管理器选择弹窗下半段的标题：内置官方下载入口"
+  },
+  "rootManagerGetHint": "下面都是支持移交的 KernelSU 系方案，点一条打开官方下载页。",
+  "@rootManagerGetHint": {
+    "description": "内置下载入口的说明"
+  },
+  "rootManagerOpenHome": "打开官网",
+  "@rootManagerOpenHome": {
+    "description": "已装管理器右侧链接按钮的悬浮说明：有官网"
+  },
+  "rootManagerSearchRepo": "在 GitHub 搜这个管理器",
+  "@rootManagerSearchRepo": {
+    "description": "已装管理器右侧链接按钮的悬浮说明：包名未登记"
+  },
+  "rootManagerFallbackRepo": "没找到想要的？去官方仓库下载",
+  "@rootManagerFallbackRepo": {
+    "description": "内置清单之外的管理器，兜底跳官方仓库"
+  },
+  "rootManagerOpenFailed": "打不开链接：{url}",
+  "@rootManagerOpenFailed": {
+    "description": "唤起浏览器失败",
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
   "kernelProfileTitle": "内核表",
   "@kernelProfileTitle": {
     "description": "内核表页面与设置入口的标题；覆盖 GhostKey 与 GhostLock 两个漏洞"

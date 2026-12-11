@@ -2499,6 +2499,26 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get rootManagerGetTitle => '获取 root 管理器';
+
+  @override
+  String get rootManagerGetHint => '下面都是支持移交的 KernelSU 系方案，点一条打开官方下载页。';
+
+  @override
+  String get rootManagerOpenHome => '打开官网';
+
+  @override
+  String get rootManagerSearchRepo => '在 GitHub 搜这个管理器';
+
+  @override
+  String get rootManagerFallbackRepo => '没找到想要的？去官方仓库下载';
+
+  @override
+  String rootManagerOpenFailed(String url) {
+    return '打不开链接：$url';
+  }
+
+  @override
   String get kernelProfileTitle => '内核表';
 
   @override

@@ -4718,6 +4718,42 @@ abstract class AppLocalizations {
   /// **'保存失败：{message}'**
   String rootManagerSaveFailed(String message);
 
+  /// 管理器选择弹窗下半段的标题：内置官方下载入口
+  ///
+  /// In zh, this message translates to:
+  /// **'获取 root 管理器'**
+  String get rootManagerGetTitle;
+
+  /// 内置下载入口的说明
+  ///
+  /// In zh, this message translates to:
+  /// **'下面都是支持移交的 KernelSU 系方案，点一条打开官方下载页。'**
+  String get rootManagerGetHint;
+
+  /// 已装管理器右侧链接按钮的悬浮说明：有官网
+  ///
+  /// In zh, this message translates to:
+  /// **'打开官网'**
+  String get rootManagerOpenHome;
+
+  /// 已装管理器右侧链接按钮的悬浮说明：包名未登记
+  ///
+  /// In zh, this message translates to:
+  /// **'在 GitHub 搜这个管理器'**
+  String get rootManagerSearchRepo;
+
+  /// 内置清单之外的管理器，兜底跳官方仓库
+  ///
+  /// In zh, this message translates to:
+  /// **'没找到想要的？去官方仓库下载'**
+  String get rootManagerFallbackRepo;
+
+  /// 唤起浏览器失败
+  ///
+  /// In zh, this message translates to:
+  /// **'打不开链接：{url}'**
+  String rootManagerOpenFailed(String url);
+
   /// 内核表页面与设置入口的标题；覆盖 GhostKey 与 GhostLock 两个漏洞
   ///
   /// In zh, this message translates to:
