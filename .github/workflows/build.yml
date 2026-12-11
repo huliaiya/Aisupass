@@ -86,8 +86,22 @@ jobs:
             exit 1
           fi
           echo "::group::JNI symbols"
-          "$nm_bin" -D --defined-only "$so" | grep -i java_ || echo "(no Java_ symbols)"
+          nm_out=$("$nm_bin" -D --defined-only "$so")
+          printf '%s\n' "$nm_out" | grep -i java_ || echo "(no Java_ symbols)"
           echo "::endgroup::"
+
+          # 符号表只取一次。比对不用 `... | grep -q`：grep -q 命中即退出，上游
+          # 会收到 SIGPIPE，在 pipefail 下把「命中」误判成「失败」。
+          # 这里用纯 bash 逐行匹配，读完全部输入，不存在提前退出。
+          has_symbol() {
+            local sym="$1" line
+            while IFS= read -r line; do
+              if [[ "$line" == *" $sym" ]]; then
+                return 0
+              fi
+            done <<< "$nm_out"
+            return 1
+          }
 
           missing=0
           for s in \
@@ -95,7 +109,7 @@ jobs:
             Java_com_huli_aisupass_dirtyfrag_DirtyFragVrExtractor_nativeDerive \
             Java_com_huli_aisupass_cve43499_GhostLockProfileExtractor_nativeProfileProgress \
             Java_com_huli_aisupass_cve43499_GhostLockProfileExtractor_nativeDeriveProfile ; do
-            if "$nm_bin" -D --defined-only "$so" | grep -q " $s\$"; then
+            if has_symbol "$s"; then
               echo "OK      $s"
             else
               echo "MISSING $s"
@@ -108,7 +122,15 @@ jobs:
           fi
           echo "all 4 new-package JNI symbols present"
 
-          if "$nm_bin" -D --defined-only "$so" | grep -q 'Java_org_supass_ai_1su_1pass'; then
+          # 旧符号检查：同样用纯 bash，避免 SIGPIPE 误判。
+          has_old=0
+          while IFS= read -r line; do
+            if [[ "$line" == *"Java_org_supass_ai_1su_1pass"* ]]; then
+              has_old=1
+              break
+            fi
+          done <<< "$nm_out"
+          if [ "$has_old" != "0" ]; then
             echo "::error::committed libvrext.so still exports old-package JNI symbols"
             exit 1
           fi
@@ -194,7 +216,9 @@ jobs:
           echo "::group::signer certificates"
           printf '%s\n' "$certs"
           echo "::endgroup::"
-          if printf '%s' "$certs" | grep -qiE 'CN=Android Debug|androiddebugkey'; then
+          # 同样避免 `| grep -q`：命中即退出会让上游 printf/tr 触发 SIGPIPE。
+          # 手动转小写保留原 grep -i 的不区分大小写语义。
+          if [[ "${certs,,}" =~ (cn=android\ debug|androiddebugkey) ]]; then
             echo "::error::APK is signed with a debug certificate"
             exit 1
           fi
@@ -210,7 +234,11 @@ jobs:
             echo "::error::could not read release keystore SHA256"
             exit 1
           fi
-          if printf '%s' "$certs" | tr -d ': ' | tr 'A-F' 'a-f' | grep -q "$expected_sha256"; then
+          # 注意：不要用 `printf | tr | grep -q` 管道比对。grep -q 命中后立即退出，
+          # 上游 tr 会因 SIGPIPE 报 "write error: Broken pipe"，在 pipefail 下
+          # 整条管道返回非 0，匹配成功反而被判成失败。改成先归一化到变量再比较。
+          actual_sha256=$(printf '%s' "$certs" | tr -d ': ' | tr 'A-F' 'a-f')
+          if [[ "$actual_sha256" == *"$expected_sha256"* ]]; then
             echo "APK signed by the release keystore"
           else
             echo "::error::APK signer does not match the release keystore"
