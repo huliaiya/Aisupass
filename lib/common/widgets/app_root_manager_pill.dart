@@ -91,7 +91,6 @@ class AppRootManagerPill extends HookConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontFamily: AppFonts.primary,
                       fontSize: 12.sp,
                       fontWeight: FontWeight.w600,
                       color: scheme.primary,

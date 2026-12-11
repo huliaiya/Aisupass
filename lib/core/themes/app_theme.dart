@@ -1,5 +1,4 @@
 import 'package:Aisupass/core/themes/app_colors.dart';
-import 'package:Aisupass/core/themes/app_fonts.dart';
 import 'package:flutter/material.dart';
 
 /// 应用主题构建器。
@@ -30,8 +29,7 @@ class AppTheme {
 
     return ThemeData(
       colorScheme: colorScheme,
-      // 全局字体：阿里妈妈方圆体。
-      fontFamily: AppFonts.primary,
+      // 不设置 fontFamily：界面统一使用系统默认字体。
       scaffoldBackgroundColor: scaffold,
       appBarTheme: AppBarTheme(
         centerTitle: true,

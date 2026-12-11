@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/themes/ai_activation_theme.dart';
-import 'package:Aisupass/core/themes/app_fonts.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -443,7 +442,6 @@ class _BottomBarItem extends HookWidget {
               AnimatedDefaultTextStyle(
                 duration: const Duration(milliseconds: 250),
                 style: TextStyle(
-                  fontFamily: AppFonts.primary,
                   fontSize: 10.sp,
                   color: labelColor,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
