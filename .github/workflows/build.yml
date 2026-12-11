@@ -42,18 +42,22 @@ jobs:
           flutter-version: 3.47.8
           cache: true
 
-      # 缺失或为空时直接失败：正式包必须有默认 Key，否则用户装完还要手填。
-      # 只判断长度，不打印内容。
-      - name: Require builtin API key secret
+      # HULI_API_KEY 配了就注入，没配就构建无内置 Key 的包。
+      # 无内置 Key 时用户首次打开需在渠道编辑页自己填 Key，行为与内置渠道
+      # 默认值逻辑一致（resolveBuiltinApiKey 空串回退空串）。
+      # 只报告有没有，不打印内容。
+      - name: Report builtin API key status
         env:
           BUILTIN_API_KEY: ${{ secrets.HULI_API_KEY }}
         run: |
           set -euo pipefail
           if [ -z "${BUILTIN_API_KEY:-}" ]; then
-            echo "::error::secret HULI_API_KEY is missing or empty"
-            exit 1
+            echo "::notice::secret HULI_API_KEY not set: building WITHOUT a builtin default key"
+            echo "has_builtin_key=false" >> "$GITHUB_ENV"
+          else
+            echo "builtin key present (length not logged)"
+            echo "has_builtin_key=true" >> "$GITHUB_ENV"
           fi
-          echo "builtin key present (length not logged)"
 
       - name: Prepare .env
         run: cp .env.example .env
@@ -142,15 +146,20 @@ jobs:
           chmod 600 android/key.properties
           echo "keystore decoded ($(stat -c%s "$keystore") bytes)"
 
-      # Secret 通过 --dart-define 注入，不进命令行历史以外的任何落盘位置；
-      # 构建日志里 flutter 不会回显 dart-define 的值。
+      # Secret 通过 --dart-define 注入，构建日志里 flutter 不回显 dart-define 的值。
+      # 未配置 Secret 时不传该参数：String.fromEnvironment 默认空串，
+      # builtinApiKeyAvailable 为 false，渠道编辑页要求用户手填。
       - name: Build release APK
         env:
           BUILTIN_API_KEY: ${{ secrets.HULI_API_KEY }}
         run: |
           set -euo pipefail
-          flutter build apk --release \
-            --dart-define=BUILTIN_API_KEY="$BUILTIN_API_KEY"
+          if [ "${has_builtin_key:-false}" = "true" ]; then
+            flutter build apk --release \
+              --dart-define=BUILTIN_API_KEY="$BUILTIN_API_KEY"
+          else
+            flutter build apk --release
+          fi
 
       - name: Read version
         id: version
@@ -278,18 +287,32 @@ jobs:
           if-no-files-found: error
 
       - name: Publish APK to release
+        env:
+          HAS_BUILTIN_KEY: ${{ env.has_builtin_key }}
+        run: |
+          set -euo pipefail
+          if [ "${HAS_BUILTIN_KEY:-false}" = "true" ]; then
+            key_line='- 内置 huli 渠道已带默认 Key，装完即可用；自己填的 Key 优先'
+          else
+            key_line='- 内置 huli 渠道未注入默认 Key：首次使用需在渠道编辑页自己填 Key'
+          fi
+          {
+            echo "Commit: \`${{ github.sha }}\`"
+            echo
+            echo "下载 \`Aisupass-release.apk\` 直接安装。"
+            echo
+            echo "- 包名：\`com.huli.aisupass\`（与旧包名不兼容，需卸载旧版后安装）"
+            echo "- 正式签名，非 debug 证书"
+            echo "$key_line"
+          } > "$RUNNER_TEMP/release-body.md"
+          cat "$RUNNER_TEMP/release-body.md"
+
+      - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Build ${{ github.run_number }} (${{ steps.version.outputs.value }})
-          body: |
-            Commit: `${{ github.sha }}`
-
-            下载 `Aisupass-release.apk` 直接安装。
-
-            - 包名：`com.huli.aisupass`（与旧包名不兼容，需卸载旧版后安装）
-            - 正式签名，非 debug 证书
-            - 内置 huli 渠道已带默认 Key，装完即可用；自己填的 Key 优先
+          body_path: ${{ runner.temp }}/release-body.md
           files: build/app/outputs/flutter-apk/Aisupass-release.apk
           fail_on_unmatched_files: true
           make_latest: true
@@ -304,6 +327,8 @@ jobs:
 
       - name: Summary
         if: always()
+        env:
+          HAS_BUILTIN_KEY: ${{ env.has_builtin_key }}
         run: |
           {
             echo "### 正式 release APK"
@@ -311,6 +336,10 @@ jobs:
             echo "- 包名: \`${EXPECTED_PACKAGE}\`"
             echo "- 签名: 正式 keystore（已校验非 debug 证书）"
             echo "- libvrext.so: 4 个新包名 JNI 符号齐全，无旧符号"
-            echo "- 内置渠道: huli 默认 Key 已注入"
+            if [ "${HAS_BUILTIN_KEY:-false}" = "true" ]; then
+              echo "- 内置渠道: huli 默认 Key 已注入"
+            else
+              echo "- 内置渠道: 未注入默认 Key（Secret 未配置），用户需手填"
+            fi
             echo "- 产物: \`Aisupass-release.apk\`"
           } >> "$GITHUB_STEP_SUMMARY"
