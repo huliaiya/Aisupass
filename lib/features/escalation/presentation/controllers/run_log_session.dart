@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:Aisupass/core/utils/escalation_result_lines.dart';
+import 'package:Aisupass/features/escalation/domain/enums/escalation_mode.dart';
 import 'package:Aisupass/features/escalation/domain/models/device_identity.dart';
 import 'package:Aisupass/features/escalation/domain/models/run_log_meta.dart';
 import 'package:Aisupass/features/escalation/domain/enums/run_log_result.dart';
@@ -24,8 +25,9 @@ class RunLogSession {
   /// 本侧累积输出：原生每块只给增量，落盘按累积文本切片。
   String _acc = '';
 
-  /// 本轮的身份三元组，收尾时用于给成功表记账；`begin` 没开成则全为空串。
+  /// 本轮的身份四元组，收尾时用于给成功表记账；`begin` 没开成则全为空串。
   String _kernel = '';
+  EscalationMode? _mode;
   String _profile = '';
   String _device = '';
 
@@ -41,7 +43,10 @@ class RunLogSession {
   static const Duration _beginBudget = Duration(seconds: 5);
 
   /// 开一轮日志。失败不阻断提权。
-  Future<void> begin({required String profile}) async {
+  Future<void> begin({
+    required EscalationMode mode,
+    required String profile,
+  }) async {
     try {
       final DeviceIdentity device = await ref
           .read(currentDeviceIdentityProvider.future)
@@ -57,11 +62,13 @@ class RunLogSession {
       _file = meta.fileName;
       _acc = '';
       _kernel = device.kernelRelease;
+      _mode = mode;
       _profile = profile;
       _device = device.model;
     } catch (_) {
       _file = null;
       _kernel = '';
+      _mode = null;
       _profile = '';
       _device = '';
     }
@@ -119,7 +126,8 @@ class RunLogSession {
     required int durationMs,
   }) async {
     final String kernel = _kernel;
-    if (kernel.isEmpty) return;
+    final EscalationMode? mode = _mode;
+    if (kernel.isEmpty || mode == null) return;
     final bool success = result == RunLogResult.success;
     if (!success && result != RunLogResult.failed) return;
     try {
@@ -127,6 +135,7 @@ class RunLogSession {
           .read(escalationRecordActionsProvider)
           .record(
             kernel: kernel,
+            mode: mode,
             profile: _profile,
             device: _device,
             exitCode: exitCode,

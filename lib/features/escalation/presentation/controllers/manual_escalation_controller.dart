@@ -7,6 +7,7 @@ import 'package:Aisupass/core/providers/adb_shell_provider.dart';
 import 'package:Aisupass/core/utils/escalation_reason.dart';
 import 'package:Aisupass/core/utils/escalation_result_lines.dart';
 import 'package:Aisupass/features/escalation/domain/enums/dirty_frag_kind.dart';
+import 'package:Aisupass/features/escalation/domain/enums/escalation_mode.dart';
 import 'package:Aisupass/features/escalation/domain/models/device_identity.dart';
 import 'package:Aisupass/features/escalation/domain/models/dirty_frag_run_defaults.dart';
 import 'package:Aisupass/features/escalation/domain/models/ghost_key_outcome.dart';
@@ -358,7 +359,8 @@ class ManualEscalationController {
   }
 
   /// 开一轮 GhostKey 运行日志。
-  Future<void> openGhostKeyRun() => _ghostKeyLog.begin(profile: '');
+  Future<void> openGhostKeyRun() =>
+      _ghostKeyLog.begin(mode: EscalationMode.ghostKey, profile: '');
 
   /// 追加一块 GhostKey 输出。
   Future<void> persistGhostKeyChunk(GhostKeyOutcome outcome) =>
@@ -371,8 +373,8 @@ class ManualEscalationController {
       );
 
   /// 开一轮 GhostLock 运行日志。
-  Future<void> openGhostLockRun(GhostLockPreflight preflight) =>
-      _ghostLockLog.begin(profile: preflight.release);
+  Future<void> openGhostLockRun(GhostLockPreflight preflight) => _ghostLockLog
+      .begin(mode: EscalationMode.ghostLock, profile: preflight.release);
 
   /// 追加一块 GhostLock 输出。
   Future<void> persistGhostLockChunk(GhostLockOutcome outcome) =>

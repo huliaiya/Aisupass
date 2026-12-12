@@ -1099,6 +1099,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Read the currently selected ROOT manager';
 
   @override
+  String get chatToolDesc_escalation_list_modes =>
+      'List every escalation mode with its stable id, availability, minimum API level and whether this device already reached uid=0 through it';
+
+  @override
+  String get chatToolDesc_escalation_list_run_records =>
+      'List escalation run records by kernel, mode and profile; an attempt counts as success only when uid=0 was observed';
+
+  @override
+  String get chatToolDesc_escalation_record_run =>
+      'Record one escalation attempt into the run record table after probing uid=0';
+
+  @override
   String get chatToolDesc_escalation_run_payload =>
       'Run the given escalation payload';
 
@@ -1526,6 +1538,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get escalationToolSection => 'Root methods';
+
+  @override
+  String get escalationModeEntry => 'Root mode';
+
+  @override
+  String get escalationModeDialogTitle => 'Choose root mode';
+
+  @override
+  String get escalationModeProven => 'Proven on this device';
+
+  @override
+  String get escalationModeUnavailable => 'Not available in this version';
+
+  @override
+  String escalationModeSdkTooLow(String version) {
+    return 'Requires Android $version or later';
+  }
 
   @override
   String get escalationKernelSection => 'Kernel config';

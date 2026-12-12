@@ -3,8 +3,11 @@ import 'package:Aisupass/core/storage/storage_providers.dart';
 import 'package:Aisupass/core/utils/su_shell.dart';
 import 'package:Aisupass/features/escalation/data/datasources/escalation_record_datasource.dart';
 import 'package:Aisupass/features/escalation/data/repositories/escalation_record_repository_impl.dart';
+import 'package:Aisupass/features/escalation/domain/enums/escalation_mode.dart';
+import 'package:Aisupass/features/escalation/domain/models/device_identity.dart';
 import 'package:Aisupass/features/escalation/domain/models/escalation_record.dart';
 import 'package:Aisupass/features/escalation/domain/repositories/escalation_record_repository.dart';
+import 'package:Aisupass/features/escalation/presentation/providers/escalation_query_provider.dart';
 import 'package:Aisupass/generated/adb_shell.g.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -56,6 +59,7 @@ class EscalationRecordActions {
   /// 写盘失败不抛：运行日志与提权结果都不该被一张统计表拖住。
   Future<EscalationRecord?> record({
     required String kernel,
+    required EscalationMode mode,
     required String profile,
     required String device,
     required int exitCode,
@@ -68,6 +72,7 @@ class EscalationRecordActions {
           .read(escalationRecordRepositoryProvider)
           .recordRun(
             kernel: kernel,
+            mode: mode,
             profile: profile,
             device: device,
             exitCode: exitCode,
@@ -79,6 +84,34 @@ class EscalationRecordActions {
     } catch (_) {
       return null;
     }
+  }
+
+  /// 按当前设备身份记一次运行。
+  ///
+  /// 不经过运行日志、自己直接收尾的链路（例如 DirtyFrag）用这个：它们没有
+  /// `RunLogSession` 里那份身份四元组，只能现读。读不到身份就放弃记账。
+  Future<EscalationRecord?> recordForCurrentDevice({
+    required EscalationMode mode,
+    required String profile,
+    required int exitCode,
+    required int durationMs,
+    required bool verify,
+  }) async {
+    final DeviceIdentity device;
+    try {
+      device = await _ref.read(currentDeviceIdentityProvider.future);
+    } catch (_) {
+      return null;
+    }
+    return record(
+      kernel: device.kernelRelease,
+      mode: mode,
+      profile: profile,
+      device: device.model,
+      exitCode: exitCode,
+      durationMs: durationMs,
+      verify: verify,
+    );
   }
 
   /// 复核 uid=0；拿到返回 `0`，否则返回 `-1`。

@@ -4,26 +4,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:Aisupass/features/chat/domain/models/chat_tool.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/tool_schema.dart';
+import 'package:Aisupass/features/escalation/domain/enums/escalation_mode.dart';
 import 'package:Aisupass/features/escalation/domain/models/device_identity.dart';
 import 'package:Aisupass/features/escalation/domain/models/escalation_record.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_query_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_record_provider.dart';
 
-/// 「内核 × 路径」成功表的工具。
+/// 「内核 × 模式 × 路径」成功表的工具。
 ///
 /// 成功与否只看跑完之后能不能复核到 `uid=0`，不看载荷退出码。
 List<ChatToolDefinition> escalationRecordTools(Ref ref) => <ChatToolDefinition>[
   ChatToolDefinition(
     name: 'escalation_list_run_records',
     description:
-        'List escalation run records grouped by kernel + profile + device. '
-        'Each entry reports successCount / failureCount counted only when '
-        'uid=0 was observed after the run, plus the last exit code and the '
-        'last observed uid.',
+        'List escalation run records grouped by kernel + mode + profile + '
+        'device. Each entry reports successCount / failureCount counted only '
+        'when uid=0 was observed after the run, plus the last exit code and '
+        'the last observed uid.',
     parameters: objectSchema(
       properties: <String, dynamic>{
         'kernel': stringProperty(
           description: 'Only return records for this exact kernel release.',
+        ),
+        'mode': stringProperty(
+          description:
+              'Only return records for this escalation mode id, such as '
+              'stellar or ghostlock.',
+          allowedValues: _modeIds,
         ),
         'provenOnly': boolProperty(
           description: 'Only return entries that reached uid=0 at least once.',
@@ -32,6 +39,7 @@ List<ChatToolDefinition> escalationRecordTools(Ref ref) => <ChatToolDefinition>[
     ),
     execute: (Map<String, dynamic> arguments) async {
       final String kernel = stringArg(arguments, 'kernel');
+      final String mode = stringArg(arguments, 'mode');
       final bool provenOnly = boolArg(
         arguments,
         'provenOnly',
@@ -44,6 +52,7 @@ List<ChatToolDefinition> escalationRecordTools(Ref ref) => <ChatToolDefinition>[
           .where(
             (EscalationRecord record) =>
                 (kernel.isEmpty || record.kernel == kernel) &&
+                (mode.isEmpty || record.mode == mode) &&
                 (!provenOnly || record.proven),
           )
           .toList()
@@ -66,13 +75,21 @@ List<ChatToolDefinition> escalationRecordTools(Ref ref) => <ChatToolDefinition>[
         'is true the tool probes `id -u` through the root shell up to 3 times '
         'with 350ms gaps and counts the attempt as success only if uid=0 is '
         'observed. Use it right after a payload run to make the result '
-        'durable across sessions.',
+        'durable across sessions. Records are keyed by kernel + mode + '
+        'profile + device, so pass the mode that actually ran.',
     parameters: objectSchema(
       properties: <String, dynamic>{
         'profile': stringProperty(
           description:
               'Profile identifier of the attempt: payload id, GhostLock '
               'release, or empty string for GhostKey.',
+        ),
+        'mode': stringProperty(
+          description:
+              'Escalation mode id of the attempt, default stellar. Payload '
+              'runs are stellar; use ghostlock, ghostkey or dirtyfrag_vr for '
+              'the other routes.',
+          allowedValues: _modeIds,
         ),
         'kernel': stringProperty(
           description:
@@ -98,6 +115,9 @@ List<ChatToolDefinition> escalationRecordTools(Ref ref) => <ChatToolDefinition>[
     ),
     execute: (Map<String, dynamic> arguments) async {
       final String profile = requireString(arguments, 'profile');
+      final EscalationMode mode =
+          EscalationMode.fromId(stringArg(arguments, 'mode')) ??
+          EscalationMode.stellar;
       final bool verify = boolArg(arguments, 'verify', fallback: true);
       String kernel = stringArg(arguments, 'kernel');
       String device = stringArg(arguments, 'device');
@@ -112,6 +132,7 @@ List<ChatToolDefinition> escalationRecordTools(Ref ref) => <ChatToolDefinition>[
           .read(escalationRecordActionsProvider)
           .record(
             kernel: kernel,
+            mode: mode,
             profile: profile,
             device: device,
             exitCode: intArg(arguments, 'exitCode', fallback: -1) ?? -1,
@@ -129,8 +150,14 @@ List<ChatToolDefinition> escalationRecordTools(Ref ref) => <ChatToolDefinition>[
   ),
 ];
 
+/// 参数枚举用：模式 id 清单，与 [EscalationMode] 保持同序。
+final List<String> _modeIds = <String>[
+  for (final EscalationMode mode in EscalationMode.values) mode.id,
+];
+
 Map<String, Object?> _recordJson(EscalationRecord record) => <String, Object?>{
   'kernel': record.kernel,
+  'mode': record.mode,
   'profile': record.profile,
   'device': record.device,
   'successCount': record.successCount,

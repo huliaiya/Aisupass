@@ -6,6 +6,7 @@ import 'package:Aisupass/core/providers/adb_shell_provider.dart';
 import 'package:Aisupass/core/utils/escalation_reason.dart';
 import 'package:Aisupass/core/utils/escalation_result_lines.dart';
 import 'package:Aisupass/core/utils/terminal_text_writer.dart';
+import 'package:Aisupass/features/escalation/domain/enums/escalation_mode.dart';
 import 'package:Aisupass/features/escalation/domain/enums/ghost_key_kind.dart';
 import 'package:Aisupass/features/escalation/domain/models/dirty_frag_outcome.dart';
 import 'package:Aisupass/features/escalation/domain/models/dirty_frag_run_defaults.dart';
@@ -20,6 +21,7 @@ import 'package:Aisupass/features/escalation/domain/models/root_manager.dart';
 import 'package:Aisupass/features/escalation/presentation/controllers/manual_escalation_controller.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_action_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_query_provider.dart';
+import 'package:Aisupass/features/escalation/presentation/providers/escalation_record_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/terminal_session_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/dirty_frag_confirm_dialog.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/ghost_key_confirm_dialog.dart';
@@ -282,6 +284,24 @@ class TerminalPage extends HookConsumerWidget {
             unawaited(startGhostLock());
           case 'handoff':
             unawaited(startHandoff());
+          case _:
+            // 路由上也接受模式 id：选择面板直接拿 `mode.id` 拼路由，
+            // 不必再维护一张 action 别名表。尚未接入的模式落到这里。
+            switch (EscalationMode.fromId(action)) {
+              case EscalationMode.stellar:
+                unawaited(startPayloadRoot());
+              case EscalationMode.dirtyFragVr:
+                unawaited(startDirtyFrag());
+              case EscalationMode.ghostKey:
+                unawaited(startGhostKey());
+              case EscalationMode.ghostLock:
+                unawaited(startGhostLock());
+              case EscalationMode.vivoWired:
+              case EscalationMode.uhidRoot:
+              case EscalationMode.sharkMoto:
+              case null:
+                break;
+            }
         }
       });
       return null;
@@ -404,6 +424,22 @@ class TerminalPage extends HookConsumerWidget {
           dirtyFragStarted.value = false;
           dirtyFragOffset.value = null;
           ref.invalidate(dirtyFragArmedProvider);
+
+          // DirtyFrag 不走 RunLogSession，收尾自己记账：只有成功与失败进表，
+          // 本侧取消不能证明这条路能不能拿到 root。
+          if (!outcome.timedOut) {
+            unawaited(
+              ref
+                  .read(escalationRecordActionsProvider)
+                  .recordForCurrentDevice(
+                    mode: EscalationMode.dirtyFragVr,
+                    profile: '',
+                    exitCode: outcome.exitCode,
+                    durationMs: outcome.durationMs,
+                    verify: outcome.success,
+                  ),
+            );
+          }
 
           // D8：成功后自动补跑移交。
           //

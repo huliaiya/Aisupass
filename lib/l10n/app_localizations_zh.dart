@@ -1054,6 +1054,18 @@ class AppLocalizationsZh extends AppLocalizations {
       '读取当前选中的 ROOT 管理器';
 
   @override
+  String get chatToolDesc_escalation_list_modes =>
+      '列出全部提权模式，含稳定 id、可用性、最低 API 等级与本机是否已有成功记录';
+
+  @override
+  String get chatToolDesc_escalation_list_run_records =>
+      '按内核、模式与路径列出提权运行记录，成功与否只看有没有复核到 uid=0';
+
+  @override
+  String get chatToolDesc_escalation_record_run =>
+      '把一次提权尝试写入运行记录表，写入前先复核 uid=0';
+
+  @override
   String get chatToolDesc_escalation_run_payload => '执行指定的提权载荷';
 
   @override
@@ -1402,6 +1414,23 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get escalationToolSection => '提权方式';
+
+  @override
+  String get escalationModeEntry => '提权模式';
+
+  @override
+  String get escalationModeDialogTitle => '选择提权模式';
+
+  @override
+  String get escalationModeProven => '已有成功记录';
+
+  @override
+  String get escalationModeUnavailable => '本版本尚未接入';
+
+  @override
+  String escalationModeSdkTooLow(String version) {
+    return '需要 Android $version 及以上';
+  }
 
   @override
   String get escalationKernelSection => '内核配置';

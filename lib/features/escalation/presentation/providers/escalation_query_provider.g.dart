@@ -361,7 +361,7 @@ final class ResolvedPayloadProvider
   }
 }
 
-String _$resolvedPayloadHash() => r'bbe3b5ae43238cf0010a4c2669d00219f504f4f3';
+String _$resolvedPayloadHash() => r'aa818153158032f953254695e72d1b413bed142a';
 
 /// 自动匹配当前设备的最佳载荷；没有候选时为 `null`。
 ///
@@ -388,6 +388,61 @@ final class ResolvedPayloadFamily extends $Family
   @override
   String toString() => r'resolvedPayloadProvider';
 }
+
+/// 本机当前内核与机型上复核到过 `uid=0` 的提权模式。
+///
+/// 选择面板靠它标记「已有成功记录」。只认同一内核、同一机型：换个内核或换台
+/// 机型，之前的证据就不再能说明这条路现在跑得通。
+
+@ProviderFor(provenModes)
+const provenModesProvider = ProvenModesProvider._();
+
+/// 本机当前内核与机型上复核到过 `uid=0` 的提权模式。
+///
+/// 选择面板靠它标记「已有成功记录」。只认同一内核、同一机型：换个内核或换台
+/// 机型，之前的证据就不再能说明这条路现在跑得通。
+
+final class ProvenModesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Set<EscalationMode>>,
+          Set<EscalationMode>,
+          FutureOr<Set<EscalationMode>>
+        >
+    with
+        $FutureModifier<Set<EscalationMode>>,
+        $FutureProvider<Set<EscalationMode>> {
+  /// 本机当前内核与机型上复核到过 `uid=0` 的提权模式。
+  ///
+  /// 选择面板靠它标记「已有成功记录」。只认同一内核、同一机型：换个内核或换台
+  /// 机型，之前的证据就不再能说明这条路现在跑得通。
+  const ProvenModesProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'provenModesProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$provenModesHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<Set<EscalationMode>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Set<EscalationMode>> create(Ref ref) {
+    return provenModes(ref);
+  }
+}
+
+String _$provenModesHash() => r'd6bb1ad8b7736fd5894f33e166b7cb596212ad9b';
 
 /// GhostLock profile 编辑只读数据源。
 

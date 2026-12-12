@@ -5,6 +5,7 @@ import 'package:Aisupass/core/storage/json_codec.dart';
 import 'package:Aisupass/core/storage/key_value_store.dart';
 import 'package:Aisupass/features/escalation/data/datasources/escalation_record_datasource.dart';
 import 'package:Aisupass/features/escalation/data/repositories/escalation_record_repository_impl.dart';
+import 'package:Aisupass/features/escalation/domain/enums/escalation_mode.dart';
 import 'package:Aisupass/features/escalation/domain/models/escalation_record.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -70,6 +71,7 @@ void main() {
   test('复核到 uid=0 才算成功', () async {
     final EscalationRecord record = await repository.recordRun(
       kernel: '6.6.57-android15',
+      mode: EscalationMode.ghostKey,
       profile: 'vivo_iqoo13_6657_a',
       device: 'iqoo13',
       exitCode: 0,
@@ -87,6 +89,7 @@ void main() {
   test('退出码 0 但没复核到 root 记失败', () async {
     final EscalationRecord record = await repository.recordRun(
       kernel: '6.6.57-android15',
+      mode: EscalationMode.stellar,
       profile: 'vivo_iqoo13_6657_a',
       device: 'iqoo13',
       exitCode: 0,
@@ -103,6 +106,7 @@ void main() {
   test('同内核同路径同机型累加到同一行', () async {
     Future<EscalationRecord> run(int uid) => repository.recordRun(
       kernel: '6.6.57-android15',
+      mode: EscalationMode.ghostKey,
       profile: 'vivo_iqoo13_6657_a',
       device: 'iqoo13',
       exitCode: 0,
@@ -123,6 +127,7 @@ void main() {
   test('换内核开新行', () async {
     await repository.recordRun(
       kernel: '6.6.57-android15',
+      mode: EscalationMode.ghostKey,
       profile: 'vivo_iqoo13_6657_a',
       device: 'iqoo13',
       exitCode: 0,
@@ -131,6 +136,7 @@ void main() {
     );
     await repository.recordRun(
       kernel: '6.1.75-android14',
+      mode: EscalationMode.ghostKey,
       profile: 'vivo_iqoo13_6657_a',
       device: 'iqoo13',
       exitCode: 0,
@@ -146,6 +152,7 @@ void main() {
       for (int i = 0; i < 205; i++)
         EscalationRecord(
           kernel: 'kernel-$i',
+          mode: EscalationMode.ghostKey.id,
           profile: 'payload',
           device: 'device',
           successCount: 1,
@@ -160,6 +167,7 @@ void main() {
 
     await repository.recordRun(
       kernel: 'fresh-kernel',
+      mode: EscalationMode.ghostKey,
       profile: 'payload',
       device: 'device',
       exitCode: 0,

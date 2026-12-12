@@ -1,6 +1,7 @@
+import 'package:Aisupass/features/escalation/domain/enums/escalation_mode.dart';
 import 'package:Aisupass/features/escalation/domain/models/escalation_record.dart';
 
-/// 「内核 × 路径」成功表的读写。
+/// 「内核 × 模式 × 路径」成功表的读写。
 abstract interface class EscalationRecordRepository {
   /// 全部记录，按落盘顺序。
   Future<List<EscalationRecord>> records();
@@ -11,6 +12,7 @@ abstract interface class EscalationRecordRepository {
   /// 只有 `uid == 0` 才算成功。
   Future<EscalationRecord> recordRun({
     required String kernel,
+    required EscalationMode mode,
     required String profile,
     required String device,
     required int exitCode,

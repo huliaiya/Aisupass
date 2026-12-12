@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:Aisupass/features/escalation/data/datasources/escalation_record_datasource.dart';
+import 'package:Aisupass/features/escalation/domain/enums/escalation_mode.dart';
 import 'package:Aisupass/features/escalation/domain/models/escalation_record.dart';
 import 'package:Aisupass/features/escalation/domain/repositories/escalation_record_repository.dart';
 
@@ -35,6 +36,7 @@ class EscalationRecordRepositoryImpl implements EscalationRecordRepository {
   @override
   Future<EscalationRecord> recordRun({
     required String kernel,
+    required EscalationMode mode,
     required String profile,
     required String device,
     required int exitCode,
@@ -44,6 +46,7 @@ class EscalationRecordRepositoryImpl implements EscalationRecordRepository {
     final List<EscalationRecord> all = (await records()).toList();
     final String key = EscalationRecord.keyOf(
       kernel: kernel,
+      mode: mode.id,
       profile: profile,
       device: device,
     );
@@ -52,6 +55,7 @@ class EscalationRecordRepositoryImpl implements EscalationRecordRepository {
     final bool verified = uid == 0;
     final EscalationRecord next = EscalationRecord(
       kernel: kernel,
+      mode: mode.id,
       profile: profile,
       device: device,
       successCount: (previous?.successCount ?? 0) + (verified ? 1 : 0),

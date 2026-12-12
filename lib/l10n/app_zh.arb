@@ -1391,6 +1391,18 @@
   "chatToolDesc_escalation_resolve_payload": "按机型与内核匹配合适的提权载荷",
   "chatToolDesc_escalation_list_root_managers": "列出设备上可用的 ROOT 管理器",
   "chatToolDesc_escalation_get_selected_root_manager": "读取当前选中的 ROOT 管理器",
+  "chatToolDesc_escalation_list_modes": "列出全部提权模式，含稳定 id、可用性、最低 API 等级与本机是否已有成功记录",
+  "@chatToolDesc_escalation_list_modes": {
+    "description": "提权模式清单：枚举顺序，proven 表示当前内核与机型上已复核到 uid=0"
+  },
+  "chatToolDesc_escalation_list_run_records": "按内核、模式与路径列出提权运行记录，成功与否只看有没有复核到 uid=0",
+  "@chatToolDesc_escalation_list_run_records": {
+    "description": "提权运行记录清单，按最近一次运行时间倒序"
+  },
+  "chatToolDesc_escalation_record_run": "把一次提权尝试写入运行记录表，写入前先复核 uid=0",
+  "@chatToolDesc_escalation_record_run": {
+    "description": "记录一次提权运行，默认按 Stellar 载荷路线记账"
+  },
   "chatToolDesc_escalation_run_payload": "执行指定的提权载荷",
   "chatToolDesc_escalation_run_payload_by_id": "按编号执行提权载荷",
   "chatToolDesc_escalation_handoff_root": "把已取得的 root 移交给指定管理器",
@@ -1603,6 +1615,31 @@
   "escalationToolSection": "提权方式",
   "@escalationToolSection": {
     "description": "手动提权页-提权操作分组标题"
+  },
+  "escalationModeEntry": "提权模式",
+  "@escalationModeEntry": {
+    "description": "手动提权页-打开模式选择弹窗的入口行标题"
+  },
+  "escalationModeDialogTitle": "选择提权模式",
+  "@escalationModeDialogTitle": {
+    "description": "提权模式选择弹窗标题"
+  },
+  "escalationModeProven": "已有成功记录",
+  "@escalationModeProven": {
+    "description": "提权模式选择弹窗-当前内核与机型上已拿到过 root 的标记"
+  },
+  "escalationModeUnavailable": "本版本尚未接入",
+  "@escalationModeUnavailable": {
+    "description": "提权模式选择弹窗-该路线还没接好时的原因"
+  },
+  "escalationModeSdkTooLow": "需要 Android {version} 及以上",
+  "@escalationModeSdkTooLow": {
+    "description": "提权模式选择弹窗-系统 API 等级不够时的原因",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
   },
   "escalationKernelSection": "内核配置",
   "@escalationKernelSection": {

@@ -2054,6 +2054,24 @@ abstract class AppLocalizations {
   /// **'读取当前选中的 ROOT 管理器'**
   String get chatToolDesc_escalation_get_selected_root_manager;
 
+  /// 提权模式清单：枚举顺序，proven 表示当前内核与机型上已复核到 uid=0
+  ///
+  /// In zh, this message translates to:
+  /// **'列出全部提权模式，含稳定 id、可用性、最低 API 等级与本机是否已有成功记录'**
+  String get chatToolDesc_escalation_list_modes;
+
+  /// 提权运行记录清单，按最近一次运行时间倒序
+  ///
+  /// In zh, this message translates to:
+  /// **'按内核、模式与路径列出提权运行记录，成功与否只看有没有复核到 uid=0'**
+  String get chatToolDesc_escalation_list_run_records;
+
+  /// 记录一次提权运行，默认按 Stellar 载荷路线记账
+  ///
+  /// In zh, this message translates to:
+  /// **'把一次提权尝试写入运行记录表，写入前先复核 uid=0'**
+  String get chatToolDesc_escalation_record_run;
+
   /// No description provided for @chatToolDesc_escalation_run_payload.
   ///
   /// In zh, this message translates to:
@@ -2737,6 +2755,36 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'提权方式'**
   String get escalationToolSection;
+
+  /// 手动提权页-打开模式选择弹窗的入口行标题
+  ///
+  /// In zh, this message translates to:
+  /// **'提权模式'**
+  String get escalationModeEntry;
+
+  /// 提权模式选择弹窗标题
+  ///
+  /// In zh, this message translates to:
+  /// **'选择提权模式'**
+  String get escalationModeDialogTitle;
+
+  /// 提权模式选择弹窗-当前内核与机型上已拿到过 root 的标记
+  ///
+  /// In zh, this message translates to:
+  /// **'已有成功记录'**
+  String get escalationModeProven;
+
+  /// 提权模式选择弹窗-该路线还没接好时的原因
+  ///
+  /// In zh, this message translates to:
+  /// **'本版本尚未接入'**
+  String get escalationModeUnavailable;
+
+  /// 提权模式选择弹窗-系统 API 等级不够时的原因
+  ///
+  /// In zh, this message translates to:
+  /// **'需要 Android {version} 及以上'**
+  String escalationModeSdkTooLow(String version);
 
   /// 手动提权页-内核表入口分组标题
   ///

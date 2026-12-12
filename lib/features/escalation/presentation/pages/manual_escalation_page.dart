@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:Aisupass/common/widgets/app_setting_icon.dart';
 import 'package:Aisupass/common/widgets/app_settings_section.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/routes/app_route.dart';
+import 'package:Aisupass/features/escalation/domain/enums/escalation_mode.dart';
+import 'package:Aisupass/features/escalation/presentation/widgets/escalation_mode_dialog.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/kernel_profile_setting_row.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/terminal_link_notice.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
@@ -24,6 +28,18 @@ class ManualEscalationPage extends HookWidget {
     /// 带着动作跳终端页，动作在终端页首帧之后执行。
     void openTerminal(String action) {
       context.push(AppRoute.manualEscalationTerminalPath(action: action));
+    }
+
+    /// 选模式再进终端：终端页只认固定几个动作名，这里把模式 id 映射过去。
+    Future<void> pickMode() async {
+      final EscalationMode? mode = await showEscalationModeDialog(
+        context,
+        current: null,
+      );
+      if (mode == null || !context.mounted) return;
+      final String? action = _terminalActionOf(mode);
+      if (action == null) return;
+      openTerminal(action);
     }
 
     return Scaffold(
@@ -50,27 +66,9 @@ class ManualEscalationPage extends HookWidget {
                   title: l10n.escalationToolSection,
                   children: <Widget>[
                     _ActionRow(
-                      icon: Icons.security_rounded,
-                      title: l10n.escalationPayloadRootTitle,
-                      onTap: () => openTerminal('payload'),
-                    ),
-                    Divider(height: 1, indent: 62.w, endIndent: 16.w),
-                    _ActionRow(
-                      icon: Icons.memory_rounded,
-                      title: l10n.escalationDirtyFragTitle,
-                      onTap: () => openTerminal('dirtyFrag'),
-                    ),
-                    Divider(height: 1, indent: 62.w, endIndent: 16.w),
-                    _ActionRow(
-                      icon: Icons.vpn_key_rounded,
-                      title: l10n.escalationGhostKeyTitle,
-                      onTap: () => openTerminal('ghostKey'),
-                    ),
-                    Divider(height: 1, indent: 62.w, endIndent: 16.w),
-                    _ActionRow(
-                      icon: Icons.gpp_maybe_rounded,
-                      title: l10n.escalationGhostLockTitle,
-                      onTap: () => openTerminal('ghostLock'),
+                      icon: Icons.tune_rounded,
+                      title: l10n.escalationModeEntry,
+                      onTap: () => unawaited(pickMode()),
                     ),
                   ],
                 ),
@@ -101,6 +99,20 @@ class ManualEscalationPage extends HookWidget {
     );
   }
 }
+
+/// 模式 id 到终端页动作名的映射。
+///
+/// 终端页目前只认这五个动作；后三条路线还没接进来，弹窗里也不可选，
+/// 映射不到就返回 `null`，不把未实现的动作带进终端。
+String? _terminalActionOf(EscalationMode mode) => switch (mode) {
+  EscalationMode.stellar => 'payload',
+  EscalationMode.dirtyFragVr => 'dirtyFrag',
+  EscalationMode.ghostKey => 'ghostKey',
+  EscalationMode.ghostLock => 'ghostLock',
+  EscalationMode.vivoWired ||
+  EscalationMode.uhidRoot ||
+  EscalationMode.sharkMoto => null,
+};
 
 /// 提权操作的一行：图标 + 标题 + 箭头，版式与设置页的入口行一致。
 class _ActionRow extends StatelessWidget {

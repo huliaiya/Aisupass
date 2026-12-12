@@ -7,6 +7,7 @@ import 'package:Aisupass/features/escalation/data/datasources/escalation_query_d
 import 'package:Aisupass/features/escalation/data/datasources/ghost_lock_profile_edit_query_datasource.dart';
 import 'package:Aisupass/features/escalation/data/repositories/escalation_query_repository_impl.dart';
 import 'package:Aisupass/features/escalation/data/repositories/ghost_lock_profile_edit_query_repository_impl.dart';
+import 'package:Aisupass/features/escalation/domain/enums/escalation_mode.dart';
 import 'package:Aisupass/features/escalation/domain/models/device_identity.dart';
 import 'package:Aisupass/features/escalation/domain/models/escalation_record.dart';
 import 'package:Aisupass/features/escalation/domain/models/ghost_lock_active_source.dart';
@@ -77,6 +78,7 @@ Future<PayloadMatch?> resolvedPayload(
   final Set<String> proven = <String>{
     for (final EscalationRecord record in records)
       if (record.proven &&
+          record.escalationMode == EscalationMode.stellar &&
           record.kernel == device.kernelRelease &&
           record.device == device.model)
         record.profile,
@@ -85,6 +87,28 @@ Future<PayloadMatch?> resolvedPayload(
     allowVendorFallback: allowVendorFallback,
     provenProfiles: proven,
   );
+}
+
+/// 本机当前内核与机型上复核到过 `uid=0` 的提权模式。
+///
+/// 选择面板靠它标记「已有成功记录」。只认同一内核、同一机型：换个内核或换台
+/// 机型，之前的证据就不再能说明这条路现在跑得通。
+@riverpod
+Future<Set<EscalationMode>> provenModes(Ref ref) async {
+  final DeviceIdentity device = await ref.watch(
+    currentDeviceIdentityProvider.future,
+  );
+  final List<EscalationRecord> records = await ref.watch(
+    escalationRecordsProvider.future,
+  );
+  return <EscalationMode>{
+    for (final EscalationRecord record in records)
+      if (record.proven &&
+          record.kernel == device.kernelRelease &&
+          record.device == device.model &&
+          record.escalationMode != null)
+        record.escalationMode!,
+  };
 }
 
 /// GhostLock profile 编辑只读数据源。

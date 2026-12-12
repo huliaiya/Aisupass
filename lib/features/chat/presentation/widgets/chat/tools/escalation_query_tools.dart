@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:Aisupass/features/chat/domain/models/chat_tool.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/tool_schema.dart';
+import 'package:Aisupass/features/escalation/domain/enums/escalation_mode.dart';
 import 'package:Aisupass/features/escalation/domain/models/device_identity.dart';
 import 'package:Aisupass/features/escalation/domain/models/payload.dart';
 import 'package:Aisupass/features/escalation/domain/models/payload_match.dart';
@@ -136,6 +137,36 @@ List<ChatToolDefinition> escalationQueryTools(Ref ref) => <ChatToolDefinition>[
       );
       return jsonEncode(<String, Object?>{
         'manager': manager == null ? null : managerJson(manager),
+      });
+    },
+  ),
+  ChatToolDefinition(
+    name: 'escalation_list_modes',
+    description:
+        'List every escalation mode with its stable id, display name, '
+        'whether this build supports it, its minimum API level and whether '
+        'the current kernel + device already reached uid=0 through it.',
+    parameters: noArgsSchema,
+    execute: (Map<String, dynamic> arguments) async {
+      // 成功记录读不到不该让整张模式表失败：返回「一个都没验证过」
+      // 仍然能说明有哪些路线可选。
+      Set<EscalationMode> proven = const <EscalationMode>{};
+      try {
+        proven = await ref.read(provenModesProvider.future);
+      } catch (_) {
+        // 读表失败按空集处理。
+      }
+      return jsonEncode(<String, Object?>{
+        'modes': <Map<String, Object?>>[
+          for (final EscalationMode mode in EscalationMode.values)
+            <String, Object?>{
+              'id': mode.id,
+              'name': mode.displayName,
+              'available': mode.available,
+              'minSdk': mode.minSdk,
+              'proven': proven.contains(mode),
+            },
+        ],
       });
     },
   ),
