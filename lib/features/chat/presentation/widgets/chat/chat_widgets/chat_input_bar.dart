@@ -1,13 +1,17 @@
 import 'dart:io';
 
+import 'package:Aisupass/common/widgets/app_brain_icon.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
+import 'package:Aisupass/core/providers/chat_thinking_level_provider.dart';
 import 'package:Aisupass/core/utils/platform.dart';
 import 'package:Aisupass/features/chat/data/datasources/chat_attachment_store.dart';
+import 'package:Aisupass/features/chat/domain/enums/chat_thinking_level.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_attachment.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_prompt.dart';
 import 'package:Aisupass/features/chat/presentation/providers/chat_action_provider.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/chat_widgets/chat_prompt_sheet.dart';
+import 'package:Aisupass/features/chat/presentation/widgets/chat/chat_widgets/chat_thinking_sheet.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -42,6 +46,7 @@ class ChatInputBar extends HookConsumerWidget {
     final ValueNotifier<List<ChatAttachment>> attachments =
         useState<List<ChatAttachment>>(const <ChatAttachment>[]);
     final ValueNotifier<bool> picking = useState<bool>(false);
+    final ChatThinkingLevel thinkingLevel = ref.watch(chatThinkingLevelProvider);
     final bool canSend =
         value.text.trim().isNotEmpty || attachments.value.isNotEmpty;
 
@@ -273,6 +278,14 @@ class ChatInputBar extends HookConsumerWidget {
                 ),
                 SizedBox(width: isDesktop ? 2 : 2.w),
                 _BarIconButton(
+                  iconBuilder: (double size, Color color) =>
+                      AppBrainIcon(size: size, color: color),
+                  color: thinkingLevel.enabled ? colors.primary : null,
+                  tooltip: l10n.chatThinkingLevel,
+                  onTap: () => showChatThinkingSheet(context),
+                ),
+                SizedBox(width: isDesktop ? 2 : 2.w),
+                _BarIconButton(
                   icon: Icons.attach_file_rounded,
                   tooltip: l10n.chatAttachTitle,
                   loading: picking.value,
@@ -357,22 +370,35 @@ class _SendIntent extends Intent {
 /// 输入框右下角的图标按钮。
 class _BarIconButton extends HookWidget {
   const _BarIconButton({
-    required this.icon,
+    this.icon,
+    this.iconBuilder,
     required this.tooltip,
     this.onTap,
     this.loading = false,
-  });
+    this.color,
+  }) : assert(icon != null || iconBuilder != null, '需要图标');
 
-  final IconData icon;
+  final IconData? icon;
+
+  /// 自绘图标（如脑子）；给出时忽略 [icon]。
+  final Widget Function(double size, Color color)? iconBuilder;
+
   final String tooltip;
   final VoidCallback? onTap;
   final bool loading;
+
+  /// 强调色；缺省用正文次级色。
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = context.colorScheme;
     final bool isDesktop = isDesktopPlatform;
     final bool disabled = onTap == null;
+    final double iconSize = isDesktop ? 18 : 18.sp;
+    final Color tint = disabled
+        ? colors.onSurfaceVariant.withValues(alpha: 0.45)
+        : (color ?? colors.onSurfaceVariant);
 
     return Tooltip(
       message: tooltip,
@@ -392,13 +418,9 @@ class _BarIconButton extends HookWidget {
                       color: colors.primary,
                     ),
                   )
-                : Icon(
-                    icon,
-                    size: isDesktop ? 18 : 18.sp,
-                    color: disabled
-                        ? colors.onSurfaceVariant.withValues(alpha: 0.45)
-                        : colors.onSurfaceVariant,
-                  ),
+                : iconBuilder != null
+                ? iconBuilder!(iconSize, tint)
+                : Icon(icon, size: iconSize, color: tint),
           ),
         ),
       ),

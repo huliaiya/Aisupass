@@ -494,6 +494,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatThought => '思考完成';
 
   @override
+  String get chatThinkingLevel => '深度思考';
+
+  @override
+  String get chatThinkingLevelOff => '关闭';
+
+  @override
+  String get chatThinkingLevelLow => '低';
+
+  @override
+  String get chatThinkingLevelMedium => '中';
+
+  @override
+  String get chatThinkingLevelHigh => '高';
+
+  @override
+  String get chatThinkingLevelOffHint => '不额外消耗思考预算';
+
+  @override
+  String get chatThinkingLevelLowHint => '轻量推理，响应最快';
+
+  @override
+  String get chatThinkingLevelMediumHint => '平衡推理深度与耗时';
+
+  @override
+  String get chatThinkingLevelHighHint => '最深推理，耗时最长';
+
+  @override
   String get chatToolRunning => '执行中';
 
   @override

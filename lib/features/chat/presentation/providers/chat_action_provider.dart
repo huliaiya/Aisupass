@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:Aisupass/core/models/command_channel.dart';
 import 'package:Aisupass/core/providers/auto_retry_provider.dart';
+import 'package:Aisupass/core/providers/chat_thinking_level_provider.dart';
 import 'package:Aisupass/core/providers/command_channel_provider.dart';
 import 'package:Aisupass/core/providers/device_info_provider.dart';
 import 'package:Aisupass/core/providers/system_status_provider.dart';
@@ -19,6 +20,7 @@ import 'package:Aisupass/features/chat/data/repositories/chat_session_action_rep
 import 'package:Aisupass/features/chat/domain/enums/chat_issue.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_notice.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_role.dart';
+import 'package:Aisupass/features/chat/domain/enums/chat_thinking_level.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_attachment.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_session.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_tool.dart';
@@ -520,12 +522,16 @@ class ChatController extends _$ChatController {
     final bool autoRetry = await ref
         .read(autoRetryProvider.notifier)
         .resolve();
+    final ChatThinkingLevel thinking = await ref
+        .read(chatThinkingLevelProvider.notifier)
+        .resolve();
     try {
       await job.run(
         repository: ref.read(chatActionRepositoryProvider),
         config: config,
         tools: ref.read(chatToolsProvider),
         autoRetry: autoRetry,
+        thinking: thinking,
       );
     } catch (error) {
       // 请求层异常必须落到界面：否则续跑失败时用户只看到「什么都没发生」。

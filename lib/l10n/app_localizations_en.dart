@@ -504,6 +504,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chatThought => 'Thought for a while';
 
   @override
+  String get chatThinkingLevel => 'Deep thinking';
+
+  @override
+  String get chatThinkingLevelOff => 'Off';
+
+  @override
+  String get chatThinkingLevelLow => 'Low';
+
+  @override
+  String get chatThinkingLevelMedium => 'Medium';
+
+  @override
+  String get chatThinkingLevelHigh => 'High';
+
+  @override
+  String get chatThinkingLevelOffHint => 'No extra reasoning budget';
+
+  @override
+  String get chatThinkingLevelLowHint => 'Light reasoning, fastest replies';
+
+  @override
+  String get chatThinkingLevelMediumHint => 'Balanced depth and latency';
+
+  @override
+  String get chatThinkingLevelHighHint => 'Deepest reasoning, slowest replies';
+
+  @override
   String get chatToolRunning => 'Running';
 
   @override

@@ -261,6 +261,42 @@
   "@chatThought": {
     "description": "Reasoning card title after finishing"
   },
+  "chatThinkingLevel": "Deep thinking",
+  "@chatThinkingLevel": {
+    "description": "Deep thinking level entry title"
+  },
+  "chatThinkingLevelOff": "Off",
+  "@chatThinkingLevelOff": {
+    "description": "Deep thinking level: off"
+  },
+  "chatThinkingLevelLow": "Low",
+  "@chatThinkingLevelLow": {
+    "description": "Deep thinking level: low"
+  },
+  "chatThinkingLevelMedium": "Medium",
+  "@chatThinkingLevelMedium": {
+    "description": "Deep thinking level: medium"
+  },
+  "chatThinkingLevelHigh": "High",
+  "@chatThinkingLevelHigh": {
+    "description": "Deep thinking level: high"
+  },
+  "chatThinkingLevelOffHint": "No extra reasoning budget",
+  "@chatThinkingLevelOffHint": {
+    "description": "Hint for deep thinking off"
+  },
+  "chatThinkingLevelLowHint": "Light reasoning, fastest replies",
+  "@chatThinkingLevelLowHint": {
+    "description": "Hint for deep thinking low"
+  },
+  "chatThinkingLevelMediumHint": "Balanced depth and latency",
+  "@chatThinkingLevelMediumHint": {
+    "description": "Hint for deep thinking medium"
+  },
+  "chatThinkingLevelHighHint": "Deepest reasoning, slowest replies",
+  "@chatThinkingLevelHighHint": {
+    "description": "Hint for deep thinking high"
+  },
   "chatToolRunning": "Running",
   "@chatToolRunning": {
     "description": "Tool call running status"

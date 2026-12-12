@@ -1022,6 +1022,60 @@ abstract class AppLocalizations {
   /// **'思考完成'**
   String get chatThought;
 
+  /// 深度思考等级入口标题
+  ///
+  /// In zh, this message translates to:
+  /// **'深度思考'**
+  String get chatThinkingLevel;
+
+  /// 深度思考等级：关闭
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭'**
+  String get chatThinkingLevelOff;
+
+  /// 深度思考等级：低
+  ///
+  /// In zh, this message translates to:
+  /// **'低'**
+  String get chatThinkingLevelLow;
+
+  /// 深度思考等级：中
+  ///
+  /// In zh, this message translates to:
+  /// **'中'**
+  String get chatThinkingLevelMedium;
+
+  /// 深度思考等级：高
+  ///
+  /// In zh, this message translates to:
+  /// **'高'**
+  String get chatThinkingLevelHigh;
+
+  /// 深度思考关闭时的说明
+  ///
+  /// In zh, this message translates to:
+  /// **'不额外消耗思考预算'**
+  String get chatThinkingLevelOffHint;
+
+  /// 深度思考低等级说明
+  ///
+  /// In zh, this message translates to:
+  /// **'轻量推理，响应最快'**
+  String get chatThinkingLevelLowHint;
+
+  /// 深度思考中等级说明
+  ///
+  /// In zh, this message translates to:
+  /// **'平衡推理深度与耗时'**
+  String get chatThinkingLevelMediumHint;
+
+  /// 深度思考高等级说明
+  ///
+  /// In zh, this message translates to:
+  /// **'最深推理，耗时最长'**
+  String get chatThinkingLevelHighHint;
+
   /// 工具调用执行中的状态
   ///
   /// In zh, this message translates to:

@@ -1,4 +1,5 @@
 import 'package:Aisupass/common/widgets/app_bootstrap.dart';
+import 'package:Aisupass/common/widgets/app_brain_icon.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/chat_widgets/chat_reasoning_card.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -93,6 +94,19 @@ void main() {
     await tester.pump();
 
     expect(find.byType(SelectableText), findsOneWidget);
+  });
+
+  testWidgets('标题行用脑子图标，思考中用动画而不是转圈', (WidgetTester tester) async {
+    await tester.pumpWidget(wrap(const ChatReasoningCard(reasoning: reasoning)));
+    expect(find.byType(AppBrainIcon), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+
+    await tester.pumpWidget(
+      wrap(const ChatReasoningCard(reasoning: reasoning, active: true)),
+    );
+    await tester.pump();
+    expect(find.byType(AppBrainIcon), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
   testWidgets('标题随思考状态切换文案', (WidgetTester tester) async {

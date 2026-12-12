@@ -678,6 +678,42 @@
   "@chatThought": {
     "description": "思考结束后的卡片标题"
   },
+  "chatThinkingLevel": "深度思考",
+  "@chatThinkingLevel": {
+    "description": "深度思考等级入口标题"
+  },
+  "chatThinkingLevelOff": "关闭",
+  "@chatThinkingLevelOff": {
+    "description": "深度思考等级：关闭"
+  },
+  "chatThinkingLevelLow": "低",
+  "@chatThinkingLevelLow": {
+    "description": "深度思考等级：低"
+  },
+  "chatThinkingLevelMedium": "中",
+  "@chatThinkingLevelMedium": {
+    "description": "深度思考等级：中"
+  },
+  "chatThinkingLevelHigh": "高",
+  "@chatThinkingLevelHigh": {
+    "description": "深度思考等级：高"
+  },
+  "chatThinkingLevelOffHint": "不额外消耗思考预算",
+  "@chatThinkingLevelOffHint": {
+    "description": "深度思考关闭时的说明"
+  },
+  "chatThinkingLevelLowHint": "轻量推理，响应最快",
+  "@chatThinkingLevelLowHint": {
+    "description": "深度思考低等级说明"
+  },
+  "chatThinkingLevelMediumHint": "平衡推理深度与耗时",
+  "@chatThinkingLevelMediumHint": {
+    "description": "深度思考中等级说明"
+  },
+  "chatThinkingLevelHighHint": "最深推理，耗时最长",
+  "@chatThinkingLevelHighHint": {
+    "description": "深度思考高等级说明"
+  },
   "chatToolRunning": "执行中",
   "@chatToolRunning": {
     "description": "工具调用执行中的状态"

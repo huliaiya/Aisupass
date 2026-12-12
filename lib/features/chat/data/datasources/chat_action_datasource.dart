@@ -8,6 +8,7 @@ import 'package:Aisupass/features/ai/data/models/ai_config_dto.dart';
 import 'package:Aisupass/features/ai/domain/enums/ai_api_type.dart';
 import 'package:Aisupass/features/chat/data/datasources/chat_attachment_store.dart';
 import 'package:Aisupass/features/chat/domain/constants/chat_system_prompt.dart';
+import 'package:Aisupass/features/chat/domain/enums/chat_thinking_level.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_tool_status.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_attachment.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_stream_event.dart';
@@ -50,6 +51,7 @@ class ChatActionDatasource {
     required AiConfigDto config,
     required List<ChatTurn> history,
     required List<ChatToolDefinition> tools,
+    ChatThinkingLevel thinking = ChatThinkingLevel.off,
   }) async* {
     final _ResponseLog responseLog = _ResponseLog(_debugEnabled);
     try {
@@ -57,6 +59,7 @@ class ChatActionDatasource {
         config: config,
         history: history,
         tools: tools,
+        thinking: thinking,
         responseLog: responseLog,
       );
     } finally {
@@ -69,6 +72,7 @@ class ChatActionDatasource {
     required AiConfigDto config,
     required List<ChatTurn> history,
     required List<ChatToolDefinition> tools,
+    required ChatThinkingLevel thinking,
     required _ResponseLog responseLog,
   }) async* {
     final String url = AiModelQueryDatasource.resolveChatUrl(
@@ -87,6 +91,7 @@ class ChatActionDatasource {
       config: config,
       history: history,
       tools: tools,
+      thinking: thinking,
       payloads: await _loadPayloads(history),
     );
     _logRequest(requestBody, config: config, url: url);
@@ -489,8 +494,21 @@ class ChatActionDatasource {
     required AiConfigDto config,
     required List<ChatTurn> history,
     required List<ChatToolDefinition> tools,
+    required ChatThinkingLevel thinking,
     required Map<String, _AttachmentPayload> payloads,
   }) {
+    final int anthropicMaxTokens = config.maxToken > 0
+        ? config.maxToken
+        : _defaultAnthropicMaxTokens;
+    // Anthropic 要求 budget_tokens 至少 1024 且必须小于 max_tokens；
+    // 装不下就退回一半，避免直接 400。
+    final int? anthropicBudget = thinking.budgetTokens;
+    final int? anthropicThinkingBudget =
+        anthropicBudget == null
+        ? null
+        : (anthropicBudget < anthropicMaxTokens
+              ? anthropicBudget
+              : anthropicMaxTokens ~/ 2);
     return switch (config.apiType) {
       AiApiType.openai => <String, dynamic>{
         'model': config.modelName,
@@ -502,6 +520,8 @@ class ChatActionDatasource {
         if (config.maxToken > 0) 'max_tokens': config.maxToken,
         // temperature 未配置时是 -1，直接下发会被服务端判为非法值。
         if (config.temperature >= 0) 'temperature': config.temperature,
+        if (thinking.reasoningEffort != null)
+          'reasoning_effort': thinking.reasoningEffort,
         if (tools.isNotEmpty)
           'tools': <Map<String, dynamic>>[
             for (final ChatToolDefinition tool in tools)
@@ -524,6 +544,12 @@ class ChatActionDatasource {
         'input': _responsesInput(history, payloads),
         if (config.maxToken > 0) 'max_output_tokens': config.maxToken,
         if (config.temperature >= 0) 'temperature': config.temperature,
+        if (thinking.reasoningEffort != null)
+          'reasoning': <String, dynamic>{
+            'effort': thinking.reasoningEffort,
+            // 让服务端回传思考摘要，否则流里只有最终答复。
+            'summary': 'auto',
+          },
         if (tools.isNotEmpty)
           'tools': <Map<String, dynamic>>[
             for (final ChatToolDefinition tool in tools)
@@ -540,10 +566,15 @@ class ChatActionDatasource {
         'model': config.modelName,
         'system': chatSystemPrompt,
         'messages': _anthropicMessages(history, payloads),
-        'max_tokens': config.maxToken > 0
-            ? config.maxToken
-            : _defaultAnthropicMaxTokens,
-        if (config.temperature >= 0) 'temperature': config.temperature,
+        'max_tokens': anthropicMaxTokens,
+        // 开启思考时 temperature 必须保持默认，否则 400。
+        if (config.temperature >= 0 && anthropicThinkingBudget == null)
+          'temperature': config.temperature,
+        if (anthropicThinkingBudget != null)
+          'thinking': <String, dynamic>{
+            'type': 'enabled',
+            'budget_tokens': anthropicThinkingBudget,
+          },
         if (tools.isNotEmpty)
           'tools': <Map<String, dynamic>>[
             for (final ChatToolDefinition tool in tools)

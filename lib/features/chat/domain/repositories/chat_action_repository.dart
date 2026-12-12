@@ -1,4 +1,5 @@
 import 'package:Aisupass/features/ai/domain/models/ai_config.dart';
+import 'package:Aisupass/features/chat/domain/enums/chat_thinking_level.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_stream_event.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_tool.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_turn.dart';
@@ -10,5 +11,6 @@ abstract interface class ChatActionRepository {
     required AiConfig config,
     required List<ChatTurn> history,
     required List<ChatToolDefinition> tools,
+    ChatThinkingLevel thinking = ChatThinkingLevel.off,
   });
 }

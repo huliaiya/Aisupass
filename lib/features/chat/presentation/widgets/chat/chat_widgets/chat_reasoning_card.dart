@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_brain_icon.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/platform.dart';
 import 'package:flutter/material.dart';
@@ -37,6 +38,20 @@ class ChatReasoningCard extends HookWidget {
     final ValueNotifier<bool> expanded = useState(false);
     final ObjectRef<Stopwatch?> stopwatch = useRef<Stopwatch?>(null);
     final ValueNotifier<Duration?> elapsed = useState<Duration?>(null);
+
+    // 思考进行中用呼吸式明暗变化代替转圈：图标保持脑子，动画只表示「还在想」。
+    final AnimationController pulse = useAnimationController(
+      duration: const Duration(milliseconds: 900),
+    );
+    useEffect(() {
+      if (active) {
+        pulse.repeat(reverse: true);
+        return null;
+      }
+      pulse.stop();
+      pulse.value = 1;
+      return null;
+    }, <Object?>[active]);
 
     // 本地计时：首次进入思考阶段开始，结束思考时冻结。
     useEffect(() {
@@ -84,20 +99,15 @@ class ChatReasoningCard extends HookWidget {
                     width: isDesktop ? 16 : 16.w,
                     height: isDesktop ? 16 : 16.w,
                     child: Center(
-                      child: active
-                          ? SizedBox(
-                              width: isDesktop ? 12 : 12.w,
-                              height: isDesktop ? 12 : 12.w,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 1.6,
-                                color: colors.onSurfaceVariant,
-                              ),
-                            )
-                          : Icon(
-                              Icons.psychology_alt_outlined,
-                              size: isDesktop ? 15 : 15.sp,
-                              color: colors.onSurfaceVariant,
-                            ),
+                      child: FadeTransition(
+                        opacity: Tween<double>(begin: 0.4, end: 1).animate(
+                          CurvedAnimation(parent: pulse, curve: Curves.easeInOut),
+                        ),
+                        child: AppBrainIcon(
+                          size: isDesktop ? 15 : 15.sp,
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
                     ),
                   ),
                   SizedBox(width: isDesktop ? 8 : 8.w),

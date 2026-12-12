@@ -1,6 +1,7 @@
 import 'package:Aisupass/features/ai/data/models/ai_config_dto.dart';
 import 'package:Aisupass/features/ai/domain/models/ai_config.dart';
 import 'package:Aisupass/features/chat/data/datasources/chat_action_datasource.dart';
+import 'package:Aisupass/features/chat/domain/enums/chat_thinking_level.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_stream_event.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_tool.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_turn.dart';
@@ -17,9 +18,11 @@ class ChatActionRepositoryImpl implements ChatActionRepository {
     required AiConfig config,
     required List<ChatTurn> history,
     required List<ChatToolDefinition> tools,
+    ChatThinkingLevel thinking = ChatThinkingLevel.off,
   }) => _datasource.streamChat(
     config: AiConfigDto.fromEntity(config),
     history: history,
     tools: tools,
+    thinking: thinking,
   );
 }

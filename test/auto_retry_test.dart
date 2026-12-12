@@ -4,6 +4,7 @@ import 'package:Aisupass/features/ai/domain/enums/ai_api_type.dart';
 import 'package:Aisupass/features/ai/domain/models/ai_config.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_notice.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_role.dart';
+import 'package:Aisupass/features/chat/domain/enums/chat_thinking_level.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_stream_event.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_tool.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_tool_call.dart';
@@ -222,6 +223,7 @@ class _FakeRepository implements ChatActionRepository {
     required AiConfig config,
     required List<ChatTurn> history,
     required List<ChatToolDefinition> tools,
+    ChatThinkingLevel thinking = ChatThinkingLevel.off,
   }) {
     final int index = calls < _builders.length ? calls : _builders.length - 1;
     calls += 1;

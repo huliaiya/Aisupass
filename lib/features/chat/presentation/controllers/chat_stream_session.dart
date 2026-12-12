@@ -4,6 +4,7 @@ import 'dart:developer' show log;
 import 'package:Aisupass/features/ai/domain/models/ai_config.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_notice.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_role.dart';
+import 'package:Aisupass/features/chat/domain/enums/chat_thinking_level.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_tool_status.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_stream_event.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_tool.dart';
@@ -102,6 +103,7 @@ class ChatStreamSession {
     required AiConfig config,
     required List<ChatToolDefinition> tools,
     bool autoRetry = false,
+    ChatThinkingLevel thinking = ChatThinkingLevel.off,
   }) async {
     // 不设轮次上限：模型自己决定何时收尾，由用户随时停止或取消。
     while (true) {
@@ -132,6 +134,7 @@ class ChatStreamSession {
         tools: tools,
         turnId: turnId,
         autoRetry: autoRetry,
+        thinking: thinking,
       );
       watch.stop();
       _updateTurn(
@@ -210,6 +213,7 @@ class ChatStreamSession {
     required List<ChatToolDefinition> tools,
     required String turnId,
     required bool autoRetry,
+    required ChatThinkingLevel thinking,
   }) async {
     int attempt = 0;
     while (true) {
@@ -218,6 +222,7 @@ class ChatStreamSession {
         config: config,
         tools: tools,
         turnId: turnId,
+        thinking: thinking,
       );
       if (cancelled) return;
 
@@ -257,6 +262,7 @@ class ChatStreamSession {
     required AiConfig config,
     required List<ChatToolDefinition> tools,
     required String turnId,
+    required ChatThinkingLevel thinking,
   }) async {
     final Completer<void> done = Completer<void>();
     _pending = done;
@@ -266,6 +272,7 @@ class ChatStreamSession {
           config: config,
           history: _requestHistory(),
           tools: tools,
+          thinking: thinking,
         )
         .listen(
           (ChatStreamEvent event) {
