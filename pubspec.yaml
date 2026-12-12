@@ -192,6 +192,10 @@ flutter:
     - assets/escalation/uhidroot/licenses/
     # Shark-Moto：上游 KernelSU 内核模块（license=GPL，vermagic 6.1.166）。
     - assets/escalation/shark_moto/android14-6.1_kernelsu.ko
+    # vivo / iQOO 有线：KernelSU 激活脚本与工作台安全脚本。
+    # 载荷 `libbs.so` / `libionstack.so` 已在 jniLibs 里，与上游哈希一致。
+    - assets/escalation/vivo_wired/yhroot_ksu_activate.sh
+    - assets/escalation/vivo_wired/yh_safety.sh
     # 设置页「开源许可」展示的协议与第三方声明
     - LICENSE
     - THIRD_PARTY_NOTICES.md

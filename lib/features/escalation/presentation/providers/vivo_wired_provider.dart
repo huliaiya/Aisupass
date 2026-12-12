@@ -1,0 +1,75 @@
+import 'package:Aisupass/core/providers/asset_bundle_provider.dart';
+import 'package:Aisupass/features/escalation/data/datasources/vivo_wired_action_datasource.dart';
+import 'package:Aisupass/features/escalation/data/datasources/vivo_wired_channel.dart';
+import 'package:Aisupass/features/escalation/domain/enums/escalation_mode.dart';
+import 'package:Aisupass/features/escalation/domain/models/device_identity.dart';
+import 'package:Aisupass/features/escalation/presentation/providers/escalation_query_provider.dart';
+import 'package:Aisupass/features/escalation/presentation/providers/escalation_record_provider.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'vivo_wired_provider.g.dart';
+
+@riverpod
+VivoWiredChannel vivoWiredChannel(Ref ref) => const VivoWiredChannel();
+
+@riverpod
+VivoWiredActionDatasource vivoWiredActionDatasource(Ref ref) =>
+    VivoWiredActionDatasource(
+      channel: ref.watch(vivoWiredChannelProvider),
+      bundle: ref.watch(assetBundleProvider),
+    );
+
+/// 当前插着的可用 ADB 目标设备。
+@riverpod
+Future<List<WiredDeviceInfo>> vivoWiredDevices(Ref ref) =>
+    ref.watch(vivoWiredActionDatasourceProvider).listDevices();
+
+/// 跑一次 vivo / iQOO 有线提权。
+///
+/// [deviceId] 来自 [vivoWiredDevices]；不传时用第一台有权限的设备。
+@riverpod
+Future<VivoWiredOutcome> runVivoWired(
+  Ref ref, {
+  required String managerPackage,
+  required String ksudPath,
+  int? deviceId,
+}) async {
+  final VivoWiredActionDatasource datasource = ref.watch(
+    vivoWiredActionDatasourceProvider,
+  );
+  final DeviceIdentity device = await ref.watch(
+    currentDeviceIdentityProvider.future,
+  );
+
+  final int targetId;
+  if (deviceId != null) {
+    targetId = deviceId;
+  } else {
+    final List<WiredDeviceInfo> devices = await datasource.listDevices();
+    final WiredDeviceInfo? first = devices
+        .where((WiredDeviceInfo d) => d.hasPermission)
+        .firstOrNull;
+    if (first == null) throw const VivoWiredException('noDevice');
+    targetId = first.deviceId;
+  }
+
+  final VivoWiredOutcome outcome = await datasource.run(
+    deviceId: targetId,
+    managerPackage: managerPackage,
+    ksudPath: ksudPath,
+  );
+
+  // 记账：有线链路以激活脚本的退出码为准，没有单独复核 uid=0 的机会。
+  await ref
+      .read(escalationRecordActionsProvider)
+      .record(
+        kernel: device.kernelRelease,
+        mode: EscalationMode.vivoWired,
+        profile: '',
+        device: device.model,
+        exitCode: outcome.exitCode,
+        durationMs: outcome.durationMs,
+        verify: outcome.success,
+      );
+  return outcome;
+}

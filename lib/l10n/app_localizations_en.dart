@@ -3914,4 +3914,12 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatToolDesc_escalation_shark_moto_status =>
       'Report whether the Shark-Moto route can run here (whether the kernel series matches the bundled module)';
+
+  @override
+  String get chatToolDesc_escalation_list_wired_devices =>
+      'List ADB target devices reachable over direct USB (the wired vivo/iQOO route)';
+
+  @override
+  String get chatToolDesc_escalation_run_vivo_wired =>
+      'Run the wired vivo/iQOO escalation (push payload, LD_PRELOAD inject, activate KernelSU)';
 }

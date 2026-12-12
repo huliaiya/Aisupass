@@ -13,6 +13,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- 开机执行期间按住 CPU，避免跑到一半被系统休眠打断 -->
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <!-- vivo / iQOO 有线模式：通过 USB 端点直连目标设备的 ADB 接口。
+         `required=false`：不是所有用户都有这条线，不声明成必需项，
+         否则不支持 USB host 的设备装不上这个 App。 -->
+    <uses-feature android:name="android.hardware.usb.host" android:required="false"/>
     <!-- largeHeap：解析 boot.img 需把上百 MB 的镜像和解压结果同时放内存 -->
     <!-- 内置浏览器需要打开 http 站点：大量 ROM / 固件站仍是明文协议，
          targetSdk 28+ 默认拦截，不放开会直接白屏 -->

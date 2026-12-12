@@ -8,6 +8,8 @@ import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/escalatio
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/tool_helpers.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/tool_schema.dart';
 import 'package:Aisupass/features/escalation/data/datasources/uhid_root_action_datasource.dart';
+import 'package:Aisupass/features/escalation/data/datasources/vivo_wired_action_datasource.dart';
+import 'package:Aisupass/features/escalation/data/datasources/vivo_wired_channel.dart';
 import 'package:Aisupass/features/escalation/domain/models/device_identity.dart';
 import 'package:Aisupass/features/escalation/domain/models/handoff_outcome.dart';
 import 'package:Aisupass/features/escalation/domain/models/payload.dart';
@@ -15,6 +17,7 @@ import 'package:Aisupass/features/escalation/domain/models/root_manager.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_action_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_query_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/uhid_root_provider.dart';
+import 'package:Aisupass/features/escalation/presentation/providers/vivo_wired_provider.dart';
 
 /// 手动提权执行类工具：载荷执行、root 移交、管理器选择。
 ///
@@ -175,6 +178,84 @@ List<ChatToolDefinition> escalationActionTools(Ref ref) => <ChatToolDefinition>[
         'timedOut': outcome.timedOut,
         'durationMs': outcome.durationMs,
         'succeeded': outcome.exitCode == 0 && !outcome.timedOut,
+        'output': outcome.output,
+      });
+    },
+  ),
+  ChatToolDefinition(
+    name: 'escalation_list_wired_devices',
+    description:
+        'List the ADB target devices reachable over a direct USB connection. '
+        'This is the wired vivo/iQOO route: the app speaks the ADB protocol on '
+        'the USB endpoints itself, so no ADB server and no adb binary is '
+        'involved. Reports each device id, its label and whether USB permission '
+        'has been granted.',
+    parameters: noArgsSchema,
+    execute: (Map<String, dynamic> arguments) async {
+      final List<WiredDeviceInfo> devices = await ref.read(
+        vivoWiredDevicesProvider.future,
+      );
+      return jsonEncode(<String, Object?>{
+        'devices': <Map<String, Object?>>[
+          for (final WiredDeviceInfo device in devices)
+            <String, Object?>{
+              'deviceId': device.deviceId,
+              'label': device.label,
+              'vendorId': device.vendorId,
+              'productId': device.productId,
+              'hasPermission': device.hasPermission,
+            },
+        ],
+      });
+    },
+  ),
+  ChatToolDefinition(
+    name: 'escalation_run_vivo_wired',
+    description:
+        'Run the wired vivo/iQOO escalation against a USB target: push the '
+        'libbs payload, inject it with LD_PRELOAD, then run the KernelSU '
+        'activation script so the manager takes over. Requires explicit user '
+        'confirmation and a device plugged in with USB debugging enabled.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'deviceId': intProperty(
+          description:
+              'Target device id from escalation_list_wired_devices. Defaults '
+              'to the first device that already has USB permission.',
+        ),
+        'managerPackage': stringProperty(
+          description:
+              'Root manager that takes over. Defaults to the currently '
+              'selected manager.',
+        ),
+      },
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final int? deviceId = intArg(arguments, 'deviceId');
+      final String requested = stringArg(arguments, 'managerPackage');
+      final String packageName;
+      if (requested.isNotEmpty) {
+        packageName = requested;
+      } else {
+        final RootManager? selected = await ref.read(
+          selectedRootManagerProvider.future,
+        );
+        if (selected == null) {
+          throw ArgumentError('No root manager selected and none given');
+        }
+        packageName = selected.packageName;
+      }
+      final VivoWiredOutcome outcome = await ref.read(
+        runVivoWiredProvider(
+          managerPackage: packageName,
+          ksudPath: '',
+          deviceId: deviceId,
+        ).future,
+      );
+      return jsonEncode(<String, Object?>{
+        'success': outcome.success,
+        'exitCode': outcome.exitCode,
+        'durationMs': outcome.durationMs,
         'output': outcome.output,
       });
     },

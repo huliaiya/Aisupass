@@ -6739,6 +6739,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'读取 Shark-Moto 路线在本机的可用性（内核系列是否匹配内置模块）'**
   String get chatToolDesc_escalation_shark_moto_status;
+
+  /// 工具描述-chatToolDesc_escalation_list_wired_devices
+  ///
+  /// In zh, this message translates to:
+  /// **'列出 USB 直连的 ADB 目标设备（vivo / iQOO 有线模式）'**
+  String get chatToolDesc_escalation_list_wired_devices;
+
+  /// 工具描述-chatToolDesc_escalation_run_vivo_wired
+  ///
+  /// In zh, this message translates to:
+  /// **'执行 vivo / iQOO 有线提权（推载荷、LD_PRELOAD 注入、激活 KernelSU）'**
+  String get chatToolDesc_escalation_run_vivo_wired;
 }
 
 class _AppLocalizationsDelegate

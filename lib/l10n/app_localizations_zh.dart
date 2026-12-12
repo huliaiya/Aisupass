@@ -3642,4 +3642,12 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get chatToolDesc_escalation_shark_moto_status =>
       '读取 Shark-Moto 路线在本机的可用性（内核系列是否匹配内置模块）';
+
+  @override
+  String get chatToolDesc_escalation_list_wired_devices =>
+      '列出 USB 直连的 ADB 目标设备（vivo / iQOO 有线模式）';
+
+  @override
+  String get chatToolDesc_escalation_run_vivo_wired =>
+      '执行 vivo / iQOO 有线提权（推载荷、LD_PRELOAD 注入、激活 KernelSU）';
 }
