@@ -6733,6 +6733,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'执行 UHIDRoot 提权（推载荷、打内核模块、移交给管理器）'**
   String get chatToolDesc_escalation_run_uhidroot;
+
+  /// 工具描述-escalation_shark_moto_status
+  ///
+  /// In zh, this message translates to:
+  /// **'读取 Shark-Moto 路线在本机的可用性（内核系列是否匹配内置模块）'**
+  String get chatToolDesc_escalation_shark_moto_status;
 }
 
 class _AppLocalizationsDelegate

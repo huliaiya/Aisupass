@@ -3910,4 +3910,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatToolDesc_escalation_run_uhidroot =>
       'Run the UHIDRoot escalation (push payload, load the kernel module, hand over to the manager)';
+
+  @override
+  String get chatToolDesc_escalation_shark_moto_status =>
+      'Report whether the Shark-Moto route can run here (whether the kernel series matches the bundled module)';
 }

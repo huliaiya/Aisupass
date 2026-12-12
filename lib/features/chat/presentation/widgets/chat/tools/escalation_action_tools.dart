@@ -8,6 +8,7 @@ import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/escalatio
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/tool_helpers.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/tool_schema.dart';
 import 'package:Aisupass/features/escalation/data/datasources/uhid_root_action_datasource.dart';
+import 'package:Aisupass/features/escalation/domain/models/device_identity.dart';
 import 'package:Aisupass/features/escalation/domain/models/handoff_outcome.dart';
 import 'package:Aisupass/features/escalation/domain/models/payload.dart';
 import 'package:Aisupass/features/escalation/domain/models/root_manager.dart';
@@ -175,6 +176,33 @@ List<ChatToolDefinition> escalationActionTools(Ref ref) => <ChatToolDefinition>[
         'durationMs': outcome.durationMs,
         'succeeded': outcome.exitCode == 0 && !outcome.timedOut,
         'output': outcome.output,
+      });
+    },
+  ),
+  ChatToolDefinition(
+    name: 'escalation_shark_moto_status',
+    description:
+        'Report whether the Shark-Moto route can run on this device. That route '
+        'loads a prebuilt KernelSU kernel module, so it is limited to the kernel '
+        'series the bundled module was built for. Returns the kernel series, '
+        'whether the module supports it, and the module checksum. It does not '
+        'run anything.',
+    parameters: noArgsSchema,
+    execute: (Map<String, dynamic> arguments) async {
+      final DeviceIdentity device = await ref.read(
+        currentDeviceIdentityProvider.future,
+      );
+      return jsonEncode(<String, Object?>{
+        'kernelRelease': device.kernelRelease,
+        'kernelSeries': device.kernelSeries,
+        'supportedSeries': <String>['6.1'],
+        'supported': device.kernelSeries == '6.1',
+        'moduleSha256':
+            '27d45be86a68e03aa9d8e103fe229c66245f5c3ddccd236e52272131ad156f0e',
+        'available': false,
+        'note':
+            'The module is bundled but the boot.img profile derivation and the '
+            'load step are not wired into this build yet.',
       });
     },
   ),

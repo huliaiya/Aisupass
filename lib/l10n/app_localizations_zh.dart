@@ -3638,4 +3638,8 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get chatToolDesc_escalation_run_uhidroot =>
       '执行 UHIDRoot 提权（推载荷、打内核模块、移交给管理器）';
+
+  @override
+  String get chatToolDesc_escalation_shark_moto_status =>
+      '读取 Shark-Moto 路线在本机的可用性（内核系列是否匹配内置模块）';
 }

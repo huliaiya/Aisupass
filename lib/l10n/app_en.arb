@@ -1845,5 +1845,6 @@
   "escalationUhidRootSucceeded": "UHIDRoot finished: the manager took over KernelSU",
   "escalationUhidRootFailed": "UHIDRoot failed; check the last lines above",
   "escalationUhidRootTimedOut": "UHIDRoot timed out; the device may still be running it",
-  "chatToolDesc_escalation_run_uhidroot": "Run the UHIDRoot escalation (push payload, load the kernel module, hand over to the manager)"
+  "chatToolDesc_escalation_run_uhidroot": "Run the UHIDRoot escalation (push payload, load the kernel module, hand over to the manager)",
+  "chatToolDesc_escalation_shark_moto_status": "Report whether the Shark-Moto route can run here (whether the kernel series matches the bundled module)"
 }
