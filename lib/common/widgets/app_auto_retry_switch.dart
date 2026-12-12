@@ -19,46 +19,50 @@ class AppAutoRetrySwitch extends HookConsumerWidget {
     final ColorScheme colors = context.colorScheme;
     final bool enabled = ref.watch(autoRetryProvider);
 
-    return InkWell(
-      onTap: () =>
-          ref.read(autoRetryProvider.notifier).setEnabled(!enabled),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-        child: Row(
-          children: <Widget>[
-            const AppSettingIcon(icon: Icons.refresh_rounded),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    l10n.settingsAutoRetryTitle,
-                    style: context.textTheme.titleSmall?.copyWith(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w600,
+    /* 水波纹宿主放在分组卡片圆角裁剪之内，否则长按高亮溢出成方角。 */
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () =>
+            ref.read(autoRetryProvider.notifier).setEnabled(!enabled),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+          child: Row(
+            children: <Widget>[
+              const AppSettingIcon(icon: Icons.refresh_rounded),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      l10n.settingsAutoRetryTitle,
+                      style: context.textTheme.titleSmall?.copyWith(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 2.h),
-                  Text(
-                    l10n.settingsAutoRetryDesc,
-                    style: TextStyle(
-                      fontSize: 11.sp,
-                      height: 1.3,
-                      color: colors.onSurfaceVariant,
+                    SizedBox(height: 2.h),
+                    Text(
+                      l10n.settingsAutoRetryDesc,
+                      style: TextStyle(
+                        fontSize: 11.sp,
+                        height: 1.3,
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            SizedBox(width: 8.w),
-            Switch(
-              value: enabled,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              onChanged: (bool value) =>
-                  ref.read(autoRetryProvider.notifier).setEnabled(value),
-            ),
-          ],
+              SizedBox(width: 8.w),
+              Switch(
+                value: enabled,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                onChanged: (bool value) =>
+                    ref.read(autoRetryProvider.notifier).setEnabled(value),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -56,55 +56,59 @@ class UpdateCheckRow extends HookConsumerWidget {
       }
     }
 
-    return InkWell(
-      onTap: check,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-        child: Row(
-          children: <Widget>[
-            const AppSettingIcon(icon: Icons.system_update_alt_rounded),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    l10n.updateCheckTitle,
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w600,
+    /* 水波纹宿主放在分组卡片圆角裁剪之内，否则长按高亮溢出成方角。 */
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: check,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+          child: Row(
+            children: <Widget>[
+              const AppSettingIcon(icon: Icons.system_update_alt_rounded),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      l10n.updateCheckTitle,
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 3.h),
-                  Text(
-                    package == null
-                        ? ''
-                        : l10n.updateCurrentVersion(
-                            package.version,
-                            package.buildNumber,
-                          ),
-                    style: TextStyle(
-                      fontSize: 11.5.sp,
-                      color: context.colorScheme.onSurfaceVariant,
+                    SizedBox(height: 3.h),
+                    Text(
+                      package == null
+                          ? ''
+                          : l10n.updateCurrentVersion(
+                              package.version,
+                              package.buildNumber,
+                            ),
+                      style: TextStyle(
+                        fontSize: 11.5.sp,
+                        color: context.colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            SizedBox(width: 8.w),
-            if (checking.value)
-              SizedBox(
-                width: 16.sp,
-                height: 16.sp,
-                child: const CircularProgressIndicator(strokeWidth: 2),
-              )
-            else
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 20.sp,
-                color: context.colorScheme.onSurface.withValues(alpha: 0.72),
-              ),
-          ],
+              SizedBox(width: 8.w),
+              if (checking.value)
+                SizedBox(
+                  width: 16.sp,
+                  height: 16.sp,
+                  child: const CircularProgressIndicator(strokeWidth: 2),
+                )
+              else
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20.sp,
+                  color: context.colorScheme.onSurface.withValues(alpha: 0.72),
+                ),
+            ],
+          ),
         ),
       ),
     );

@@ -24,47 +24,51 @@ class AiConfigEntry extends HookConsumerWidget {
         ? current!.name
         : l10n.aiConfigEntrySubtitle;
 
-    return InkWell(
-      onTap: () => context.push(AppRoute.aiConfig),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-        child: Row(
-          children: <Widget>[
-            const AppSettingIcon(icon: Icons.auto_awesome_rounded),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    l10n.aiConfigTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.textTheme.titleSmall?.copyWith(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w600,
+    /* 水波纹宿主放在分组卡片圆角裁剪之内，否则长按高亮溢出成方角。 */
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => context.push(AppRoute.aiConfig),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+          child: Row(
+            children: <Widget>[
+              const AppSettingIcon(icon: Icons.auto_awesome_rounded),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      l10n.aiConfigTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.textTheme.titleSmall?.copyWith(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 3.h),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11.5.sp,
-                      color: scheme.onSurfaceVariant,
+                    SizedBox(height: 3.h),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11.5.sp,
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            SizedBox(width: 8.w),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 20.sp,
-              color: scheme.onSurfaceVariant.withValues(alpha: 0.72),
-            ),
-          ],
+              SizedBox(width: 8.w),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 20.sp,
+                color: scheme.onSurfaceVariant.withValues(alpha: 0.72),
+              ),
+            ],
+          ),
         ),
       ),
     );

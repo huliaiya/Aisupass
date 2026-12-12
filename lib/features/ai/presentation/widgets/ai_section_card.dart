@@ -71,12 +71,17 @@ class AiSectionCard extends HookWidget {
           if (onHeaderTap == null)
             header
           else
-            InkWell(
-              onTap: onHeaderTap,
-              borderRadius: BorderRadius.circular(10.r),
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 2.h),
-                child: header,
+            /* header 不贴卡片边缘，但水波纹若落在页面级 Material 上会被
+               卡片底色盖住，点按看不出反馈；透明 Material 让它在卡片内绘制。 */
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onHeaderTap,
+                borderRadius: BorderRadius.circular(10.r),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 2.h),
+                  child: header,
+                ),
               ),
             ),
           SizedBox(height: 12.h),

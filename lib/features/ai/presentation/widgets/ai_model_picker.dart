@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/features/ai/presentation/widgets/ai_brand_icon.dart';
@@ -80,23 +81,20 @@ class AiModelPicker extends HookWidget {
               ],
             ),
           ),
-        InkWell(
-          onTap: openPicker,
-          borderRadius: BorderRadius.circular(14.r),
-          child: Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
-            decoration: BoxDecoration(
-              color: isDark
-                  ? scheme.onSurface.withValues(alpha: 0.04)
-                  : scheme.surfaceContainerHighest.withValues(alpha: 0.35),
-              borderRadius: BorderRadius.circular(14.r),
-              border: Border.all(
-                color: errorText == null
-                    ? scheme.outline.withValues(alpha: isDark ? 0.28 : 0.16)
-                    : scheme.error,
-              ),
+        SizedBox(
+          width: double.infinity,
+          child: AppInkCard(
+            onTap: openPicker,
+            borderRadius: BorderRadius.circular(14.r),
+            color: isDark
+                ? scheme.onSurface.withValues(alpha: 0.04)
+                : scheme.surfaceContainerHighest.withValues(alpha: 0.35),
+            border: Border.all(
+              color: errorText == null
+                  ? scheme.outline.withValues(alpha: isDark ? 0.28 : 0.16)
+                  : scheme.error,
             ),
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
             child: Row(
               children: <Widget>[
                 if (hasValue) ...[
