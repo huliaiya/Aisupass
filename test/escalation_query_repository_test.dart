@@ -356,4 +356,56 @@ void main() {
       expect(known.kernelSeries, '6.6');
     });
   });
+
+  group('成功表参与候选排序', () {
+    final List<PayloadDto> catalog = <PayloadDto>[
+      _entry(
+        id: 'first',
+        models: const <String>['iqoo13'],
+        displayName: 'iQOO 13（先）',
+        kernelVersion: '6.6.57',
+      ),
+      _entry(
+        id: 'second',
+        models: const <String>['iqoo13'],
+        displayName: 'iQOO 13（后）',
+        kernelVersion: '6.6.57',
+      ),
+    ];
+
+    test('同一档内复核到过 uid=0 的载荷优先', () async {
+      final EscalationQueryRepositoryImpl repository = _repository(
+        payloads: catalog,
+        identity: _identity(identityText: 'vivo iqoo 13', kernelVersion: '6.6.57'),
+      );
+
+      expect((await repository.resolve())!.payload.id, 'first');
+      expect(
+        (await repository.resolve(provenProfiles: <String>{'second'}))!
+            .payload
+            .id,
+        'second',
+      );
+    });
+
+    test('成功表不跨档：低一档的可用载荷不抢高优档', () async {
+      final List<PayloadDto> mixed = <PayloadDto>[
+        _entry(
+          id: 'exact',
+          models: const <String>['iqoo13'],
+          displayName: 'iQOO 13（精确）',
+          kernelVersion: '6.6.57',
+          kernelCommits: const <String>['000000000000'],
+        ),
+        ...catalog,
+      ];
+      final PayloadMatch? match = await _repository(
+        payloads: mixed,
+        identity: _identity(identityText: 'vivo iqoo 13', kernelVersion: '6.6.57'),
+      ).resolve(provenProfiles: <String>{'second'});
+
+      expect(match!.tier, MatchTier.exact);
+      expect(match.payload.id, 'exact');
+    });
+  });
 }

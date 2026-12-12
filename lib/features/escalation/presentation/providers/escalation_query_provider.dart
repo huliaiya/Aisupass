@@ -8,12 +8,14 @@ import 'package:Aisupass/features/escalation/data/datasources/ghost_lock_profile
 import 'package:Aisupass/features/escalation/data/repositories/escalation_query_repository_impl.dart';
 import 'package:Aisupass/features/escalation/data/repositories/ghost_lock_profile_edit_query_repository_impl.dart';
 import 'package:Aisupass/features/escalation/domain/models/device_identity.dart';
+import 'package:Aisupass/features/escalation/domain/models/escalation_record.dart';
 import 'package:Aisupass/features/escalation/domain/models/ghost_lock_active_source.dart';
 import 'package:Aisupass/features/escalation/domain/models/payload.dart';
 import 'package:Aisupass/features/escalation/domain/models/payload_match.dart';
 import 'package:Aisupass/features/escalation/domain/models/root_manager.dart';
 import 'package:Aisupass/features/escalation/domain/repositories/escalation_query_repository.dart';
 import 'package:Aisupass/features/escalation/domain/repositories/ghost_lock_profile_edit_query_repository.dart';
+import 'package:Aisupass/features/escalation/presentation/providers/escalation_record_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'escalation_query_provider.g.dart';
@@ -56,13 +58,34 @@ Future<RootManager?> selectedRootManager(Ref ref) =>
     ref.watch(escalationQueryRepositoryProvider).selectedRootManager();
 
 /// 自动匹配当前设备的最佳载荷；没有候选时为 `null`。
+///
+/// 同一档内优先选在这台设备当前内核上复核到过 `uid=0` 的载荷。
 @riverpod
 Future<PayloadMatch?> resolvedPayload(
   Ref ref, {
   bool allowVendorFallback = false,
-}) => ref
-    .watch(escalationQueryRepositoryProvider)
-    .resolve(allowVendorFallback: allowVendorFallback);
+}) async {
+  final EscalationQueryRepository repository = ref.watch(
+    escalationQueryRepositoryProvider,
+  );
+  final DeviceIdentity device = await ref.watch(
+    currentDeviceIdentityProvider.future,
+  );
+  final List<EscalationRecord> records = await ref.watch(
+    escalationRecordsProvider.future,
+  );
+  final Set<String> proven = <String>{
+    for (final EscalationRecord record in records)
+      if (record.proven &&
+          record.kernel == device.kernelRelease &&
+          record.device == device.model)
+        record.profile,
+  };
+  return repository.resolve(
+    allowVendorFallback: allowVendorFallback,
+    provenProfiles: proven,
+  );
+}
 
 /// GhostLock profile 编辑只读数据源。
 @riverpod

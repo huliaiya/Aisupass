@@ -37,6 +37,7 @@ import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/coolapk_t
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/dirty_frag_tools.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/escalation_action_tools.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/escalation_query_tools.dart';
+import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/escalation_record_tools.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/ghost_key_tools.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/ghost_lock_profile_tools.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/ghost_lock_tools.dart';
@@ -242,6 +243,7 @@ List<ChatToolDefinition> chatTools(Ref ref) => <ChatToolDefinition>[
   ...kernelProfileTools(ref),
   ...otaTools(ref),
   ...runLogTools(ref),
+  ...escalationRecordTools(ref),
   ...localFileTools(ref),
 ];
 

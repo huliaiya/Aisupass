@@ -296,11 +296,15 @@ String _$selectedRootManagerHash() =>
     r'5a06e5659196e105403ef2c76958b7494581a919';
 
 /// 自动匹配当前设备的最佳载荷；没有候选时为 `null`。
+///
+/// 同一档内优先选在这台设备当前内核上复核到过 `uid=0` 的载荷。
 
 @ProviderFor(resolvedPayload)
 const resolvedPayloadProvider = ResolvedPayloadFamily._();
 
 /// 自动匹配当前设备的最佳载荷；没有候选时为 `null`。
+///
+/// 同一档内优先选在这台设备当前内核上复核到过 `uid=0` 的载荷。
 
 final class ResolvedPayloadProvider
     extends
@@ -311,6 +315,8 @@ final class ResolvedPayloadProvider
         >
     with $FutureModifier<PayloadMatch?>, $FutureProvider<PayloadMatch?> {
   /// 自动匹配当前设备的最佳载荷；没有候选时为 `null`。
+  ///
+  /// 同一档内优先选在这台设备当前内核上复核到过 `uid=0` 的载荷。
   const ResolvedPayloadProvider._({
     required ResolvedPayloadFamily super.from,
     required bool super.argument,
@@ -355,9 +361,11 @@ final class ResolvedPayloadProvider
   }
 }
 
-String _$resolvedPayloadHash() => r'f76dde2d0f2ebf00c510e8df86ec3fc0ceebf382';
+String _$resolvedPayloadHash() => r'bbe3b5ae43238cf0010a4c2669d00219f504f4f3';
 
 /// 自动匹配当前设备的最佳载荷；没有候选时为 `null`。
+///
+/// 同一档内优先选在这台设备当前内核上复核到过 `uid=0` 的载荷。
 
 final class ResolvedPayloadFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<PayloadMatch?>, bool> {
@@ -371,6 +379,8 @@ final class ResolvedPayloadFamily extends $Family
       );
 
   /// 自动匹配当前设备的最佳载荷；没有候选时为 `null`。
+  ///
+  /// 同一档内优先选在这台设备当前内核上复核到过 `uid=0` 的载荷。
 
   ResolvedPayloadProvider call({bool allowVendorFallback = false}) =>
       ResolvedPayloadProvider._(argument: allowVendorFallback, from: this);

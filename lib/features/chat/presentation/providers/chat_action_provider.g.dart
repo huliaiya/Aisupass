@@ -390,7 +390,7 @@ final class ChatToolsProvider
   }
 }
 
-String _$chatToolsHash() => r'9061a0d0564f5480ff878b11617c95059eb7baed';
+String _$chatToolsHash() => r'f1eca46668210e2f7530931fa49a26e2f1bd4633';
 
 /// 对话控制器。
 ///
@@ -440,7 +440,7 @@ final class ChatControllerProvider
   }
 }
 
-String _$chatControllerHash() => r'42344088b4a7a0088b1775594a1369eb9a1df3e0';
+String _$chatControllerHash() => r'16b5b47abfe8e82c41aaa994ec1b21c9c3263645';
 
 /// 对话控制器。
 ///

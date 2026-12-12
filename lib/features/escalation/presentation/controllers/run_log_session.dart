@@ -5,6 +5,7 @@ import 'package:Aisupass/features/escalation/domain/models/device_identity.dart'
 import 'package:Aisupass/features/escalation/domain/models/run_log_meta.dart';
 import 'package:Aisupass/features/escalation/domain/enums/run_log_result.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_query_provider.dart';
+import 'package:Aisupass/features/escalation/presentation/providers/escalation_record_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/run_log_action_provider.dart';
 
 /// 一轮运行日志的写盘会话。
@@ -22,6 +23,11 @@ class RunLogSession {
 
   /// 本侧累积输出：原生每块只给增量，落盘按累积文本切片。
   String _acc = '';
+
+  /// 本轮的身份三元组，收尾时用于给成功表记账；`begin` 没开成则全为空串。
+  String _kernel = '';
+  String _profile = '';
+  String _device = '';
 
   /// 是否正在写盘。
   bool get active => _file != null;
@@ -50,8 +56,14 @@ class RunLogSession {
           .timeout(_beginBudget);
       _file = meta.fileName;
       _acc = '';
+      _kernel = device.kernelRelease;
+      _profile = profile;
+      _device = device.model;
     } catch (_) {
       _file = null;
+      _kernel = '';
+      _profile = '';
+      _device = '';
     }
   }
 
@@ -81,6 +93,12 @@ class RunLogSession {
         exitCode: exitCode,
         durationMs: durationMs,
       );
+
+      await _record(
+        result: result,
+        exitCode: exitCode,
+        durationMs: durationMs,
+      );
     } catch (_) {
       // 静默：日志故障不影响提权结果。
     } finally {
@@ -88,6 +106,35 @@ class RunLogSession {
         _file = null;
         _acc = '';
       }
+    }
+  }
+
+  /// 给成功表记账。
+  ///
+  /// 只有成功与失败进表：用户中止、通道中断既不能证明这条路径能拿到 root，
+  /// 也不能证明它不能。
+  Future<void> _record({
+    required RunLogResult result,
+    required int exitCode,
+    required int durationMs,
+  }) async {
+    final String kernel = _kernel;
+    if (kernel.isEmpty) return;
+    final bool success = result == RunLogResult.success;
+    if (!success && result != RunLogResult.failed) return;
+    try {
+      await ref
+          .read(escalationRecordActionsProvider)
+          .record(
+            kernel: kernel,
+            profile: _profile,
+            device: _device,
+            exitCode: exitCode,
+            durationMs: durationMs,
+            verify: success,
+          );
+    } catch (_) {
+      // 静默：记账失败不影响提权结果。
     }
   }
 }

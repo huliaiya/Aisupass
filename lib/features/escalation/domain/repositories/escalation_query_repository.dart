@@ -30,5 +30,11 @@ abstract class EscalationQueryRepository {
   /// `null`。
   ///
   /// 默认关闭：兜底载荷机型不同，拿去自动执行必然失败。
-  Future<PayloadMatch?> resolve({bool allowVendorFallback = false});
+  ///
+  /// [provenProfiles] 是在当前内核上复核到过 `uid=0` 的载荷 id 集合。档位
+  /// 顺序不变，只把同一档内的已知可用载荷提到前面。
+  Future<PayloadMatch?> resolve({
+    bool allowVendorFallback = false,
+    Set<String> provenProfiles = const <String>{},
+  });
 }

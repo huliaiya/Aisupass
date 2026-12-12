@@ -72,10 +72,18 @@ class EscalationQueryRepositoryImpl implements EscalationQueryRepository {
       (await _datasource.readDeviceIdentity()).toEntity();
 
   @override
-  Future<PayloadMatch?> resolve({bool allowVendorFallback = false}) async {
+  Future<PayloadMatch?> resolve({
+    bool allowVendorFallback = false,
+    Set<String> provenProfiles = const <String>{},
+  }) async {
     final List<Payload> all = await listPayloads();
     final DeviceIdentity device = await deviceIdentity();
-    return _resolve(all, device, allowVendorFallback: allowVendorFallback);
+    return _resolve(
+      all,
+      device,
+      allowVendorFallback: allowVendorFallback,
+      provenProfiles: provenProfiles,
+    );
   }
 
   /// 机型关键词全中判定。分词后比较，不用子串匹配。
@@ -104,6 +112,7 @@ class EscalationQueryRepositoryImpl implements EscalationQueryRepository {
     List<Payload> all,
     DeviceIdentity device, {
     required bool allowVendorFallback,
+    required Set<String> provenProfiles,
   }) {
     final Set<String> haystack = device.identityText
         .toLowerCase()
@@ -136,9 +145,15 @@ class EscalationQueryRepositoryImpl implements EscalationQueryRepository {
       return allowVendorFallback ? _vendorFallback(all, device) : null;
     }
 
+    // 同一档内先试在这台设备这个内核上真的拿到过 root 的载荷，其余保持原序。
+    final List<Payload> ordered = <Payload>[
+      ...candidates.where((Payload p) => provenProfiles.contains(p.id)),
+      ...candidates.where((Payload p) => !provenProfiles.contains(p.id)),
+    ];
+
     // 档位一：机型全中 + 内核版本相等 + commit 命中。commit 必须非空集合，
     // 空集只代表「无 commit 约束」，不能当成通配。
-    for (final Payload payload in candidates) {
+    for (final Payload payload in ordered) {
       if (!payload.kernelUnknown &&
           (payload.kernelAgnostic ||
               payload.kernelVersion == device.kernelVersion) &&
@@ -149,7 +164,7 @@ class EscalationQueryRepositoryImpl implements EscalationQueryRepository {
     }
 
     // 档位二：内核版本相等或不限内核。kernelUnknown 是硬闸门，必须先排除。
-    for (final Payload payload in candidates) {
+    for (final Payload payload in ordered) {
       if (!payload.kernelUnknown &&
           (payload.kernelAgnostic ||
               payload.kernelVersion == device.kernelVersion)) {
@@ -158,11 +173,14 @@ class EscalationQueryRepositoryImpl implements EscalationQueryRepository {
     }
 
     // 档位三：机型中、版本不等，优先已知内核（不限内核与已知内核同权重，未知排最后）。
-    final List<Payload> sorted = candidates.toList()
-      ..sort(
-        (Payload a, Payload b) =>
-            a.kernelUnknown == b.kernelUnknown ? 0 : (a.kernelUnknown ? 1 : -1),
-      );
+    final List<Payload> sorted = ordered.toList()
+      ..sort((Payload a, Payload b) {
+        final int provenA = provenProfiles.contains(a.id) ? 0 : 1;
+        final int provenB = provenProfiles.contains(b.id) ? 0 : 1;
+        if (provenA != provenB) return provenA - provenB;
+        if (a.kernelUnknown == b.kernelUnknown) return 0;
+        return a.kernelUnknown ? 1 : -1;
+      });
     return PayloadMatch(payload: sorted.first, tier: MatchTier.similarDevice);
   }
 
