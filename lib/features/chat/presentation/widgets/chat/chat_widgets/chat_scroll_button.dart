@@ -48,6 +48,9 @@ class ChatScrollButton extends StatelessWidget {
                     ),
                   ),
                 ),
+                // shape 只决定外形，不裁剪墨迹；不设 clipBehavior 时
+                // 按压水波纹会溢出圆形，露出四个方角。
+                clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   customBorder: const CircleBorder(),
                   onTap: onTap,

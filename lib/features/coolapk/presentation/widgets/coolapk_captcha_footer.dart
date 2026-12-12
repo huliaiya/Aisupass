@@ -96,6 +96,8 @@ class _CaptchaErrorCard extends StatelessWidget {
         color: colors.errorContainer.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(8.r),
       ),
+      // 复制按钮的墨迹默认画在页面级 Material 上，不裁就冒出卡片边界。
+      clipBehavior: Clip.antiAlias,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -112,15 +114,18 @@ class _CaptchaErrorCard extends StatelessWidget {
           SizedBox(width: 6.w),
           Tooltip(
             message: l10n.coolapkCaptchaCopyError,
-            child: InkWell(
-              onTap: onCopy,
-              borderRadius: BorderRadius.circular(6.r),
-              child: Padding(
-                padding: EdgeInsets.all(4.w),
-                child: Icon(
-                  Icons.copy_rounded,
-                  size: 16.sp,
-                  color: colors.onErrorContainer,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onCopy,
+                borderRadius: BorderRadius.circular(6.r),
+                child: Padding(
+                  padding: EdgeInsets.all(4.w),
+                  child: Icon(
+                    Icons.copy_rounded,
+                    size: 16.sp,
+                    color: colors.onErrorContainer,
+                  ),
                 ),
               ),
             ),

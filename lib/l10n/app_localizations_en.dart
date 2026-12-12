@@ -1511,6 +1511,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Read, diagnose, export and clear escalation run logs';
 
   @override
+  String get chatManualGroupEscalationAll => 'Escalation';
+
+  @override
+  String get chatManualGroupEscalationAllDesc =>
+      'All escalation modes and kernel configuration';
+
+  @override
   String get aiQuickPanelTitle => 'AI Assistant';
 
   @override

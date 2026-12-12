@@ -62,6 +62,9 @@ class KernelProfileAttachSection extends StatelessWidget {
         padding: EdgeInsets.only(top: 6.h),
         child: Material(
           color: Colors.transparent,
+          /* 圆角在子节点 Container 上，宿主 Material 不裁剪就会溢出方角。 */
+          clipBehavior: Clip.antiAlias,
+          borderRadius: BorderRadius.circular(10.r),
           child: InkWell(
             onTap: anyBusy ? null : () => onPick(slot),
             borderRadius: BorderRadius.circular(10.r),

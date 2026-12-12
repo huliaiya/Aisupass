@@ -1,4 +1,5 @@
 import 'package:Aisupass/common/widgets/app_brain_icon.dart';
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/providers/chat_thinking_level_provider.dart';
 import 'package:Aisupass/core/utils/platform.dart';
@@ -37,66 +38,70 @@ class _ChatThinkingSheet extends ConsumerWidget {
       alignment: Alignment.bottomCenter,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: isDesktop ? 560 : double.infinity),
-        child: Material(
-          color: scheme.surface,
+        // AppGlass 自带 ClipRRect + BackdropFilter，外层不能再套带底色的 Material，
+        // 否则模糊层被完全遮住。里层这层透明 Material 是给条目水波纹用的：
+        // 弹层路由自己的 Material 在 AppGlass 之下，水波纹画上去会被盖住。
+        child: AppGlass(
           borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
-          clipBehavior: Clip.antiAlias,
-          child: SafeArea(
-            top: false,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                SizedBox(height: 8.h),
-                Container(
-                  width: 36.w,
-                  height: 4.h,
-                  decoration: BoxDecoration(
-                    color: scheme.onSurfaceVariant.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(2.r),
+          child: Material(
+            color: Colors.transparent,
+            child: SafeArea(
+              top: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  SizedBox(height: 8.h),
+                  Container(
+                    width: 36.w,
+                    height: 4.h,
+                    decoration: BoxDecoration(
+                      color: scheme.onSurfaceVariant.withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(2.r),
+                    ),
                   ),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(20.w, 10.h, 8.w, 4.h),
-                  child: Row(
-                    children: <Widget>[
-                      AppBrainIcon(size: 18.sp, color: scheme.primary),
-                      SizedBox(width: 8.w),
-                      Expanded(
-                        child: Text(
-                          l10n.chatThinkingLevel,
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w700,
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(20.w, 10.h, 8.w, 4.h),
+                    child: Row(
+                      children: <Widget>[
+                        AppBrainIcon(size: 18.sp, color: scheme.primary),
+                        SizedBox(width: 8.w),
+                        Expanded(
+                          child: Text(
+                            l10n.chatThinkingLevel,
+                            style: TextStyle(
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                      ),
-                      IconButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        icon: Icon(Icons.close_rounded, size: 20.sp),
-                        visualDensity: VisualDensity.compact,
-                      ),
-                    ],
-                  ),
-                ),
-                // 矮屏或大字号下四条等级放不下，滚动而不是溢出。
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        for (final ChatThinkingLevel level
-                            in ChatThinkingLevel.values)
-                          _ThinkingLevelTile(
-                            level: level,
-                            selected: level == current,
-                            onTap: () => select(level),
-                          ),
+                        IconButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: Icon(Icons.close_rounded, size: 20.sp),
+                          visualDensity: VisualDensity.compact,
+                        ),
                       ],
                     ),
                   ),
-                ),
-                SizedBox(height: 12.h),
-              ],
+                  // 矮屏或大字号下四条等级放不下，滚动而不是溢出。
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          for (final ChatThinkingLevel level
+                              in ChatThinkingLevel.values)
+                            _ThinkingLevelTile(
+                              level: level,
+                              selected: level == current,
+                              onTap: () => select(level),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 12.h),
+                ],
+              ),
             ),
           ),
         ),

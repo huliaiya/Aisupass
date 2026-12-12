@@ -10,12 +10,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// 能力分组，顺序即手册中的展示顺序。
-enum ChatManualGroup {
-  device,
-  adb,
-  stellar,
-  web,
-  escalation,
+enum ChatManualGroup { device, adb, stellar, web, escalationAll }
+
+/// 提权大组内的模式细分；顺序即展开后的小节顺序。
+/// 单独建一套枚举而不是复用 `ChatManualGroup`，是因为通道（adb/stellar）与设备、网络不属于提权模式，
+/// 不应出现在大组内部的小节里。
+enum ChatEscalationMode {
+  manual,
   ghostKey,
   ghostLock,
   ghostLockProfile,
@@ -35,18 +36,9 @@ const Set<String> _ghostLockActionTools = <String>{
 
 /// 按工具名归类；未匹配到任何分组时归入设备分组，保证手册不丢工具。
 ChatManualGroup resolveChatManualGroup(String name) {
-  if (name.startsWith('escalation_')) return ChatManualGroup.escalation;
-  if (name.startsWith('ghost_key_')) return ChatManualGroup.ghostKey;
-  if (_ghostLockActionTools.contains(name)) {
-    return ChatManualGroup.ghostLock;
+  if (resolveChatEscalationMode(name) != null) {
+    return ChatManualGroup.escalationAll;
   }
-  if (name.startsWith('ghost_lock_')) {
-    return ChatManualGroup.ghostLockProfile;
-  }
-  if (name.startsWith('dirty_frag_')) return ChatManualGroup.dirtyFrag;
-  if (name.startsWith('kernel_profile_')) return ChatManualGroup.kernel;
-  if (name.startsWith('ota_')) return ChatManualGroup.ota;
-  if (name.startsWith('run_log_')) return ChatManualGroup.runLog;
   if (name.startsWith('adb_')) return ChatManualGroup.adb;
   if (name.startsWith('stellar_')) return ChatManualGroup.stellar;
   if (name == 'open_in_browser' ||
@@ -56,6 +48,23 @@ ChatManualGroup resolveChatManualGroup(String name) {
     return ChatManualGroup.web;
   }
   return ChatManualGroup.device;
+}
+
+/// 提权大组内部的模式细分；返回 null 表示不属于任何提权模式。
+ChatEscalationMode? resolveChatEscalationMode(String name) {
+  if (name.startsWith('escalation_')) return ChatEscalationMode.manual;
+  if (name.startsWith('ghost_key_')) return ChatEscalationMode.ghostKey;
+  if (_ghostLockActionTools.contains(name)) {
+    return ChatEscalationMode.ghostLock;
+  }
+  if (name.startsWith('ghost_lock_')) {
+    return ChatEscalationMode.ghostLockProfile;
+  }
+  if (name.startsWith('dirty_frag_')) return ChatEscalationMode.dirtyFrag;
+  if (name.startsWith('kernel_profile_')) return ChatEscalationMode.kernel;
+  if (name.startsWith('ota_')) return ChatEscalationMode.ota;
+  if (name.startsWith('run_log_')) return ChatEscalationMode.runLog;
+  return null;
 }
 
 /// 打开 AI 能力手册。
@@ -79,12 +88,22 @@ class _ChatManualSheet extends HookConsumerWidget {
     final List<ChatToolDefinition> tools = ref.watch(chatToolsProvider);
 
     // 先按分组归集，再按枚举顺序输出，保证分组顺序稳定。
+    // 提权大组额外收一层子模式，供展开后分小节。
     final Map<ChatManualGroup, List<ChatToolDefinition>> grouped =
         <ChatManualGroup, List<ChatToolDefinition>>{};
+    final Map<ChatEscalationMode, List<ChatToolDefinition>> escalationModes =
+        <ChatEscalationMode, List<ChatToolDefinition>>{};
     for (final ChatToolDefinition tool in tools) {
-      grouped
-          .putIfAbsent(resolveChatManualGroup(tool.name), () => [])
-          .add(tool);
+      final ChatManualGroup group = resolveChatManualGroup(tool.name);
+      grouped.putIfAbsent(group, () => <ChatToolDefinition>[]).add(tool);
+      if (group == ChatManualGroup.escalationAll) {
+        escalationModes
+            .putIfAbsent(
+              resolveChatEscalationMode(tool.name)!,
+              () => <ChatToolDefinition>[],
+            )
+            .add(tool);
+      }
     }
     final List<ChatManualGroup> groups = <ChatManualGroup>[
       for (final ChatManualGroup group in ChatManualGroup.values)
@@ -158,7 +177,13 @@ class _ChatManualSheet extends HookConsumerWidget {
                     ),
                     SizedBox(height: 12.h),
                     for (final ChatManualGroup group in groups) ...<Widget>[
-                      _GroupCard(group: group, tools: grouped[group]!),
+                      _GroupCard(
+                        group: group,
+                        tools: grouped[group]!,
+                        escalationModes: group == ChatManualGroup.escalationAll
+                            ? escalationModes
+                            : null,
+                      ),
                       SizedBox(height: 10.h),
                     ],
                     SizedBox(height: 2.h),
@@ -196,10 +221,17 @@ class _ChatManualSheet extends HookConsumerWidget {
 
 /// 单个能力分组：标题、说明与工具清单，默认收起。
 class _GroupCard extends HookWidget {
-  const _GroupCard({required this.group, required this.tools});
+  const _GroupCard({
+    required this.group,
+    required this.tools,
+    this.escalationModes,
+  });
 
   final ChatManualGroup group;
   final List<ChatToolDefinition> tools;
+
+  /// 非空时展开内容按模式分小节（目前只有提权大组用）。
+  final Map<ChatEscalationMode, List<ChatToolDefinition>>? escalationModes;
 
   @override
   Widget build(BuildContext context) {
@@ -309,8 +341,17 @@ class _GroupCard extends HookWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  for (final ChatToolDefinition tool in tools)
-                    _ToolRow(tool: tool),
+                  if (escalationModes == null)
+                    for (final ChatToolDefinition tool in tools)
+                      _ToolRow(tool: tool)
+                  else
+                    for (final ChatEscalationMode mode
+                        in ChatEscalationMode.values)
+                      if (escalationModes![mode]?.isNotEmpty ?? false)
+                        _ModeSection(
+                          mode: mode,
+                          tools: escalationModes![mode]!,
+                        ),
                 ],
               ),
             ),
@@ -346,46 +387,72 @@ class _GroupCard extends HookWidget {
         l10n.chatManualGroupWebDesc,
         Icons.public_rounded,
       ),
-      ChatManualGroup.escalation => (
-        l10n.chatManualGroupEscalation,
-        l10n.chatManualGroupEscalationDesc,
+      ChatManualGroup.escalationAll => (
+        l10n.chatManualGroupEscalationAll,
+        l10n.chatManualGroupEscalationAllDesc,
         Icons.key_rounded,
       ),
-      ChatManualGroup.ghostKey => (
-        l10n.chatManualGroupGhostKey,
-        l10n.chatManualGroupGhostKeyDesc,
-        Icons.vpn_key_rounded,
+    };
+  }
+}
+
+/// 提权大组内部的一个模式小节：小节标题 + 该模式下的工具列表。
+class _ModeSection extends StatelessWidget {
+  const _ModeSection({required this.mode, required this.tools});
+
+  final ChatEscalationMode mode;
+  final List<ChatToolDefinition> tools;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = context.l10n;
+    final ColorScheme scheme = context.colorScheme;
+
+    return Padding(
+      padding: EdgeInsets.only(top: 4.h, bottom: 2.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Text(
+                _title(l10n),
+                style: TextStyle(
+                  fontSize: 11.5.sp,
+                  fontWeight: FontWeight.w700,
+                  color: scheme.primary,
+                ),
+              ),
+              SizedBox(width: 6.w),
+              Text(
+                '${tools.length}',
+                style: TextStyle(
+                  fontSize: 9.5.sp,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 2.h),
+          for (final ChatToolDefinition tool in tools) _ToolRow(tool: tool),
+        ],
       ),
-      ChatManualGroup.ghostLock => (
-        l10n.chatManualGroupGhostLock,
-        l10n.chatManualGroupGhostLockDesc,
-        Icons.lock_open_rounded,
-      ),
-      ChatManualGroup.ghostLockProfile => (
+    );
+  }
+
+  /// 小节标题复用原有的分组标题文案，不再新增重复词条。
+  String _title(AppLocalizations l10n) {
+    return switch (mode) {
+      ChatEscalationMode.manual => l10n.chatManualGroupEscalation,
+      ChatEscalationMode.ghostKey => l10n.chatManualGroupGhostKey,
+      ChatEscalationMode.ghostLock => l10n.chatManualGroupGhostLock,
+      ChatEscalationMode.ghostLockProfile =>
         l10n.chatManualGroupGhostLockProfile,
-        l10n.chatManualGroupGhostLockProfileDesc,
-        Icons.tune_rounded,
-      ),
-      ChatManualGroup.dirtyFrag => (
-        l10n.chatManualGroupDirtyFrag,
-        l10n.chatManualGroupDirtyFragDesc,
-        Icons.bug_report_rounded,
-      ),
-      ChatManualGroup.kernel => (
-        l10n.chatManualGroupKernel,
-        l10n.chatManualGroupKernelDesc,
-        Icons.memory_rounded,
-      ),
-      ChatManualGroup.ota => (
-        l10n.chatManualGroupOta,
-        l10n.chatManualGroupOtaDesc,
-        Icons.system_update_rounded,
-      ),
-      ChatManualGroup.runLog => (
-        l10n.chatManualGroupRunLog,
-        l10n.chatManualGroupRunLogDesc,
-        Icons.receipt_long_rounded,
-      ),
+      ChatEscalationMode.dirtyFrag => l10n.chatManualGroupDirtyFrag,
+      ChatEscalationMode.kernel => l10n.chatManualGroupKernel,
+      ChatEscalationMode.ota => l10n.chatManualGroupOta,
+      ChatEscalationMode.runLog => l10n.chatManualGroupRunLog,
     };
   }
 }

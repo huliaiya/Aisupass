@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/platform.dart';
@@ -96,81 +97,89 @@ class _ChatPromptSheet extends HookConsumerWidget {
             maxWidth: isDesktop ? 560 : double.infinity,
             maxHeight: MediaQuery.sizeOf(context).height * 0.8,
           ),
-          child: Material(
-            color: scheme.surface,
+          // AppGlass 自带 ClipRRect + BackdropFilter，外层不能再套带底色的 Material，
+          // 否则模糊层被完全遮住。里层这层透明 Material 是给条目水波纹用的。
+          child: AppGlass(
             borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                SizedBox(height: 8.h),
-                Container(
-                  width: 36.w,
-                  height: 4.h,
-                  decoration: BoxDecoration(
-                    color: scheme.onSurfaceVariant.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(2.r),
+            child: Material(
+              color: Colors.transparent,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  SizedBox(height: 8.h),
+                  Container(
+                    width: 36.w,
+                    height: 4.h,
+                    decoration: BoxDecoration(
+                      color: scheme.onSurfaceVariant.withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(2.r),
+                    ),
                   ),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(20.w, 8.h, 8.w, 4.h),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          l10n.chatPromptTitle,
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () => openEditor(),
-                        tooltip: l10n.chatPromptAdd,
-                        icon: Icon(Icons.add_rounded, size: 21.sp),
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      IconButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        icon: Icon(Icons.close_rounded, size: 20.sp),
-                        visualDensity: VisualDensity.compact,
-                      ),
-                    ],
-                  ),
-                ),
-                Flexible(
-                  child: state.prompts.isEmpty
-                      ? Padding(
-                          padding: EdgeInsets.fromLTRB(24.w, 20.h, 24.w, 40.h),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(20.w, 8.h, 8.w, 4.h),
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
                           child: Text(
-                            state.loaded
-                                ? l10n.chatPromptEmpty
-                                : l10n.chatPromptLoading,
-                            textAlign: TextAlign.center,
+                            l10n.chatPromptTitle,
                             style: TextStyle(
-                              fontSize: 12.5.sp,
-                              height: 1.5,
-                              color: scheme.onSurfaceVariant,
+                              fontSize: 16.sp,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                        )
-                      : ListView.builder(
-                          shrinkWrap: true,
-                          padding: EdgeInsets.fromLTRB(10.w, 2.h, 10.w, 20.h),
-                          itemCount: state.prompts.length,
-                          itemBuilder: (BuildContext context, int index) {
-                            final ChatPrompt prompt = state.prompts[index];
-                            return _PromptTile(
-                              prompt: prompt,
-                              onInsert: () => insert(prompt),
-                              onEdit: () => openEditor(prompt: prompt),
-                              onDelete: () => confirmDelete(prompt),
-                            );
-                          },
                         ),
-                ),
-              ],
+                        IconButton(
+                          onPressed: () => openEditor(),
+                          tooltip: l10n.chatPromptAdd,
+                          icon: Icon(Icons.add_rounded, size: 21.sp),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        IconButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: Icon(Icons.close_rounded, size: 20.sp),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ],
+                    ),
+                  ),
+                  Flexible(
+                    child: state.prompts.isEmpty
+                        ? Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              24.w,
+                              20.h,
+                              24.w,
+                              40.h,
+                            ),
+                            child: Text(
+                              state.loaded
+                                  ? l10n.chatPromptEmpty
+                                  : l10n.chatPromptLoading,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12.5.sp,
+                                height: 1.5,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          )
+                        : ListView.builder(
+                            shrinkWrap: true,
+                            padding: EdgeInsets.fromLTRB(10.w, 2.h, 10.w, 20.h),
+                            itemCount: state.prompts.length,
+                            itemBuilder: (BuildContext context, int index) {
+                              final ChatPrompt prompt = state.prompts[index];
+                              return _PromptTile(
+                                prompt: prompt,
+                                onInsert: () => insert(prompt),
+                                onEdit: () => openEditor(prompt: prompt),
+                                onDelete: () => confirmDelete(prompt),
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

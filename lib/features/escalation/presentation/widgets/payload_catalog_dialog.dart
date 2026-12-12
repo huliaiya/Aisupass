@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/common/widgets/ref_error.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
@@ -103,89 +104,98 @@ class PayloadCatalogDialog extends HookConsumerWidget {
     }
 
     return Dialog(
-      backgroundColor: scheme.surface,
+      // 底色交给 AppGlass：Dialog 自己画的不透明底会把模糊层完全盖住。
+      backgroundColor: Colors.transparent,
+      elevation: 0,
       insetPadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 48.h),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18.r)),
-      // 高度封顶在屏幕里，条数再多也只是列表内部滚。
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(context).height * 0.78,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            _CatalogHeader(
-              title: l10n.escalationPayloadRootTitle,
-              // 条数要等读完 catalog 才有，没读完就不占位。
-              subtitle: catalog.hasValue
-                  ? l10n.escalationPayloadCatalogCount(shown.length)
-                  : null,
-              onImport: () => unawaited(importPayload()),
-              onClose: () => Navigator.of(context).pop(),
+      child: AppGlass(
+        borderRadius: BorderRadius.circular(18.r),
+        // 透明 Material 只为了托住条目水波纹：Dialog 自己的 Material 在 AppGlass
+        // 之下，水波纹会被模糊层遮住。
+        child: Material(
+          color: Colors.transparent,
+          // 高度封顶在屏幕里，条数再多也只是列表内部滚。
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.78,
             ),
-            _SearchField(
-              controller: search,
-              hint: l10n.escalationPayloadCatalogSearch,
-              onChanged: (String text) => keywordInput.value = text,
-            ),
-            Divider(
-              height: 1,
-              thickness: 0.5,
-              color: scheme.outline.withValues(alpha: 0.24),
-            ),
-            Flexible(
-              child: loading
-                  ? SizedBox(height: 200.h, child: const Loading())
-                  : catalog.hasError
-                  ? SizedBox(
-                      height: 220.h,
-                      child: RefError(
-                        onRetry: () => ref.invalidate(payloadsProvider),
-                      ),
-                    )
-                  : shown.isEmpty
-                  ? _CatalogEmpty(
-                      icon: keyword.isEmpty
-                          ? Icons.inventory_2_outlined
-                          : Icons.search_off_rounded,
-                      message: keyword.isEmpty
-                          ? l10n.escalationPayloadCatalogEmpty
-                          : l10n.escalationPayloadCatalogNoMatch,
-                    )
-                  // shrinkWrap：命中少时弹窗跟着变矮，不要留一块空白。
-                  : ListView.builder(
-                      shrinkWrap: true,
-                      padding: EdgeInsets.symmetric(vertical: 4.h),
-                      // 第 0 项固定是自动匹配入口，其余才是载荷条目。
-                      itemCount: shown.length + 1,
-                      itemBuilder: (BuildContext context, int index) {
-                        if (index == 0) {
-                          return InkWell(
-                            onTap: () =>
-                                Navigator.of(context)
-                                    .pop(const PayloadPickAuto()),
-                            child: const _AutoMatchRow(),
-                          );
-                        }
-                        final Payload payload = shown[index - 1];
-                        final ImportedPayload? custom =
-                            customByPath[payload.library];
-                        // 点一条就把它带回给页面，弹窗自己关掉；自定义条目多一个删除入口。
-                        return InkWell(
-                          onTap: () =>
-                              Navigator.of(context)
-                                  .pop(PayloadPickItem(payload)),
-                          child: _PayloadTile(
-                            payload: payload,
-                            onDelete: custom == null
-                                ? null
-                                : () => unawaited(deletePayload(custom)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                _CatalogHeader(
+                  title: l10n.escalationPayloadRootTitle,
+                  // 条数要等读完 catalog 才有，没读完就不占位。
+                  subtitle: catalog.hasValue
+                      ? l10n.escalationPayloadCatalogCount(shown.length)
+                      : null,
+                  onImport: () => unawaited(importPayload()),
+                  onClose: () => Navigator.of(context).pop(),
+                ),
+                _SearchField(
+                  controller: search,
+                  hint: l10n.escalationPayloadCatalogSearch,
+                  onChanged: (String text) => keywordInput.value = text,
+                ),
+                Divider(
+                  height: 1,
+                  thickness: 0.5,
+                  color: scheme.outline.withValues(alpha: 0.24),
+                ),
+                Flexible(
+                  child: loading
+                      ? SizedBox(height: 200.h, child: const Loading())
+                      : catalog.hasError
+                      ? SizedBox(
+                          height: 220.h,
+                          child: RefError(
+                            onRetry: () => ref.invalidate(payloadsProvider),
                           ),
-                        );
-                      },
-                    ),
+                        )
+                      : shown.isEmpty
+                      ? _CatalogEmpty(
+                          icon: keyword.isEmpty
+                              ? Icons.inventory_2_outlined
+                              : Icons.search_off_rounded,
+                          message: keyword.isEmpty
+                              ? l10n.escalationPayloadCatalogEmpty
+                              : l10n.escalationPayloadCatalogNoMatch,
+                        )
+                      // shrinkWrap：命中少时弹窗跟着变矮，不要留一块空白。
+                      : ListView.builder(
+                          shrinkWrap: true,
+                          padding: EdgeInsets.symmetric(vertical: 4.h),
+                          // 第 0 项固定是自动匹配入口，其余才是载荷条目。
+                          itemCount: shown.length + 1,
+                          itemBuilder: (BuildContext context, int index) {
+                            if (index == 0) {
+                              return InkWell(
+                                onTap: () =>
+                                    Navigator.of(context)
+                                        .pop(const PayloadPickAuto()),
+                                child: const _AutoMatchRow(),
+                              );
+                            }
+                            final Payload payload = shown[index - 1];
+                            final ImportedPayload? custom =
+                                customByPath[payload.library];
+                            // 点一条就把它带回给页面，弹窗自己关掉；自定义条目多一个删除入口。
+                            return InkWell(
+                              onTap: () =>
+                                  Navigator.of(context)
+                                      .pop(PayloadPickItem(payload)),
+                              child: _PayloadTile(
+                                payload: payload,
+                                onDelete: custom == null
+                                    ? null
+                                    : () => unawaited(deletePayload(custom)),
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:Aisupass/common/widgets/app_data_table.dart';
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/providers/device_info_provider.dart';
@@ -17,8 +18,11 @@ const int _maxBodyLines = 12;
 
 /// 单次工具调用的一行步骤。
 ///
-/// 参考主流 Agent 的呈现方式：默认只有一行图标 + 动作短语 + 耗时，
-/// 不填充、不描边、不用彩色标题；需要细节时再展开等宽正文。
+/// 参考主流 Agent 的呈现方式：默认只有一行图标 + 动作短语 + 耗时，需要细节时
+/// 再展开等宽正文。外层给一层半透明面与发丝边，才能和卡片语言保持一致。
+///
+/// 不挂 BackdropFilter：这一行在消息流里会成排出现，每行一次全屏模糊采样的
+/// 代价远大于它带来的观感。
 class ChatToolCard extends HookWidget {
   const ChatToolCard({super.key, required this.call, this.indent = false});
 
@@ -44,61 +48,61 @@ class ChatToolCard extends HookWidget {
     final String error = call.error.trim();
     final bool hasBody = hasArguments || result.isNotEmpty || error.isNotEmpty;
 
-    final Widget row = InkWell(
+    final Widget row = AppInkCard(
       onTap: hasBody ? () => expanded.value = !expanded.value : null,
-      borderRadius: BorderRadius.circular(isDesktop ? 6 : 6.r),
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          vertical: isDesktop ? 5 : 5.h,
-          horizontal: isDesktop ? 2 : 2.w,
-        ),
-        child: Row(
-          children: <Widget>[
-            SizedBox(
-              width: isDesktop ? 16 : 16.w,
-              height: isDesktop ? 16 : 16.w,
-              child: Center(
-                child: _StatusMark(status: call.status, tint: tint),
+      borderRadius: BorderRadius.circular(isDesktop ? 8 : 8.r),
+      color: colors.surface.withValues(alpha: context.isDark ? 0.30 : 0.46),
+      border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.40)),
+      padding: EdgeInsets.symmetric(
+        vertical: isDesktop ? 5 : 5.h,
+        horizontal: isDesktop ? 6 : 6.w,
+      ),
+      child: Row(
+        children: <Widget>[
+          SizedBox(
+            width: isDesktop ? 16 : 16.w,
+            height: isDesktop ? 16 : 16.w,
+            child: Center(
+              child: _StatusMark(status: call.status, tint: tint),
+            ),
+          ),
+          SizedBox(width: isDesktop ? 8 : 8.w),
+          Expanded(
+            child: Text(
+              _toolLabel(context, call.name),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: isDesktop ? 12.5 : 12.5.sp,
+                height: 1.3,
+                color: tint,
               ),
             ),
-            SizedBox(width: isDesktop ? 8 : 8.w),
-            Expanded(
-              child: Text(
-                _toolLabel(context, call.name),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: isDesktop ? 12.5 : 12.5.sp,
-                  height: 1.3,
-                  color: tint,
-                ),
+          ),
+          if (call.hasDuration)
+            Text(
+              formatToolDuration(call.duration),
+              style: TextStyle(
+                fontSize: isDesktop ? 10.5 : 10.5.sp,
+                fontFamily: 'monospace',
+                color: muted,
               ),
             ),
-            if (call.hasDuration)
-              Text(
-                formatToolDuration(call.duration),
-                style: TextStyle(
-                  fontSize: isDesktop ? 10.5 : 10.5.sp,
-                  fontFamily: 'monospace',
-                  color: muted,
-                ),
-              ),
-            SizedBox(width: isDesktop ? 4 : 4.w),
-            SizedBox(
-              width: isDesktop ? 15 : 15.w,
-              height: isDesktop ? 15 : 15.w,
-              child: hasBody
-                  ? Icon(
-                      expanded.value
-                          ? Icons.expand_less_rounded
-                          : Icons.expand_more_rounded,
-                      size: isDesktop ? 15 : 15.sp,
-                      color: muted,
-                    )
-                  : null,
-            ),
-          ],
-        ),
+          SizedBox(width: isDesktop ? 4 : 4.w),
+          SizedBox(
+            width: isDesktop ? 15 : 15.w,
+            height: isDesktop ? 15 : 15.w,
+            child: hasBody
+                ? Icon(
+                    expanded.value
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                    size: isDesktop ? 15 : 15.sp,
+                    color: muted,
+                  )
+                : null,
+          ),
+        ],
       ),
     );
 
@@ -158,66 +162,70 @@ class ChatToolGroup extends HookWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          InkWell(
+          AppInkCard(
             onTap: () => expanded.value = !expanded.value,
-            borderRadius: BorderRadius.circular(isDesktop ? 6 : 6.r),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: isDesktop ? 5 : 5.h,
-                horizontal: isDesktop ? 2 : 2.w,
-              ),
-              child: Row(
-                children: <Widget>[
-                  SizedBox(
-                    width: isDesktop ? 16 : 16.w,
-                    height: isDesktop ? 16 : 16.w,
-                    child: Center(
-                      child: _StatusMark(
-                        status: anyRunning
-                            ? ChatToolStatus.running
-                            : (anyFailed
-                                  ? ChatToolStatus.failed
-                                  : ChatToolStatus.succeeded),
-                        tint: tint,
-                      ),
+            borderRadius: BorderRadius.circular(isDesktop ? 8 : 8.r),
+            color: colors.surface.withValues(
+              alpha: context.isDark ? 0.30 : 0.46,
+            ),
+            border: Border.all(
+              color: colors.outlineVariant.withValues(alpha: 0.40),
+            ),
+            padding: EdgeInsets.symmetric(
+              vertical: isDesktop ? 5 : 5.h,
+              horizontal: isDesktop ? 6 : 6.w,
+            ),
+            child: Row(
+              children: <Widget>[
+                SizedBox(
+                  width: isDesktop ? 16 : 16.w,
+                  height: isDesktop ? 16 : 16.w,
+                  child: Center(
+                    child: _StatusMark(
+                      status: anyRunning
+                          ? ChatToolStatus.running
+                          : (anyFailed
+                                ? ChatToolStatus.failed
+                                : ChatToolStatus.succeeded),
+                      tint: tint,
                     ),
                   ),
-                  SizedBox(width: isDesktop ? 8 : 8.w),
-                  Expanded(
-                    child: Text(
-                      context.l10n.chatToolGroupSummary(calls.length),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: isDesktop ? 12.5 : 12.5.sp,
-                        height: 1.3,
-                        color: tint,
-                      ),
+                ),
+                SizedBox(width: isDesktop ? 8 : 8.w),
+                Expanded(
+                  child: Text(
+                    context.l10n.chatToolGroupSummary(calls.length),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: isDesktop ? 12.5 : 12.5.sp,
+                      height: 1.3,
+                      color: tint,
                     ),
                   ),
-                  if (total != null)
-                    Text(
-                      formatToolDuration(total),
-                      style: TextStyle(
-                        fontSize: isDesktop ? 10.5 : 10.5.sp,
-                        fontFamily: 'monospace',
-                        color: muted,
-                      ),
-                    ),
-                  SizedBox(width: isDesktop ? 4 : 4.w),
-                  SizedBox(
-                    width: isDesktop ? 15 : 15.w,
-                    height: isDesktop ? 15 : 15.w,
-                    child: Icon(
-                      expanded.value
-                          ? Icons.expand_less_rounded
-                          : Icons.expand_more_rounded,
-                      size: isDesktop ? 15 : 15.sp,
+                ),
+                if (total != null)
+                  Text(
+                    formatToolDuration(total),
+                    style: TextStyle(
+                      fontSize: isDesktop ? 10.5 : 10.5.sp,
+                      fontFamily: 'monospace',
                       color: muted,
                     ),
                   ),
-                ],
-              ),
+                SizedBox(width: isDesktop ? 4 : 4.w),
+                SizedBox(
+                  width: isDesktop ? 15 : 15.w,
+                  height: isDesktop ? 15 : 15.w,
+                  child: Icon(
+                    expanded.value
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                    size: isDesktop ? 15 : 15.sp,
+                    color: muted,
+                  ),
+                ),
+              ],
             ),
           ),
           if (expanded.value)

@@ -3,6 +3,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/common/widgets/ref_error.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
@@ -19,6 +20,8 @@ Future<void> showOtaCatalogSheet(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
+  // 透明底：不透明底会把下面的 AppGlass 模糊层完全盖住。
+  backgroundColor: Colors.transparent,
   builder: (BuildContext _) => OtaCatalogSheet(onPick: onPick),
 );
 
@@ -69,131 +72,142 @@ class OtaCatalogSheet extends HookConsumerWidget {
 
     return FractionallySizedBox(
       heightFactor: 0.88,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
+      child: AppGlass(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
+        // 透明 Material 只为了托住条目水波纹：弹层路由自己的 Material 在 AppGlass
+        // 之下，水波纹会被模糊层遮住。
+        child: Material(
+          color: Colors.transparent,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Expanded(
-                  child: Text(
-                    l10n.otaCatalogTitle,
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w600,
-                      color: scheme.onSurface,
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        l10n.otaCatalogTitle,
+                        style: TextStyle(
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w600,
+                          color: scheme.onSurface,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: Icon(Icons.close_rounded, size: 18.sp),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ],
+                ),
+                SizedBox(height: 8.h),
+                Wrap(
+                  spacing: 8.w,
+                  children: <Widget>[
+                    for (final OtaCatalogBrand item in OtaCatalogBrand.values)
+                      ChoiceChip(
+                        label: Text(switch (item) {
+                          OtaCatalogBrand.google => l10n.otaCatalogBrandGoogle,
+                          OtaCatalogBrand.realme => l10n.otaCatalogBrandRealme,
+                        }, style: TextStyle(fontSize: 12.sp)),
+                        selected: brand.value == item,
+                        onSelected: (bool _) {
+                          expanded.value = <String>{};
+                          brand.value = item;
+                        },
+                      ),
+                  ],
+                ),
+                SizedBox(height: 8.h),
+                TextField(
+                  onChanged: (String value) => keyword.value = value,
+                  style: TextStyle(fontSize: 13.sp, color: scheme.onSurface),
+                  decoration: InputDecoration(
+                    isDense: true,
+                    hintText: l10n.otaCatalogSearchHint,
+                    hintStyle: TextStyle(
+                      fontSize: 13.sp,
+                      color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+                    ),
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      size: 18.sp,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    filled: true,
+                    fillColor: scheme.surfaceContainerHighest.withValues(
+                      alpha: 0.35,
+                    ),
+                    contentPadding: EdgeInsets.symmetric(vertical: 10.h),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10.r),
+                      borderSide: BorderSide.none,
                     ),
                   ),
                 ),
-                IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: Icon(Icons.close_rounded, size: 18.sp),
-                  visualDensity: VisualDensity.compact,
-                ),
-              ],
-            ),
-            SizedBox(height: 8.h),
-            Wrap(
-              spacing: 8.w,
-              children: <Widget>[
-                for (final OtaCatalogBrand item in OtaCatalogBrand.values)
-                  ChoiceChip(
-                    label: Text(switch (item) {
-                      OtaCatalogBrand.google => l10n.otaCatalogBrandGoogle,
-                      OtaCatalogBrand.realme => l10n.otaCatalogBrandRealme,
-                    }, style: TextStyle(fontSize: 12.sp)),
-                    selected: brand.value == item,
-                    onSelected: (bool _) {
-                      expanded.value = <String>{};
-                      brand.value = item;
-                    },
-                  ),
-              ],
-            ),
-            SizedBox(height: 8.h),
-            TextField(
-              onChanged: (String value) => keyword.value = value,
-              style: TextStyle(fontSize: 13.sp, color: scheme.onSurface),
-              decoration: InputDecoration(
-                isDense: true,
-                hintText: l10n.otaCatalogSearchHint,
-                hintStyle: TextStyle(
-                  fontSize: 13.sp,
-                  color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
-                ),
-                prefixIcon: Icon(
-                  Icons.search_rounded,
-                  size: 18.sp,
-                  color: scheme.onSurfaceVariant,
-                ),
-                filled: true,
-                fillColor: scheme.surfaceContainerHighest.withValues(
-                  alpha: 0.35,
-                ),
-                contentPadding: EdgeInsets.symmetric(vertical: 10.h),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10.r),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
-            SizedBox(height: 4.h),
-            Text(
-              l10n.otaCatalogPickHint,
-              style: TextStyle(
-                fontSize: 11.sp,
-                height: 1.4,
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            SizedBox(height: 4.h),
-            Expanded(
-              child: catalog.when(
-                loading: () => const Loading(),
-                error: (Object error, StackTrace _) => RefError(
-                  message: '$error',
-                  onRetry: () => ref.invalidate(
-                    otaCatalogListProvider(brand: brand.value),
+                SizedBox(height: 4.h),
+                Text(
+                  l10n.otaCatalogPickHint,
+                  style: TextStyle(
+                    fontSize: 11.sp,
+                    height: 1.4,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
-                data: (_) => grouped.isEmpty
-                    ? Center(
-                        child: Text(
-                          l10n.otaCatalogEmpty,
-                          style: TextStyle(
-                            fontSize: 12.sp,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      )
-                    : ListView.builder(
-                        padding: EdgeInsets.only(bottom: 16.h),
-                        itemCount: grouped.length,
-                        itemBuilder: (BuildContext _, int index) {
-                          final String device = grouped.keys.elementAt(index);
-                          final List<OtaPackage> versions = grouped[device]!;
-                          return _DeviceGroup(
-                            device: device,
-                            versions: versions,
-                            expanded: expanded.value.contains(device),
-                            onToggle: () {
-                              final Set<String> next = <String>{
-                                ...expanded.value,
-                              };
-                              if (!next.remove(device)) next.add(device);
-                              expanded.value = next;
-                            },
-                            onPick: (OtaPackage pkg) {
-                              Navigator.of(context).pop();
-                              onPick(pkg.url);
-                            },
-                          );
-                        },
+                SizedBox(height: 4.h),
+                Expanded(
+                  child: catalog.when(
+                    loading: () => const Loading(),
+                    error: (Object error, StackTrace _) => RefError(
+                      message: '$error',
+                      onRetry: () => ref.invalidate(
+                        otaCatalogListProvider(brand: brand.value),
                       ),
-              ),
+                    ),
+                    data: (_) => grouped.isEmpty
+                        ? Center(
+                            child: Text(
+                              l10n.otaCatalogEmpty,
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          )
+                        : ListView.builder(
+                            padding: EdgeInsets.only(bottom: 16.h),
+                            itemCount: grouped.length,
+                            itemBuilder: (BuildContext _, int index) {
+                              final String device = grouped.keys.elementAt(
+                                index,
+                              );
+                              final List<OtaPackage> versions =
+                                  grouped[device]!;
+                              return _DeviceGroup(
+                                device: device,
+                                versions: versions,
+                                expanded: expanded.value.contains(device),
+                                onToggle: () {
+                                  final Set<String> next = <String>{
+                                    ...expanded.value,
+                                  };
+                                  if (!next.remove(device)) next.add(device);
+                                  expanded.value = next;
+                                },
+                                onPick: (OtaPackage pkg) {
+                                  Navigator.of(context).pop();
+                                  onPick(pkg.url);
+                                },
+                              );
+                            },
+                          ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

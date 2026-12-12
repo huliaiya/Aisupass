@@ -952,6 +952,8 @@
   "chatManualGroupOtaDesc": "Look up historical OTA entries as kernel image sources",
   "chatManualGroupRunLog": "Run logs",
   "chatManualGroupRunLogDesc": "Read, diagnose, export and clear escalation run logs",
+  "chatManualGroupEscalationAll": "Escalation",
+  "chatManualGroupEscalationAllDesc": "All escalation modes and kernel configuration",
   "aiQuickPanelTitle": "AI Assistant",
   "aiQuickChatTitle": "AI Chat",
   "aiQuickChatDesc": "Read the device environment and answer your questions",

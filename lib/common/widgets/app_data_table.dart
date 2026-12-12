@@ -122,19 +122,22 @@ class _DataRowView extends StatelessWidget {
             ),
           ),
           SizedBox(width: isDesktop ? 12 : 12.w),
-          Expanded(
-            child: Text(row.value, style: valueStyle),
-          ),
+          Expanded(child: Text(row.value, style: valueStyle)),
         ],
       ),
     );
 
     if (onCopy == null) return content;
 
-    return InkWell(
-      onTap: () => onCopy!(row),
-      borderRadius: BorderRadius.circular(isDesktop ? 6 : 6.r),
-      child: content,
+    /* 水波纹画在最近的 Material 上；这里补一层透明宿主，让波纹落在行内而不是
+       页级 Material 上，卡片圆角裁剪才能生效。 */
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => onCopy!(row),
+        borderRadius: BorderRadius.circular(isDesktop ? 6 : 6.r),
+        child: content,
+      ),
     );
   }
 }

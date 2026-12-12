@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/providers/device_info_provider.dart';
@@ -46,35 +47,73 @@ class _EscalationModeDialog extends HookConsumerWidget {
         ? 0
         : null;
 
-    return AlertDialog(
-      title: Text(l10n.escalationModeDialogTitle),
-      content: SizedBox(
-        width: 320.w,
-        child: sdkInt == null
-            ? SizedBox(height: 200.h, child: const Loading())
-            : SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    for (final EscalationMode mode in EscalationMode.values)
-                      _ModeRow(
-                        mode: mode,
-                        selected: mode == current,
-                        proven: proven.contains(mode),
-                        sdkInt: sdkInt,
-                        onTap: () => Navigator.of(context).pop(mode),
-                      ),
-                  ],
+    // 用 Dialog + AppGlass 自排而不是 AlertDialog：AlertDialog 把不透明底固定在
+    // 它自己的 Material 上，透明化后背景就没东西垫；套 BackdropFilter 又会被它
+    // 内部的 insetPadding 包成一大块模糊矩形。这里只有标题 + 列表 + 取消键，
+    // 自排代价很小，留白按 M3 对话框的默认值取。
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: EdgeInsets.symmetric(horizontal: 40.w, vertical: 24.h),
+      child: AppGlass(
+        borderRadius: BorderRadius.circular(20.r),
+        // 透明 Material 只为了托住条目水波纹：Dialog 自己的 Material 在 AppGlass
+        // 之下，水波纹会被模糊层遮住。
+        child: Material(
+          color: Colors.transparent,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: 360.w,
+              maxHeight: MediaQuery.sizeOf(context).height * 0.72,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Padding(
+                  padding: EdgeInsets.fromLTRB(24.w, 24.h, 24.w, 16.h),
+                  child: Text(
+                    l10n.escalationModeDialogTitle,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
                 ),
-              ),
-      ),
-      actions: <Widget>[
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.aiCancel),
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: sdkInt == null
+                        ? SizedBox(height: 200.h, child: const Loading())
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              for (final EscalationMode mode
+                                  in EscalationMode.values)
+                                _ModeRow(
+                                  mode: mode,
+                                  selected: mode == current,
+                                  proven: proven.contains(mode),
+                                  sdkInt: sdkInt,
+                                  onTap: () => Navigator.of(context).pop(mode),
+                                ),
+                            ],
+                          ),
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      child: Text(l10n.aiCancel),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-      ],
+      ),
     );
   }
 }

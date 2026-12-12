@@ -1389,6 +1389,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get chatManualGroupRunLogDesc => '读取、诊断、导出与清理提权运行日志';
 
   @override
+  String get chatManualGroupEscalationAll => '提权';
+
+  @override
+  String get chatManualGroupEscalationAllDesc => '全部提权模式与内核配置';
+
+  @override
   String get aiQuickPanelTitle => 'AI 助手';
 
   @override

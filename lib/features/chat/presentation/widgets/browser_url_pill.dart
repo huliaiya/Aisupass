@@ -47,8 +47,13 @@ class BrowserUrlPill extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 7.h),
+      // 这里不用 AppGlass：胶囊长在 AppBar 里，背后就是 AppBar 自己的不透明底，
+      // 模糊只能采到一层纯色，白付一次全屏采样；WebView 是平台视图，Android 上
+      // 模糊也采不到它。半透明底 + 发丝边得到同一种玻璃观感。
       child: Material(
-        color: colors.surfaceContainerHigh,
+        color: colors.surfaceContainerHigh.withValues(
+          alpha: context.isDark ? 0.55 : 0.62,
+        ),
         borderRadius: BorderRadius.circular(999),
         child: InkWell(
           borderRadius: BorderRadius.circular(999),

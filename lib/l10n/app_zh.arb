@@ -1580,6 +1580,14 @@
   "@chatManualGroupRunLogDesc": {
     "description": "手册能力分组说明-运行日志"
   },
+  "chatManualGroupEscalationAll": "提权",
+  "@chatManualGroupEscalationAll": {
+    "description": "手册能力分组-提权大组"
+  },
+  "chatManualGroupEscalationAllDesc": "全部提权模式与内核配置",
+  "@chatManualGroupEscalationAllDesc": {
+    "description": "手册能力分组说明-提权大组"
+  },
   "aiQuickPanelTitle": "AI 助手",
   "@aiQuickPanelTitle": {
     "description": "底栏圆球快捷面板标题"

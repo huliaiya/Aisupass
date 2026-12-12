@@ -271,6 +271,8 @@ class _GhostLockImportedRow extends StatelessWidget {
             ? scheme.primaryContainer.withValues(alpha: 0.45)
             : Colors.transparent,
         borderRadius: BorderRadius.circular(10.r),
+        /* 底色是圆角矩形，但水波纹默认不裁剪，不加这行长按时会露出方角。 */
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onSelect,
           borderRadius: BorderRadius.circular(10.r),

@@ -14,43 +14,46 @@ class FeatureWishSettingRow extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () => _showFeatureWishDialog(context),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-        child: Row(
-          children: <Widget>[
-            const AppSettingIcon(icon: Icons.auto_awesome_rounded),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    context.l10n.settingsFeatureWishTitle,
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w600,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => _showFeatureWishDialog(context),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+          child: Row(
+            children: <Widget>[
+              const AppSettingIcon(icon: Icons.auto_awesome_rounded),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      context.l10n.settingsFeatureWishTitle,
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 3.h),
-                  Text(
-                    context.l10n.settingsFeatureWishSubtitle,
-                    style: TextStyle(
-                      fontSize: 11.5.sp,
-                      color: context.colorScheme.onSurfaceVariant,
+                    SizedBox(height: 3.h),
+                    Text(
+                      context.l10n.settingsFeatureWishSubtitle,
+                      style: TextStyle(
+                        fontSize: 11.5.sp,
+                        color: context.colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            SizedBox(width: 8.w),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 20.sp,
-              color: context.colorScheme.onSurface.withValues(alpha: 0.72),
-            ),
-          ],
+              SizedBox(width: 8.w),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 20.sp,
+                color: context.colorScheme.onSurface.withValues(alpha: 0.72),
+              ),
+            ],
+          ),
         ),
       ),
     );

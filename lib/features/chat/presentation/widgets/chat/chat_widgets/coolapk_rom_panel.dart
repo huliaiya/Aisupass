@@ -89,6 +89,9 @@ class CoolapkDownloadPanel extends HookWidget {
         borderRadius: BorderRadius.circular(isDesktop ? 10 : 10.r),
         border: Border.all(color: AppColors.coolapk.withValues(alpha: 0.35)),
       ),
+      // 卡片自身的圆角不参与裁剪，链接行的水波纹会画到卡片外；
+      // 这里裁一层，链接行内部再各自套一层透明 Material。
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -182,36 +185,42 @@ class _LinkRow extends StatelessWidget {
     final bool isDesktop = isDesktopPlatform;
     final ColorScheme colors = context.colorScheme;
 
-    return InkWell(
-      onTap: onOpen,
-      borderRadius: BorderRadius.circular(isDesktop ? 6 : 6.r),
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: isDesktop ? 4 : 4.h),
-        child: Row(
-          children: <Widget>[
-            Expanded(
-              child: Text(
-                url,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: 'monospace',
-                  fontSize: isDesktop ? 11.5 : 11.5.sp,
-                  height: 1.4,
-                  color: AppColors.coolapk,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onOpen,
+        borderRadius: BorderRadius.circular(isDesktop ? 6 : 6.r),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: isDesktop ? 4 : 4.h),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Text(
+                  url,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: isDesktop ? 11.5 : 11.5.sp,
+                    height: 1.4,
+                    color: AppColors.coolapk,
+                  ),
                 ),
               ),
-            ),
-            IconButton(
-              onPressed: onCopy,
-              visualDensity: VisualDensity.compact,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(width: 24, height: 24),
-              iconSize: isDesktop ? 14 : 14.sp,
-              color: colors.onSurfaceVariant.withValues(alpha: 0.7),
-              icon: const Icon(Icons.copy_rounded),
-            ),
-          ],
+              IconButton(
+                onPressed: onCopy,
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(
+                  width: 24,
+                  height: 24,
+                ),
+                iconSize: isDesktop ? 14 : 14.sp,
+                color: colors.onSurfaceVariant.withValues(alpha: 0.7),
+                icon: const Icon(Icons.copy_rounded),
+              ),
+            ],
+          ),
         ),
       ),
     );

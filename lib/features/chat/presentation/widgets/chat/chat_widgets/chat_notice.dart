@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/platform.dart';
@@ -178,25 +179,21 @@ class _NoticeAction extends StatelessWidget {
     final bool isDesktop = isDesktopPlatform;
     final double radius = isDesktop ? 8 : 8.r;
 
-    return Material(
+    // 底色卡片自带圆角，水波纹必须落在同一层裁剪内，否则长按露出方角。
+    return AppInkCard(
+      onTap: onTap,
       color: color.withValues(alpha: 0.12),
       borderRadius: BorderRadius.circular(radius),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(radius),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: isDesktop ? 10 : 10.w,
-            vertical: isDesktop ? 6 : 6.h,
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: isDesktop ? 12.5 : 12.5.sp,
-              fontWeight: FontWeight.w600,
-              color: color,
-            ),
-          ),
+      padding: EdgeInsets.symmetric(
+        horizontal: isDesktop ? 10 : 10.w,
+        vertical: isDesktop ? 6 : 6.h,
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: isDesktop ? 12.5 : 12.5.sp,
+          fontWeight: FontWeight.w600,
+          color: color,
         ),
       ),
     );
@@ -216,49 +213,44 @@ class _RawToggle extends StatelessWidget {
     final bool isDesktop = isDesktopPlatform;
     final double radius = isDesktop ? 16 : 16.r;
 
-    return Material(
+    return AppInkCard(
+      onTap: onTap,
       color: colors.surfaceContainerHighest.withValues(alpha: 0.6),
       borderRadius: BorderRadius.circular(radius),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(radius),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            isDesktop ? 8 : 8.w,
-            isDesktop ? 5 : 5.h,
-            isDesktop ? 5 : 5.w,
-            isDesktop ? 5 : 5.h,
+      padding: EdgeInsets.fromLTRB(
+        isDesktop ? 8 : 8.w,
+        isDesktop ? 5 : 5.h,
+        isDesktop ? 5 : 5.w,
+        isDesktop ? 5 : 5.h,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(
+            Icons.terminal_rounded,
+            size: isDesktop ? 12.5 : 12.5.sp,
+            color: colors.onSurfaceVariant,
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(
-                Icons.terminal_rounded,
-                size: isDesktop ? 12.5 : 12.5.sp,
-                color: colors.onSurfaceVariant,
-              ),
-              SizedBox(width: isDesktop ? 5 : 5.w),
-              Text(
-                open
-                    ? context.l10n.chatErrorHideRaw
-                    : context.l10n.chatErrorShowRaw,
-                style: TextStyle(
-                  fontSize: isDesktop ? 11.5 : 11.5.sp,
-                  fontWeight: FontWeight.w600,
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-              SizedBox(width: isDesktop ? 1 : 1.w),
-              Icon(
-                open
-                    ? Icons.keyboard_arrow_up_rounded
-                    : Icons.keyboard_arrow_down_rounded,
-                size: isDesktop ? 16 : 16.sp,
-                color: colors.onSurfaceVariant,
-              ),
-            ],
+          SizedBox(width: isDesktop ? 5 : 5.w),
+          Text(
+            open
+                ? context.l10n.chatErrorHideRaw
+                : context.l10n.chatErrorShowRaw,
+            style: TextStyle(
+              fontSize: isDesktop ? 11.5 : 11.5.sp,
+              fontWeight: FontWeight.w600,
+              color: colors.onSurfaceVariant,
+            ),
           ),
-        ),
+          SizedBox(width: isDesktop ? 1 : 1.w),
+          Icon(
+            open
+                ? Icons.keyboard_arrow_up_rounded
+                : Icons.keyboard_arrow_down_rounded,
+            size: isDesktop ? 16 : 16.sp,
+            color: colors.onSurfaceVariant,
+          ),
+        ],
       ),
     );
   }
@@ -289,6 +281,8 @@ class _RawPanel extends StatelessWidget {
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: color.withValues(alpha: 0.12)),
       ),
+      // 复制按钮的墨迹画在外层 Material 上，不裁剪会从卡片圆角外溢出来。
+      clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[

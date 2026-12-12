@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/routes/app_route.dart';
@@ -202,9 +203,23 @@ class ChatPage extends HookConsumerWidget {
       return Scaffold(
         backgroundColor: pageBackground,
         drawer: Drawer(
-          child: SafeArea(
-            child: ChatSessionList(
-              onSelected: () => Navigator.of(context).pop(),
+          // 会话列表要毛玻璃，Drawer 自己的不透明底就必须让开，否则模糊层只是
+          // 在给 Drawer 自己的底色做无用采样。
+          backgroundColor: Colors.transparent,
+          child: AppGlass(
+            // 抽屉贴在左边缘，圆角只留给右侧，左侧切开才不会露出缝。
+            borderRadius: BorderRadius.horizontal(
+              right: Radius.circular(20.r),
+            ),
+            // 透明 Material 只为了托住条目水波纹：Drawer 自己的 Material 在
+            // AppGlass 之下，水波纹会被模糊层遮住。
+            child: Material(
+              color: Colors.transparent,
+              child: SafeArea(
+                child: ChatSessionList(
+                  onSelected: () => Navigator.of(context).pop(),
+                ),
+              ),
             ),
           ),
         ),

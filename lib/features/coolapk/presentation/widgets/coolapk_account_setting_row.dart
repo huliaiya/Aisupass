@@ -85,10 +85,7 @@ class CoolapkAccountSettingRow extends HookConsumerWidget {
 
     final Widget info = Row(
       children: <Widget>[
-        AppSettingIcon(
-          icon: Icons.forum_rounded,
-          color: AppColors.coolapk,
-        ),
+        AppSettingIcon(icon: Icons.forum_rounded, color: AppColors.coolapk),
         SizedBox(width: 12.w),
         Expanded(
           child: Column(
@@ -174,30 +171,34 @@ class CoolapkAccountSettingRow extends HookConsumerWidget {
             child: Text(l10n.settingsCoolapkAccountLogin),
           );
 
-    return InkWell(
-      onTap: openLogin,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-        child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            if (constraints.maxWidth < _stackedBreakpoint) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+    /* 水波纹宿主放在分组卡片圆角裁剪之内，否则长按高亮溢出成方角。 */
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: openLogin,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              if (constraints.maxWidth < _stackedBreakpoint) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    info,
+                    SizedBox(height: 10.h),
+                    Align(alignment: Alignment.centerRight, child: control),
+                  ],
+                );
+              }
+              return Row(
                 children: <Widget>[
-                  info,
-                  SizedBox(height: 10.h),
-                  Align(alignment: Alignment.centerRight, child: control),
+                  Expanded(child: info),
+                  SizedBox(width: 8.w),
+                  control,
                 ],
               );
-            }
-            return Row(
-              children: <Widget>[
-                Expanded(child: info),
-                SizedBox(width: 8.w),
-                control,
-              ],
-            );
-          },
+            },
+          ),
         ),
       ),
     );

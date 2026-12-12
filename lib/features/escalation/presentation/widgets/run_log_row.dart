@@ -18,60 +18,65 @@ class RunLogRow extends HookWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = context.l10n;
     final ColorScheme scheme = context.colorScheme;
-    return InkWell(
-      onTap: () => context.push(AppRoute.runLogDetail(meta.fileName)),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(16.w, 11.h, 16.w, 11.h),
-        child: Row(
-          children: <Widget>[
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Row(
-                    children: <Widget>[
-                      Text(
-                        '#${meta.runId}',
-                        style: TextStyle(
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w600,
+    /* 列表在页级 Material 上画水波纹，长按高亮会整个屏幕宽铺开；
+       补一层透明宿主，让反馈只在行内。 */
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => context.push(AppRoute.runLogDetail(meta.fileName)),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16.w, 11.h, 16.w, 11.h),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Text(
+                          '#${meta.runId}',
+                          style: TextStyle(
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      SizedBox(width: 8.w),
-                      Text(
-                        runLogDateTime(meta.startedAtTime),
-                        style: TextStyle(
-                          fontSize: 11.5.sp,
-                          color: scheme.onSurfaceVariant,
+                        SizedBox(width: 8.w),
+                        Text(
+                          runLogDateTime(meta.startedAtTime),
+                          style: TextStyle(
+                            fontSize: 11.5.sp,
+                            color: scheme.onSurfaceVariant,
+                          ),
                         ),
-                      ),
-                      SizedBox(width: 8.w),
-                      Text(
-                        runLogResultLabel(l10n, meta.result),
-                        style: TextStyle(
-                          fontSize: 11.5.sp,
-                          fontWeight: FontWeight.w600,
-                          color: runLogResultColor(scheme, meta.result),
+                        SizedBox(width: 8.w),
+                        Text(
+                          runLogResultLabel(l10n, meta.result),
+                          style: TextStyle(
+                            fontSize: 11.5.sp,
+                            fontWeight: FontWeight.w600,
+                            color: runLogResultColor(scheme, meta.result),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 3.h),
-                  Text(
-                    runLogSubtitle(l10n, meta),
-                    style: TextStyle(fontSize: 11.sp, color: scheme.outline),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+                      ],
+                    ),
+                    SizedBox(height: 3.h),
+                    Text(
+                      runLogSubtitle(l10n, meta),
+                      style: TextStyle(fontSize: 11.sp, color: scheme.outline),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 20.sp,
-              color: scheme.onSurface.withValues(alpha: 0.72),
-            ),
-          ],
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 20.sp,
+                color: scheme.onSurface.withValues(alpha: 0.72),
+              ),
+            ],
+          ),
         ),
       ),
     );

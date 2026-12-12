@@ -20,9 +20,7 @@ class AboutSettingSection extends HookWidget {
   @override
   Widget build(BuildContext context) {
     // 版本号只取一次，避免每帧走平台通道。
-    final PackageInfo? info = useFuture(
-      useMemoized(AppVersion.load),
-    ).data;
+    final PackageInfo? info = useFuture(useMemoized(AppVersion.load)).data;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -91,58 +89,62 @@ class _AboutRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String? sub = subtitle;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-        child: Row(
-          children: <Widget>[
-            AppSettingIcon(
-              icon: icon,
-              svgAsset: svgAsset,
-              svgColor: svgColor,
-            ),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  if (sub != null) ...<Widget>[
-                    SizedBox(height: 3.h),
+    /* 水波纹宿主放在分组卡片圆角裁剪之内，否则长按高亮溢出成方角。 */
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+          child: Row(
+            children: <Widget>[
+              AppSettingIcon(
+                icon: icon,
+                svgAsset: svgAsset,
+                svgColor: svgColor,
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
                     Text(
-                      sub,
+                      title,
                       style: TextStyle(
-                        fontSize: 11.5.sp,
-                        color: context.colorScheme.onSurfaceVariant,
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
+                    if (sub != null) ...<Widget>[
+                      SizedBox(height: 3.h),
+                      Text(
+                        sub,
+                        style: TextStyle(
+                          fontSize: 11.5.sp,
+                          color: context.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ],
-                ],
-              ),
-            ),
-            SizedBox(width: 8.w),
-            if (onTap != null)
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 20.sp,
-                color: context.colorScheme.onSurface.withValues(alpha: 0.72),
-              )
-            else
-              Text(
-                value ?? '',
-                style: TextStyle(
-                  fontSize: 12.5.sp,
-                  color: context.colorScheme.onSurfaceVariant,
                 ),
               ),
-          ],
+              SizedBox(width: 8.w),
+              if (onTap != null)
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20.sp,
+                  color: context.colorScheme.onSurface.withValues(alpha: 0.72),
+                )
+              else
+                Text(
+                  value ?? '',
+                  style: TextStyle(
+                    fontSize: 12.5.sp,
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

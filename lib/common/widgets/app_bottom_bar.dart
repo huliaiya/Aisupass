@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/themes/ai_activation_theme.dart';
@@ -98,27 +99,39 @@ class AppBottomBar extends HookWidget {
             guestDiameter: fabDiameter,
             guestCenterY: fabCenterY,
           ),
-          child: ColoredBox(
-            color: colorScheme.surface,
-            child: SizedBox(
-              height: height.h,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10.w),
-                child: Row(
-                  children: <Widget>[
-                    for (int i = 0; i < items.length; i++) ...<Widget>[
-                      // 在正中间留出圆球占位，圆球本身由根页面的浮动按钮绘制。
-                      if (i == items.length ~/ 2)
-                        SizedBox(width: fabDiameter + 18.w),
-                      Expanded(
-                        child: _BottomBarItem(
-                          item: items[i],
-                          selected: currentIndex == i,
-                          onTap: () => onTap(i),
+          // 不用 AppGlass：底栏外形是带半圆缺口的自定义路径，AppGlass 的矩形圆角
+          // 裁剪会在缺口两侧多切出两道弧。模糊直接挂在 ClipPath 之内，形状仍由
+          // 上面的 clipper 决定。
+          //
+          // 用 Material 而不是 ColoredBox：条目上的 InkWell 水波纹画在最近的
+          // Material 上，换成 ColoredBox 就没有可承接水波纹的层了。不能全透：
+          // 图标与文字压在滚动的页面内容上，太透标签会读不清。
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+            child: Material(
+              color: colorScheme.surface.withValues(
+                alpha: isDark ? 0.62 : 0.74,
+              ),
+              child: SizedBox(
+                height: height.h,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 10.w),
+                  child: Row(
+                    children: <Widget>[
+                      for (int i = 0; i < items.length; i++) ...<Widget>[
+                        // 在正中间留出圆球占位，圆球本身由根页面的浮动按钮绘制。
+                        if (i == items.length ~/ 2)
+                          SizedBox(width: fabDiameter + 18.w),
+                        Expanded(
+                          child: _BottomBarItem(
+                            item: items[i],
+                            selected: currentIndex == i,
+                            onTap: () => onTap(i),
+                          ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),

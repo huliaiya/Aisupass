@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/common/widgets/ref_error.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
@@ -59,69 +60,62 @@ class AppRootManagerPill extends HookConsumerWidget {
     return Tooltip(
       message: l10n.rootManagerPillTooltip,
       excludeFromSemantics: true,
-      child: Material(
-        color: Colors.transparent,
+      child: AppGlassCard(
         borderRadius: BorderRadius.circular(999.r),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(999.r),
-          onTap: () {
-            if (hasError) {
-              ref.invalidate(selectedRootManagerProvider);
-              return;
-            }
-            unawaited(showRootManagerDialog(context));
-          },
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
-            decoration: BoxDecoration(
-              color: scheme.primary.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(999.r),
-              border: Border.all(
-                color: scheme.primary.withValues(alpha: hasError ? 0.6 : 0.28),
-                width: 0.8.r,
+        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
+        // 纯主色 0.12 压在模糊后的底上会和下层内容混成一片，胶囊边界就丢了；
+        // 先把它叠到一层固定不透明度的面上去，边界才立得住。
+        color: Color.alphaBlend(
+          scheme.primary.withValues(alpha: 0.12),
+          scheme.surface.withValues(alpha: context.isDark ? 0.70 : 0.80),
+        ),
+        borderColor: scheme.primary.withValues(alpha: hasError ? 0.6 : 0.28),
+        onTap: () {
+          if (hasError) {
+            ref.invalidate(selectedRootManagerProvider);
+            return;
+          }
+          unawaited(showRootManagerDialog(context));
+        },
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            if (isLoading)
+              SizedBox(
+                width: 14.sp,
+                height: 14.sp,
+                child: CircularProgressIndicator(
+                  strokeWidth: 1.6.r,
+                  color: scheme.primary,
+                ),
+              )
+            else if (manager == null)
+              Icon(
+                Icons.admin_panel_settings_rounded,
+                size: 14.sp,
+                color: scheme.primary,
+              )
+            else
+              _ManagerIcon(
+                manager: manager,
+                size: 14.sp,
+                color: scheme.primary,
+              ),
+            SizedBox(width: 6.w),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: 96.w),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w600,
+                  color: scheme.primary,
+                ),
               ),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                if (isLoading)
-                  SizedBox(
-                    width: 14.sp,
-                    height: 14.sp,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 1.6.r,
-                      color: scheme.primary,
-                    ),
-                  )
-                else if (manager == null)
-                  Icon(
-                    Icons.admin_panel_settings_rounded,
-                    size: 14.sp,
-                    color: scheme.primary,
-                  )
-                else
-                  _ManagerIcon(
-                    manager: manager,
-                    size: 14.sp,
-                    color: scheme.primary,
-                  ),
-                SizedBox(width: 6.w),
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: 96.w),
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w600,
-                      color: scheme.primary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          ],
         ),
       ),
     );

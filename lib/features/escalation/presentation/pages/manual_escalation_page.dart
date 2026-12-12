@@ -128,27 +128,35 @@ class _ActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
-        child: Row(
-          children: <Widget>[
-            AppSettingIcon(icon: icon),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Text(
-                title,
-                style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.w600),
+    /* 水波纹画在最近的 Material 上；这层 Material 必须落在分组卡片的圆角裁剪
+       之内，否则长按高亮会越过圆角、露出卡片外的方角。 */
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+          child: Row(
+            children: <Widget>[
+              AppSettingIcon(icon: icon),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
-            ),
-            SizedBox(width: 8.w),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 20.sp,
-              color: context.colorScheme.onSurface.withValues(alpha: 0.72),
-            ),
-          ],
+              SizedBox(width: 8.w),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 20.sp,
+                color: context.colorScheme.onSurface.withValues(alpha: 0.72),
+              ),
+            ],
+          ),
         ),
       ),
     );

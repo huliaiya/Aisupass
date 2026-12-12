@@ -1,4 +1,5 @@
 import 'package:Aisupass/common/widgets/app_brain_icon.dart';
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/platform.dart';
 import 'package:flutter/material.dart';
@@ -85,58 +86,57 @@ class ChatReasoningCard extends HookWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          InkWell(
+          // 水波纹画在最近的 Material 上，外层没有圆角裁剪时长按会露出方角。
+          AppInkCard(
             onTap: () => expanded.value = !expanded.value,
             borderRadius: BorderRadius.circular(isDesktop ? 6 : 6.r),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: isDesktop ? 5 : 5.h,
-                horizontal: isDesktop ? 2 : 2.w,
-              ),
-              child: Row(
-                children: <Widget>[
-                  SizedBox(
-                    width: isDesktop ? 16 : 16.w,
-                    height: isDesktop ? 16 : 16.w,
-                    child: Center(
-                      child: FadeTransition(
-                        opacity: Tween<double>(begin: 0.4, end: 1).animate(
-                          CurvedAnimation(parent: pulse, curve: Curves.easeInOut),
-                        ),
-                        child: AppBrainIcon(
-                          size: isDesktop ? 15 : 15.sp,
-                          color: colors.onSurfaceVariant,
-                        ),
+            padding: EdgeInsets.symmetric(
+              vertical: isDesktop ? 5 : 5.h,
+              horizontal: isDesktop ? 2 : 2.w,
+            ),
+            child: Row(
+              children: <Widget>[
+                SizedBox(
+                  width: isDesktop ? 16 : 16.w,
+                  height: isDesktop ? 16 : 16.w,
+                  child: Center(
+                    child: FadeTransition(
+                      opacity: Tween<double>(begin: 0.4, end: 1).animate(
+                        CurvedAnimation(parent: pulse, curve: Curves.easeInOut),
                       ),
-                    ),
-                  ),
-                  SizedBox(width: isDesktop ? 8 : 8.w),
-                  Expanded(
-                    child: Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: isDesktop ? 12.5 : 12.5.sp,
-                        height: 1.3,
+                      child: AppBrainIcon(
+                        size: isDesktop ? 15 : 15.sp,
                         color: colors.onSurfaceVariant,
                       ),
                     ),
                   ),
-                  SizedBox(width: isDesktop ? 4 : 4.w),
-                  SizedBox(
-                    width: isDesktop ? 15 : 15.w,
-                    height: isDesktop ? 15 : 15.w,
-                    child: Icon(
-                      expanded.value
-                          ? Icons.expand_less_rounded
-                          : Icons.expand_more_rounded,
-                      size: isDesktop ? 15 : 15.sp,
-                      color: muted,
+                ),
+                SizedBox(width: isDesktop ? 8 : 8.w),
+                Expanded(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: isDesktop ? 12.5 : 12.5.sp,
+                      height: 1.3,
+                      color: colors.onSurfaceVariant,
                     ),
                   ),
-                ],
-              ),
+                ),
+                SizedBox(width: isDesktop ? 4 : 4.w),
+                SizedBox(
+                  width: isDesktop ? 15 : 15.w,
+                  height: isDesktop ? 15 : 15.w,
+                  child: Icon(
+                    expanded.value
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                    size: isDesktop ? 15 : 15.sp,
+                    color: muted,
+                  ),
+                ),
+              ],
             ),
           ),
           Container(

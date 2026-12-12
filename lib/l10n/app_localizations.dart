@@ -2702,6 +2702,18 @@ abstract class AppLocalizations {
   /// **'读取、诊断、导出与清理提权运行日志'**
   String get chatManualGroupRunLogDesc;
 
+  /// 手册能力分组-提权大组
+  ///
+  /// In zh, this message translates to:
+  /// **'提权'**
+  String get chatManualGroupEscalationAll;
+
+  /// 手册能力分组说明-提权大组
+  ///
+  /// In zh, this message translates to:
+  /// **'全部提权模式与内核配置'**
+  String get chatManualGroupEscalationAllDesc;
+
   /// 底栏圆球快捷面板标题
   ///
   /// In zh, this message translates to:
