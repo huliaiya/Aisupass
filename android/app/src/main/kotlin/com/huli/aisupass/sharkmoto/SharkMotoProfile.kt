@@ -222,8 +222,9 @@ internal object SharkMotoProfileBuilder {
         var index = offset
         while (index < limit) {
             val word = readWord(image, index) ?: return null
-            // ADRP: 高 7 位是 1001000
-            if ((word ushr 26) and 0x1F != 0x10 || (word ushr 24) and 0x1F != 0x08) {
+            val op = (word ushr 26) and 0x3F
+            // ADRP 的 opcode 是 1001000（高 7 位）。
+            if (op != 0x24) {
                 index += 4
                 continue
             }
@@ -232,7 +233,9 @@ internal object SharkMotoProfileBuilder {
             var steps = 0
             while (probe < limit && steps < 12) {
                 val candidate = readWord(image, probe) ?: break
-                if ((candidate and 0xFFFFFC1F.toInt()) == 0xD63F0000.toInt()) {
+                val mask = 0xFFFFFC1Fu.toInt()
+                val blr = 0xD63F0000u.toInt()
+                if ((candidate and mask) == blr) {
                     return probe
                 }
                 probe += 4
