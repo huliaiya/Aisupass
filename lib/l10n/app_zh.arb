@@ -4548,5 +4548,57 @@
   "chatCoolapkLoginSettingsHint": "也可以从「设置 › 酷安」登录或退出。",
   "@chatCoolapkLoginSettingsHint": {
     "description": "对话内-酷安登录卡片指向设置入口的提示"
+  },
+  "escalationUhidRootTitle": "UHIDRoot 提权",
+  "@escalationUhidRootTitle": {
+    "description": "提权确认弹窗标题"
+  },
+  "escalationUhidRootConfirmBody": "这一步会在内核里装上 KernelSU 模块，并把 root 交给选中的管理器。过程不可逆，失败可能让设备重启。",
+  "@escalationUhidRootConfirmBody": {
+    "description": "UHIDRoot 确认弹窗正文"
+  },
+  "escalationUhidRootConfirmManager": "接管管理器",
+  "@escalationUhidRootConfirmManager": {
+    "description": "确认弹窗里显示接管管理器的行标签"
+  },
+  "escalationUhidRootConfirmAction": "开始提权",
+  "@escalationUhidRootConfirmAction": {
+    "description": "确认弹窗的主按钮"
+  },
+  "escalationUhidRootRunning": "开始 UHIDRoot 提权（移交 {manager}）",
+  "@escalationUhidRootRunning": {
+    "description": "写屏：开始 UHIDRoot，带管理器名"
+  },
+  "escalationUhidRootNoManager": "没有选中 root 管理器：UHIDRoot 要靠管理器的 ksud 完成接管，先装一个并选中它。",
+  "@escalationUhidRootNoManager": {
+    "description": "没有选中管理器时的提示"
+  },
+  "escalationUhidRootNoProfile": "这台机器的内核（{release}）没有对应的 UHIDRoot 配置，跑不了这条路线。",
+  "@escalationUhidRootNoProfile": {
+    "description": "内核没有 profile 时的提示"
+  },
+  "escalationUhidRootAssetMissing": "UHIDRoot 载荷缺失，无法运行。",
+  "@escalationUhidRootAssetMissing": {
+    "description": "资产缺失提示"
+  },
+  "escalationUhidRootPushFailed": "推送 UHIDRoot 载荷失败：{detail}",
+  "@escalationUhidRootPushFailed": {
+    "description": "推送失败提示"
+  },
+  "escalationUhidRootSucceeded": "UHIDRoot 完成：KernelSU 已由管理器接管",
+  "@escalationUhidRootSucceeded": {
+    "description": "UHIDRoot 成功"
+  },
+  "escalationUhidRootFailed": "UHIDRoot 失败，看上面输出的最后几行",
+  "@escalationUhidRootFailed": {
+    "description": "UHIDRoot 失败"
+  },
+  "escalationUhidRootTimedOut": "UHIDRoot 超时结束；设备侧可能仍在跑",
+  "@escalationUhidRootTimedOut": {
+    "description": "UHIDRoot 超时"
+  },
+  "chatToolDesc_escalation_run_uhidroot": "执行 UHIDRoot 提权（推载荷、打内核模块、移交给管理器）",
+  "@chatToolDesc_escalation_run_uhidroot": {
+    "description": "工具描述-escalation_run_uhidroot"
   }
 }

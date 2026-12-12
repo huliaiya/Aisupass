@@ -7,11 +7,13 @@ import 'package:Aisupass/features/chat/domain/models/chat_tool.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/escalation_query_tools.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/tool_helpers.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/tool_schema.dart';
+import 'package:Aisupass/features/escalation/data/datasources/uhid_root_action_datasource.dart';
 import 'package:Aisupass/features/escalation/domain/models/handoff_outcome.dart';
 import 'package:Aisupass/features/escalation/domain/models/payload.dart';
 import 'package:Aisupass/features/escalation/domain/models/root_manager.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_action_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_query_provider.dart';
+import 'package:Aisupass/features/escalation/presentation/providers/uhid_root_provider.dart';
 
 /// 手动提权执行类工具：载荷执行、root 移交、管理器选择。
 ///
@@ -127,6 +129,52 @@ List<ChatToolDefinition> escalationActionTools(Ref ref) => <ChatToolDefinition>[
       await ref.read(rootManagerActionsProvider).select(manager);
       return jsonEncode(<String, Object?>{
         'selected': managerJson(manager),
+      });
+    },
+  ),
+  ChatToolDefinition(
+    name: 'escalation_run_uhidroot',
+    description:
+        'Run the UHIDRoot route (CVE-2026-99491): push the bundled aapplle tool, '
+        'the kernel profile that matches this exact kernel release and the '
+        'ko-syms table, run the exploit, then hand root over to the manager. '
+        'Requires explicit user confirmation; this loads a kernel module and '
+        'cannot be undone. Fails when this kernel has no bundled profile.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'managerPackage': stringProperty(
+          description:
+              'Root manager that takes over. Defaults to the currently '
+              'selected manager.',
+        ),
+      },
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final String requested = stringArg(arguments, 'managerPackage');
+      final String packageName;
+      if (requested.isNotEmpty) {
+        packageName = requested;
+      } else {
+        final RootManager? selected = await ref.read(
+          selectedRootManagerProvider.future,
+        );
+        if (selected == null) {
+          throw ArgumentError('No root manager selected and none given');
+        }
+        packageName = selected.packageName;
+      }
+      final UhidRootOutcome outcome = await ref.read(
+        runUhidRootProvider(
+          managerPackage: packageName,
+          ksudPath: '',
+        ).future,
+      );
+      return jsonEncode(<String, Object?>{
+        'exitCode': outcome.exitCode,
+        'timedOut': outcome.timedOut,
+        'durationMs': outcome.durationMs,
+        'succeeded': outcome.exitCode == 0 && !outcome.timedOut,
+        'output': outcome.output,
       });
     },
   ),

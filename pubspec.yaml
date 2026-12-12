@@ -180,6 +180,16 @@ flutter:
     # 历史 OTA 清单，由 .bin/build_ota_catalog.py 生成
     - assets/escalation/ota/pixel.json
     - assets/escalation/ota/realme.json
+    # UHIDRoot：上游 aapplle/uhidroot（GPL-2.0）的 PIE 载荷、交接脚本、
+    # 机型 profile 与内核符号表。子目录逐个声明，Flutter 不递归。
+    - assets/escalation/uhidroot/tool
+    - assets/escalation/uhidroot/late-load.sh
+    - assets/escalation/uhidroot/ksu_stage.sh
+    - assets/escalation/uhidroot/profiles/template.json
+    - assets/escalation/uhidroot/profiles/aapplle/
+    - assets/escalation/uhidroot/profiles/wacom/
+    - assets/escalation/uhidroot/kosyms/
+    - assets/escalation/uhidroot/licenses/
     # 设置页「开源许可」展示的协议与第三方声明
     - LICENSE
     - THIRD_PARTY_NOTICES.md

@@ -28,7 +28,7 @@ enum EscalationMode {
     EscalationMode.ghostLock => true,
     EscalationMode.ghostKey => true,
     EscalationMode.vivoWired => false,
-    EscalationMode.uhidRoot => false,
+    EscalationMode.uhidRoot => true,
     EscalationMode.sharkMoto => false,
   };
 

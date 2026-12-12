@@ -1832,5 +1832,18 @@
   "chatCoolapkLoginSignedInTitle": "Signed in to Coolapk",
   "chatCoolapkLoginSignedInHint": "The sign-in is active now, ask me to retry the request.",
   "chatCoolapkLoginSignedInAction": "Signed in",
-  "chatCoolapkLoginSettingsHint": "You can also sign in or out from Settings › Coolapk."
+  "chatCoolapkLoginSettingsHint": "You can also sign in or out from Settings › Coolapk.",
+  "escalationUhidRootTitle": "UHIDRoot escalation",
+  "escalationUhidRootConfirmBody": "This loads the KernelSU module into the kernel and hands root over to the selected manager. It cannot be undone, and a failure may reboot the device.",
+  "escalationUhidRootConfirmManager": "Hand over to",
+  "escalationUhidRootConfirmAction": "Start",
+  "escalationUhidRootRunning": "Starting UHIDRoot escalation (handing over to {manager})",
+  "escalationUhidRootNoManager": "No root manager selected: UHIDRoot hands over through the manager's ksud, so install one and select it first.",
+  "escalationUhidRootNoProfile": "No UHIDRoot profile for this kernel ({release}); this route cannot run here.",
+  "escalationUhidRootAssetMissing": "The UHIDRoot payload is missing and cannot run.",
+  "escalationUhidRootPushFailed": "Failed to push the UHIDRoot payload: {detail}",
+  "escalationUhidRootSucceeded": "UHIDRoot finished: the manager took over KernelSU",
+  "escalationUhidRootFailed": "UHIDRoot failed; check the last lines above",
+  "escalationUhidRootTimedOut": "UHIDRoot timed out; the device may still be running it",
+  "chatToolDesc_escalation_run_uhidroot": "Run the UHIDRoot escalation (push payload, load the kernel module, hand over to the manager)"
 }

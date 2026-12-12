@@ -6655,6 +6655,84 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'也可以从「设置 › 酷安」登录或退出。'**
   String get chatCoolapkLoginSettingsHint;
+
+  /// 提权确认弹窗标题
+  ///
+  /// In zh, this message translates to:
+  /// **'UHIDRoot 提权'**
+  String get escalationUhidRootTitle;
+
+  /// UHIDRoot 确认弹窗正文
+  ///
+  /// In zh, this message translates to:
+  /// **'这一步会在内核里装上 KernelSU 模块，并把 root 交给选中的管理器。过程不可逆，失败可能让设备重启。'**
+  String get escalationUhidRootConfirmBody;
+
+  /// 确认弹窗里显示接管管理器的行标签
+  ///
+  /// In zh, this message translates to:
+  /// **'接管管理器'**
+  String get escalationUhidRootConfirmManager;
+
+  /// 确认弹窗的主按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'开始提权'**
+  String get escalationUhidRootConfirmAction;
+
+  /// 写屏：开始 UHIDRoot，带管理器名
+  ///
+  /// In zh, this message translates to:
+  /// **'开始 UHIDRoot 提权（移交 {manager}）'**
+  String escalationUhidRootRunning(Object manager);
+
+  /// 没有选中管理器时的提示
+  ///
+  /// In zh, this message translates to:
+  /// **'没有选中 root 管理器：UHIDRoot 要靠管理器的 ksud 完成接管，先装一个并选中它。'**
+  String get escalationUhidRootNoManager;
+
+  /// 内核没有 profile 时的提示
+  ///
+  /// In zh, this message translates to:
+  /// **'这台机器的内核（{release}）没有对应的 UHIDRoot 配置，跑不了这条路线。'**
+  String escalationUhidRootNoProfile(Object release);
+
+  /// 资产缺失提示
+  ///
+  /// In zh, this message translates to:
+  /// **'UHIDRoot 载荷缺失，无法运行。'**
+  String get escalationUhidRootAssetMissing;
+
+  /// 推送失败提示
+  ///
+  /// In zh, this message translates to:
+  /// **'推送 UHIDRoot 载荷失败：{detail}'**
+  String escalationUhidRootPushFailed(Object detail);
+
+  /// UHIDRoot 成功
+  ///
+  /// In zh, this message translates to:
+  /// **'UHIDRoot 完成：KernelSU 已由管理器接管'**
+  String get escalationUhidRootSucceeded;
+
+  /// UHIDRoot 失败
+  ///
+  /// In zh, this message translates to:
+  /// **'UHIDRoot 失败，看上面输出的最后几行'**
+  String get escalationUhidRootFailed;
+
+  /// UHIDRoot 超时
+  ///
+  /// In zh, this message translates to:
+  /// **'UHIDRoot 超时结束；设备侧可能仍在跑'**
+  String get escalationUhidRootTimedOut;
+
+  /// 工具描述-escalation_run_uhidroot
+  ///
+  /// In zh, this message translates to:
+  /// **'执行 UHIDRoot 提权（推载荷、打内核模块、移交给管理器）'**
+  String get chatToolDesc_escalation_run_uhidroot;
 }
 
 class _AppLocalizationsDelegate

@@ -3858,4 +3858,56 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatCoolapkLoginSettingsHint =>
       'You can also sign in or out from Settings › Coolapk.';
+
+  @override
+  String get escalationUhidRootTitle => 'UHIDRoot escalation';
+
+  @override
+  String get escalationUhidRootConfirmBody =>
+      'This loads the KernelSU module into the kernel and hands root over to the selected manager. It cannot be undone, and a failure may reboot the device.';
+
+  @override
+  String get escalationUhidRootConfirmManager => 'Hand over to';
+
+  @override
+  String get escalationUhidRootConfirmAction => 'Start';
+
+  @override
+  String escalationUhidRootRunning(Object manager) {
+    return 'Starting UHIDRoot escalation (handing over to $manager)';
+  }
+
+  @override
+  String get escalationUhidRootNoManager =>
+      'No root manager selected: UHIDRoot hands over through the manager\'s ksud, so install one and select it first.';
+
+  @override
+  String escalationUhidRootNoProfile(Object release) {
+    return 'No UHIDRoot profile for this kernel ($release); this route cannot run here.';
+  }
+
+  @override
+  String get escalationUhidRootAssetMissing =>
+      'The UHIDRoot payload is missing and cannot run.';
+
+  @override
+  String escalationUhidRootPushFailed(Object detail) {
+    return 'Failed to push the UHIDRoot payload: $detail';
+  }
+
+  @override
+  String get escalationUhidRootSucceeded =>
+      'UHIDRoot finished: the manager took over KernelSU';
+
+  @override
+  String get escalationUhidRootFailed =>
+      'UHIDRoot failed; check the last lines above';
+
+  @override
+  String get escalationUhidRootTimedOut =>
+      'UHIDRoot timed out; the device may still be running it';
+
+  @override
+  String get chatToolDesc_escalation_run_uhidroot =>
+      'Run the UHIDRoot escalation (push payload, load the kernel module, hand over to the manager)';
 }

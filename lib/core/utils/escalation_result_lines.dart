@@ -1,5 +1,6 @@
 import 'package:Aisupass/core/utils/escalation_reason.dart';
 import 'package:Aisupass/core/utils/terminal_text_writer.dart';
+import 'package:Aisupass/features/escalation/data/datasources/uhid_root_action_datasource.dart';
 import 'package:Aisupass/features/escalation/domain/enums/dirty_frag_kind.dart';
 import 'package:Aisupass/features/escalation/domain/enums/ghost_key_kind.dart';
 import 'package:Aisupass/features/escalation/domain/enums/ghost_lock_kind.dart';
@@ -235,6 +236,53 @@ EscalationLines ghostLockResultLines(
   }
   return (head: const <EscalationLine>[], tail: tail);
 }
+
+/// UHIDRoot 一次性结果 → 待写屏行。
+///
+/// 上游只回一个退出码：`0` 表示 `tool` 与交接脚本都跑完了，非 `0` 表示卡在
+/// 某一步。具体卡在哪看它的输出，这里不自作推断。
+EscalationLines uhidRootResultLines(
+  UhidRootOutcome outcome,
+  AppLocalizations l10n,
+) {
+  final bool ok = outcome.exitCode == 0 && !outcome.timedOut;
+  return (
+    head: const <EscalationLine>[],
+    tail: <EscalationLine>[
+      (
+        text: outcome.timedOut
+            ? l10n.escalationUhidRootTimedOut
+            : ok
+            ? l10n.escalationUhidRootSucceeded
+            : l10n.escalationUhidRootFailed,
+        tone: ok ? EscalationTone.success : EscalationTone.error,
+      ),
+      (
+        text: _exitTag(
+          outcome.exitCode,
+          outcome.durationMs,
+          outcome.timedOut,
+          l10n,
+        ),
+        tone: EscalationTone.dim,
+      ),
+    ],
+  );
+}
+
+/// UHIDRoot 异常 → 写屏文案。
+///
+/// 原因码来自 [UhidRootException]，没有详情时给出通用失败文案。
+String uhidRootErrorText(AppLocalizations l10n, Object error) =>
+    switch (error) {
+      UhidRootException(code: 'noProfile') =>
+        l10n.escalationUhidRootNoProfile(''),
+      UhidRootException(code: 'assetMissing') =>
+        l10n.escalationUhidRootAssetMissing,
+      UhidRootException(code: 'pushFailed', detail: final String detail) =>
+        l10n.escalationUhidRootPushFailed(detail),
+      _ => '${l10n.escalationInvokeFailed}：$error',
+    };
 
 /// 退出码行：`[exit N · 1234 ms]`，超时追加标记。
 String _exitTag(

@@ -3590,4 +3590,52 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get chatCoolapkLoginSettingsHint => '也可以从「设置 › 酷安」登录或退出。';
+
+  @override
+  String get escalationUhidRootTitle => 'UHIDRoot 提权';
+
+  @override
+  String get escalationUhidRootConfirmBody =>
+      '这一步会在内核里装上 KernelSU 模块，并把 root 交给选中的管理器。过程不可逆，失败可能让设备重启。';
+
+  @override
+  String get escalationUhidRootConfirmManager => '接管管理器';
+
+  @override
+  String get escalationUhidRootConfirmAction => '开始提权';
+
+  @override
+  String escalationUhidRootRunning(Object manager) {
+    return '开始 UHIDRoot 提权（移交 $manager）';
+  }
+
+  @override
+  String get escalationUhidRootNoManager =>
+      '没有选中 root 管理器：UHIDRoot 要靠管理器的 ksud 完成接管，先装一个并选中它。';
+
+  @override
+  String escalationUhidRootNoProfile(Object release) {
+    return '这台机器的内核（$release）没有对应的 UHIDRoot 配置，跑不了这条路线。';
+  }
+
+  @override
+  String get escalationUhidRootAssetMissing => 'UHIDRoot 载荷缺失，无法运行。';
+
+  @override
+  String escalationUhidRootPushFailed(Object detail) {
+    return '推送 UHIDRoot 载荷失败：$detail';
+  }
+
+  @override
+  String get escalationUhidRootSucceeded => 'UHIDRoot 完成：KernelSU 已由管理器接管';
+
+  @override
+  String get escalationUhidRootFailed => 'UHIDRoot 失败，看上面输出的最后几行';
+
+  @override
+  String get escalationUhidRootTimedOut => 'UHIDRoot 超时结束；设备侧可能仍在跑';
+
+  @override
+  String get chatToolDesc_escalation_run_uhidroot =>
+      '执行 UHIDRoot 提权（推载荷、打内核模块、移交给管理器）';
 }

@@ -20,9 +20,11 @@ import 'package:Aisupass/features/escalation/domain/models/payload.dart';
 import 'package:Aisupass/features/escalation/domain/models/root_manager.dart';
 import 'package:Aisupass/features/escalation/presentation/controllers/manual_escalation_controller.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_action_provider.dart';
+import 'package:Aisupass/features/escalation/data/datasources/uhid_root_action_datasource.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_query_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_record_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/terminal_session_provider.dart';
+import 'package:Aisupass/features/escalation/presentation/providers/uhid_root_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/dirty_frag_confirm_dialog.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/ghost_key_confirm_dialog.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/ghost_key_progress_panel.dart';
@@ -32,6 +34,7 @@ import 'package:Aisupass/features/escalation/presentation/widgets/payload_confir
 import 'package:Aisupass/features/escalation/presentation/widgets/terminal_channel_chip.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/terminal_key_bar.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/terminal_link_notice.dart';
+import 'package:Aisupass/features/escalation/presentation/widgets/uhid_root_confirm_dialog.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -143,13 +146,27 @@ class TerminalPage extends HookConsumerWidget {
             ),
           );
 
+    final RootManager? uhidRootManager = ref
+        .watch(selectedRootManagerProvider)
+        .value;
+    final ValueNotifier<bool> uhidRootStarted = useState<bool>(false);
+    final AsyncValue<UhidRootOutcome>? uhidRoot =
+        !uhidRootStarted.value || uhidRootManager == null
+        ? null
+        : ref.watch(
+            runUhidRootProvider(
+              managerPackage: uhidRootManager.packageName,
+              ksudPath: '',
+            ),
+          );
+
     final bool running =
         busy.value ||
         (handoff?.isLoading ?? false) ||
         (dirtyFrag?.isLoading ?? false) ||
         (ghostKey?.isLoading ?? false) ||
-        (ghostLock?.isLoading ?? false);
-
+        (ghostLock?.isLoading ?? false) ||
+        (uhidRoot?.isLoading ?? false);
     Future<void> startExploit() => flow.startExploit();
 
     /// 载荷提权：先选一条（自动匹配或清单里指定），确认后执行。
@@ -179,6 +196,26 @@ class TerminalPage extends HookConsumerWidget {
     /// 停止本侧读取；设备侧进程继续跑。
     Future<void> stopGhostLock() => flow.stopGhostLock(
       onError: (Object error) => ToastMessage.error(error),
+    );
+
+    /// 跑一次 UHIDRoot。
+    ///
+    /// 需要先选中管理器：上游的交接脚本靠 ksud 把 KernelSU 模块装上去，
+    /// 没有管理器就没有交接对象。
+    Future<void> startUhidRoot() => flow.startUhidRoot(
+      confirm: ({required RootManager manager}) async {
+        if (!context.mounted) return false;
+        return showUhidRootConfirmDialog(context, manager: manager);
+      },
+      onStart: (RootManager manager) {
+        uhidRootStarted.value = true;
+        ref.invalidate(
+          runUhidRootProvider(
+            managerPackage: manager.packageName,
+            ksudPath: '',
+          ),
+        );
+      },
     );
 
     /// 把临时 root 移交给当前选定的管理器。
@@ -297,10 +334,11 @@ class TerminalPage extends HookConsumerWidget {
               case EscalationMode.ghostLock:
                 unawaited(startGhostLock());
               case EscalationMode.vivoWired:
-              case EscalationMode.uhidRoot:
               case EscalationMode.sharkMoto:
               case null:
                 break;
+              case EscalationMode.uhidRoot:
+                unawaited(startUhidRoot());
             }
         }
       });
@@ -535,6 +573,31 @@ class TerminalPage extends HookConsumerWidget {
       );
       return null;
     }, <Object?>[ghostLock]);
+
+    // UHIDRoot 一次性返回结果：没中间块，拿到就是终局。
+    useEffect(() {
+      final AsyncValue<UhidRootOutcome>? state = uhidRoot;
+      if (state == null) return null;
+      state.when(
+        loading: () {},
+        error: (Object error, StackTrace stackTrace) {
+          writer.writeLine(
+            uhidRootErrorText(l10n, error),
+            color: TerminalTextWriter.red,
+          );
+          uhidRootStarted.value = false;
+        },
+        data: (UhidRootOutcome outcome) {
+          writeEscalationResult(
+            writer,
+            uhidRootResultLines(outcome, l10n),
+            stream: outcome.output,
+          );
+          uhidRootStarted.value = false;
+        },
+      );
+      return null;
+    }, <Object?>[uhidRoot]);
 
     return Scaffold(
       appBar: AppBar(

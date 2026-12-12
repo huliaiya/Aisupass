@@ -336,6 +336,43 @@ class ManualEscalationController {
     onStart(manager, safeMode);
   }
 
+  /// 跑一次 UHIDRoot。
+  ///
+  /// 上游的攻击与交接都要选中管理器：交接脚本靠 ksud 装 KernelSU 模块，
+  /// 没选管理器就拉起不了。
+  Future<void> startUhidRoot({
+    required Future<bool> Function({required RootManager manager}) confirm,
+    required void Function(RootManager manager) onStart,
+  }) async {
+    if (_isBusy()) return;
+
+    final RootManager? manager;
+    try {
+      manager = await _ref.read(selectedRootManagerProvider.future);
+    } catch (error) {
+      _writeLine(
+        '${_l10n.escalationInvokeFailed}：$error',
+        EscalationTone.error,
+      );
+      return;
+    }
+    if (manager == null) {
+      _writeLine(_l10n.escalationUhidRootNoManager, EscalationTone.notice);
+      return;
+    }
+
+    final bool confirmed = await confirm(manager: manager);
+    if (!confirmed) return;
+
+    _writeLine('', EscalationTone.normal);
+    _writeLine(
+      _l10n.escalationUhidRootRunning(manager.displayName),
+      EscalationTone.notice,
+    );
+    _ref.invalidate(shellConnectionProvider);
+    onStart(manager);
+  }
+
   /// 停止本侧读取；设备侧进程继续跑。
   Future<void> stopGhostKey({
     required void Function(Object error) onError,
