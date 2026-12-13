@@ -49,6 +49,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGlassBgOpacity => 'Background opacity';
 
   @override
+  String get settingsGlassChatScrim => 'Chat background dim';
+
+  @override
   String get glassBlurOff => 'Off';
 
   @override

@@ -52,6 +52,10 @@
   "@settingsGlassBgOpacity": {
     "description": "背景与玻璃分组-背景图自身不透明度滑块"
   },
+  "settingsGlassChatScrim": "对话背景遮罩",
+  "@settingsGlassChatScrim": {
+    "description": "背景与玻璃分组-对话页压暗壁纸的遮罩不透明度滑块"
+  },
   "glassBlurOff": "关",
   "@glassBlurOff": {
     "description": "模糊强度档位-关闭"

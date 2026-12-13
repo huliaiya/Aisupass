@@ -1,6 +1,7 @@
 import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
+import 'package:Aisupass/core/providers/glass_settings_provider.dart';
 import 'package:Aisupass/core/routes/app_route.dart';
 import 'package:Aisupass/core/utils/platform.dart';
 import 'package:Aisupass/features/ai/domain/models/ai_config.dart';
@@ -39,6 +40,9 @@ class ChatPage extends HookConsumerWidget {
 
     final ChatState state = ref.watch(chatControllerProvider);
     final ChatController controller = ref.read(chatControllerProvider.notifier);
+    final double chatScrimAlpha = ref.watch(
+      glassSettingsProvider.select((GlassSettings s) => s.chatScrimAlpha),
+    );
     final AsyncValue<AiConfigState> configAsync = ref.watch(aiConfigProvider);
     final AiConfig? config = configAsync.value?.current;
     final AiBrand? brand = resolveAiBrand(
@@ -167,29 +171,39 @@ class ChatPage extends HookConsumerWidget {
             ],
           );
 
-    final Widget body = Column(
+    final Widget body = Stack(
       children: <Widget>[
-        Expanded(
-          child: isDesktop
-              ? Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 860),
-                    child: conversation,
-                  ),
-                )
-              : conversation,
-        ),
-        if (needsConfig)
-          ChatIssueBanner(
-            message: l10n.chatIssueNoConfig,
-            actionLabel: l10n.aiConfigTitle,
-            onAction: () => context.push(AppRoute.aiConfig),
+        // 遮罩压在壁纸上、正文之下；页面底色透明，遮罩用 surface 色保证随主题明暗。
+        Positioned.fill(
+          child: ColoredBox(
+            color: context.colorScheme.surface.withValues(alpha: chatScrimAlpha),
           ),
-        ChatInputBar(
-          streaming: state.streaming,
-          onSend: (String text, List<ChatAttachment> attachments) =>
-              handleSend(text, attachments: attachments),
-          onStop: controller.stop,
+        ),
+        Column(
+          children: <Widget>[
+            Expanded(
+              child: isDesktop
+                  ? Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 860),
+                        child: conversation,
+                      ),
+                    )
+                  : conversation,
+            ),
+            if (needsConfig)
+              ChatIssueBanner(
+                message: l10n.chatIssueNoConfig,
+                actionLabel: l10n.aiConfigTitle,
+                onAction: () => context.push(AppRoute.aiConfig),
+              ),
+            ChatInputBar(
+              streaming: state.streaming,
+              onSend: (String text, List<ChatAttachment> attachments) =>
+                  handleSend(text, attachments: attachments),
+              onStop: controller.stop,
+            ),
+          ],
         ),
       ],
     );

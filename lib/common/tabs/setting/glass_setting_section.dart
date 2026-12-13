@@ -139,6 +139,17 @@ class GlassSettingSection extends HookConsumerWidget {
           enabled: settings.hasCustomBackground,
           onChanged: notifier.setBackgroundOpacity,
         ),
+        const _SectionDivider(),
+        _GlassSlider(
+          icon: Icons.contrast_rounded,
+          title: l10n.settingsGlassChatScrim,
+          value: settings.chatScrimAlpha,
+          min: 0,
+          max: 1,
+          divisions: 100,
+          valueLabel: '${(settings.chatScrimAlpha * 100).round()}%',
+          onChanged: notifier.setChatScrimAlpha,
+        ),
       ],
     );
   }

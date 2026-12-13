@@ -16,6 +16,7 @@ class GlassSettings {
     this.blurSigma = 24,
     this.surfaceAlpha = 0.72,
     this.backgroundOpacity = 1,
+    this.chatScrimAlpha = 0.55,
     this.backgroundPath,
   });
 
@@ -28,6 +29,9 @@ class GlassSettings {
   /// 背景图自身的不透明度，用来把壁纸压淡以免盖过前景文字。
   final double backgroundOpacity;
 
+  /// 对话页压在壁纸上、文字之下的遮罩不透明度。
+  final double chatScrimAlpha;
+
   /// 自定义背景图的文件名（存在应用文档目录的 `glass/` 下）。
   /// 只存文件名不存绝对路径：iOS 的应用沙箱路径每次安装都会变。
   final String? backgroundPath;
@@ -39,12 +43,14 @@ class GlassSettings {
     double? blurSigma,
     double? surfaceAlpha,
     double? backgroundOpacity,
+    double? chatScrimAlpha,
     String? backgroundPath,
     bool clearBackground = false,
   }) => GlassSettings(
     blurSigma: blurSigma ?? this.blurSigma,
     surfaceAlpha: surfaceAlpha ?? this.surfaceAlpha,
     backgroundOpacity: backgroundOpacity ?? this.backgroundOpacity,
+    chatScrimAlpha: chatScrimAlpha ?? this.chatScrimAlpha,
     backgroundPath: clearBackground ? null : (backgroundPath ?? this.backgroundPath),
   );
 
@@ -52,6 +58,7 @@ class GlassSettings {
     'blurSigma': blurSigma,
     'surfaceAlpha': surfaceAlpha,
     'backgroundOpacity': backgroundOpacity,
+    'chatScrimAlpha': chatScrimAlpha,
     'backgroundPath': backgroundPath,
   };
 
@@ -61,6 +68,8 @@ class GlassSettings {
     // 读取时钳到下限，用户可以在设置里再往上调，但不会被旧值卡在不可读状态。
     surfaceAlpha: ((json['surfaceAlpha'] as num?)?.toDouble() ?? 0.72).clamp(0.5, 1),
     backgroundOpacity: (json['backgroundOpacity'] as num?)?.toDouble() ?? 1,
+    // 旧配置没有这个键，给出可读的默认值；坏数据也不能把遮罩拉到全透明或全黑。
+    chatScrimAlpha: ((json['chatScrimAlpha'] as num?)?.toDouble() ?? 0.55).clamp(0, 1),
     backgroundPath: json['backgroundPath'] as String?,
   );
 }
@@ -128,6 +137,11 @@ class GlassSettingsNotifier extends Notifier<GlassSettings> {
 
   Future<void> setBackgroundOpacity(double value) async {
     state = state.copyWith(backgroundOpacity: value);
+    await _persist();
+  }
+
+  Future<void> setChatScrimAlpha(double value) async {
+    state = state.copyWith(chatScrimAlpha: value);
     await _persist();
   }
 

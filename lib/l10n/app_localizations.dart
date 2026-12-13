@@ -176,6 +176,12 @@ abstract class AppLocalizations {
   /// **'背景图透明度'**
   String get settingsGlassBgOpacity;
 
+  /// 背景与玻璃分组-对话页压暗壁纸的遮罩不透明度滑块
+  ///
+  /// In zh, this message translates to:
+  /// **'对话背景遮罩'**
+  String get settingsGlassChatScrim;
+
   /// 模糊强度档位-关闭
   ///
   /// In zh, this message translates to:

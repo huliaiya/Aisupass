@@ -49,6 +49,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsGlassBgOpacity => '背景图透明度';
 
   @override
+  String get settingsGlassChatScrim => '对话背景遮罩';
+
+  @override
   String get glassBlurOff => '关';
 
   @override

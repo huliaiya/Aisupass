@@ -13,6 +13,7 @@
   "settingsGlassBlur": "Blur strength",
   "settingsGlassSurfaceAlpha": "Glass opacity",
   "settingsGlassBgOpacity": "Background opacity",
+  "settingsGlassChatScrim": "Chat background dim",
   "glassBlurOff": "Off",
   "glassBlurWeak": "Weak",
   "glassBlurMedium": "Medium",
