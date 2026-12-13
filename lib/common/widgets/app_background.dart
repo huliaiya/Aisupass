@@ -47,8 +47,8 @@ class AppBackground extends HookConsumerWidget {
 
   /// 默认背景：几团低透明度彩色光斑。
   ///
-  /// 光斑本身几乎看不见，它的作用是被上层玻璃模糊、放大成一块有明暗过渡的
-  /// 色域。中心位置用屏幕宽高的比例表示，换机型时相对位置不变，不会错位。
+  /// 光斑要足够明显：它们是被上层玻璃模糊、放大成色域的素材，太淡的话
+  /// 背景接近纯灰，玻璃压上去就是一张白纸。中心位置用屏幕宽高的比例表示，换机型时相对位置不变，不会错位。
   List<Widget> _glows(BuildContext context, Size size) {
     final bool isDark = context.isDark;
     final ColorScheme scheme = context.colorScheme;
@@ -60,28 +60,28 @@ class AppBackground extends HookConsumerWidget {
         center: const Offset(-0.05, -0.02),
         extent: 1.05,
         color: scheme.primary,
-        alpha: isDark ? 0.42 : 0.32,
+        alpha: isDark ? 0.52 : 0.50,
       ),
       // 右下：第三色，与左上形成对角张力。
       _Glow(
         center: const Offset(1.02, 0.92),
         extent: 1.15,
         color: scheme.tertiary,
-        alpha: isDark ? 0.36 : 0.28,
+        alpha: isDark ? 0.46 : 0.44,
       ),
       // 右上偏中：第二色，填补上中部的纯色空档。
       _Glow(
         center: const Offset(0.92, 0.16),
         extent: 0.80,
         color: scheme.secondary,
-        alpha: isDark ? 0.30 : 0.22,
+        alpha: isDark ? 0.40 : 0.36,
       ),
       // 左下：主色的小一团，避免底部整片死平。
       _Glow(
         center: const Offset(0.16, 0.88),
         extent: 0.72,
         color: scheme.primary,
-        alpha: isDark ? 0.28 : 0.20,
+        alpha: isDark ? 0.36 : 0.32,
       ),
     ];
 
@@ -121,21 +121,29 @@ class AppBackground extends HookConsumerWidget {
     double opacity,
     bool isDark,
   ) {
+    final double alpha = opacity.clamp(0, 1);
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
-        Opacity(
-          opacity: opacity.clamp(0, 1),
-          child: Image.file(
-            image,
-            fit: BoxFit.cover,
-            alignment: Alignment.center,
-            // 重建时不闪白：同一文件路径重新走一遍解码会先绘制空帧。
-            gaplessPlayback: true,
-            errorBuilder: (BuildContext context, Object error, StackTrace? st) =>
-                const SizedBox.shrink(),
-          ),
+        // 用叠色而不是 Opacity 包图片：Opacity 会开一个 saveLayer，而它上层
+        // 还有 BackdropFilter，两个临时缓冲叠在一起会在重绘时闪。
+        Image.file(
+          image,
+          key: ValueKey<String>(image.path),
+          fit: BoxFit.cover,
+          alignment: Alignment.center,
+          // 重建时不闪白：同一文件路径重新走一遍解码会先绘制空帧。
+          gaplessPlayback: true,
+          errorBuilder: (BuildContext context, Object error, StackTrace? st) =>
+              const SizedBox.shrink(),
         ),
+        if (alpha < 1)
+          IgnorePointer(
+            child: ColoredBox(
+              color: (isDark ? AppColors.darkScaffold : AppColors.lightScaffold)
+                  .withValues(alpha: 1 - alpha),
+            ),
+          ),
         IgnorePointer(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -169,8 +177,10 @@ class AppBackgroundShell extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
-        const AppBackground(),
-        if (child != null) child!,
+        // 背景层单独成一个 layer：它下面的内容不会变，上层滚动时不该让它
+        // 跟着重绘。不加这层的话，每次列表滚动背景都要重新合成一遍。
+        const RepaintBoundary(child: AppBackground()),
+        ?child,
       ],
     );
   }

@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -48,93 +49,102 @@ class AppStatusCard extends HookWidget {
     final bool isDark = context.isDark;
     final bool highlight = isActivated && !isLoading;
 
-    return Container(
-      constraints: BoxConstraints(minHeight: 76.h),
-      padding: EdgeInsets.fromLTRB(14.w, 12.h, 6.w, 12.h),
-      decoration: BoxDecoration(
-        // 激活态直接铺主题表面色：日间纯白、夜间深灰，与 AI 卡片保持一致；
-        // 未激活态用极淡的中性底，视觉上退到背景里。
-        color: highlight
-            ? colorScheme.surface
-            : colorScheme.onSurface.withValues(alpha: isDark ? 0.06 : 0.04),
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(
-          color: highlight
-              ? colorScheme.primary.withValues(alpha: isDark ? 0.42 : 0.28)
-              : colorScheme.outline.withValues(alpha: isDark ? 0.24 : 0.12),
-        ),
-      ),
-      // 透明 Material 承载刷新按钮的水波纹，否则会被卡片底色盖住。
-      child: Material(
-        type: MaterialType.transparency,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Row(
+    // 走 AppGlass 而不是自己铺 surface 色：不透明的白会把背景层整个挡掉，
+    // 卡片看起来就是一张实心纸，与周围玻璃没有层次差别。
+    return AppGlass(
+      borderRadius: BorderRadius.circular(16.r),
+      // 未激活态压一层中性底色，让它退到背景里，一眼能分出状态。
+      color: highlight
+          ? null
+          : colorScheme.onSurface.withValues(alpha: isDark ? 0.06 : 0.04),
+      borderColor: highlight
+          ? colorScheme.primary.withValues(alpha: isDark ? 0.42 : 0.28)
+          : colorScheme.outline.withValues(alpha: isDark ? 0.24 : 0.12),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: 76.h),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(14.w, 12.h, 6.w, 12.h),
+          // 透明 Material 承载刷新按钮的水波纹，否则会被卡片底色盖住。
+          child: Material(
+            type: MaterialType.transparency,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Icon(
-                  icon,
-                  size: 26.sp,
-                  color: highlight
-                      ? colorScheme.primary
-                      : colorScheme.onSurfaceVariant.withValues(alpha: 0.62),
-                ),
-                SizedBox(width: 12.w),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15.sp,
-                          fontWeight: FontWeight.w700,
-                          height: 1.2,
-                          color: colorScheme.onSurface.withValues(alpha: 0.90),
-                        ),
+                Row(
+                  children: <Widget>[
+                    Icon(
+                      icon,
+                      size: 26.sp,
+                      color: highlight
+                          ? colorScheme.primary
+                          : colorScheme.onSurfaceVariant.withValues(
+                              alpha: 0.62,
+                            ),
+                    ),
+                    SizedBox(width: 12.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 15.sp,
+                              fontWeight: FontWeight.w700,
+                              height: 1.2,
+                              color: colorScheme.onSurface.withValues(
+                                alpha: 0.90,
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: 3.h),
+                          Text(
+                            subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w500,
+                              height: 1.2,
+                              color: highlight
+                                  ? colorScheme.primary
+                                  : colorScheme.onSurface.withValues(
+                                      alpha: 0.56,
+                                    ),
+                            ),
+                          ),
+                        ],
                       ),
-                      SizedBox(height: 3.h),
-                      Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w500,
-                          height: 1.2,
-                          color: highlight
-                              ? colorScheme.primary
-                              : colorScheme.onSurface.withValues(alpha: 0.56),
-                        ),
+                    ),
+                    if (onRefresh != null) ...<Widget>[
+                      SizedBox(width: 6.w),
+                      _RefreshButton(
+                        onPressed: isRefreshing ? null : onRefresh,
+                        color: highlight
+                            ? colorScheme.primary
+                            : colorScheme.onSurfaceVariant.withValues(
+                                alpha: 0.62,
+                              ),
+                        tooltip: context.l10n.refreshTooltip,
                       ),
                     ],
-                  ),
+                  ],
                 ),
-                if (onRefresh != null) ...<Widget>[
-                  SizedBox(width: 6.w),
-                  _RefreshButton(
-                    onPressed: isRefreshing ? null : onRefresh,
-                    color: highlight
-                        ? colorScheme.primary
-                        : colorScheme.onSurfaceVariant.withValues(alpha: 0.62),
-                    tooltip: context.l10n.refreshTooltip,
+                if (footer != null) ...<Widget>[
+                  SizedBox(height: 10.h),
+                  Padding(
+                    // 右侧补回刷新按钮占掉的内边距，让底部内容与左侧图标对齐。
+                    padding: EdgeInsets.only(right: 8.w),
+                    child: footer!,
                   ),
                 ],
               ],
             ),
-            if (footer != null) ...<Widget>[
-              SizedBox(height: 10.h),
-              Padding(
-                // 右侧补回刷新按钮占掉的内边距，让底部内容与左侧图标对齐。
-                padding: EdgeInsets.only(right: 8.w),
-                child: footer!,
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );

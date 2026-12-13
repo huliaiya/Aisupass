@@ -1,5 +1,6 @@
 import 'package:Aisupass/core/themes/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// 应用主题构建器。
 ///
@@ -38,8 +39,19 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        backgroundColor: scaffold,
+        // 顶栏透明：它下面是背景层，不透明底会在状态栏处切出一道硬边。
+        backgroundColor: Colors.transparent,
         foregroundColor: colorScheme.onSurface,
+        // 状态栏图标跟主题明暗走；不指定的话浅色背景上会留下白色图标看不清。
+        systemOverlayStyle: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+          statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarIconBrightness: isDark
+              ? Brightness.light
+              : Brightness.dark,
+        ),
       ),
       dividerTheme: DividerThemeData(
         color: colorScheme.outline.withValues(alpha: isDark ? 0.24 : 0.12),

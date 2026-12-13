@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/themes/ai_activation_theme.dart';
 import 'package:Aisupass/features/ai/domain/models/ai_activation_state.dart';
@@ -11,7 +12,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 /// 未配置时降级为中性底色，提示先去配置大模型；
 /// 连不上时保持卡片可读但换警示色，把失败原因给出来，避免被误读成「配置丢了」。
 class AppAiActivationCard extends HookWidget {
-  const AppAiActivationCard({super.key, required this.status, this.isLoading = false});
+  const AppAiActivationCard({
+    super.key,
+    required this.status,
+    this.isLoading = false,
+  });
 
   final AiActivationStatus status;
 
@@ -24,8 +29,12 @@ class AppAiActivationCard extends HookWidget {
     final bool isDark = context.isDark;
     final bool highlight = status.isActive && !isLoading;
     // 连不上的警示色比 error 柔一档：整卡着色太刺眼，只做底色与描边的暗示。
-    final Color warnColor = colorScheme.error.withValues(alpha: isDark ? 0.16 : 0.10);
-    final Color warnBorder = colorScheme.error.withValues(alpha: isDark ? 0.45 : 0.35);
+    final Color warnColor = colorScheme.error.withValues(
+      alpha: isDark ? 0.16 : 0.10,
+    );
+    final Color warnBorder = colorScheme.error.withValues(
+      alpha: isDark ? 0.45 : 0.35,
+    );
     final bool unreachable =
         !isLoading && status.state == AiActivationState.unreachable;
 
@@ -46,12 +55,12 @@ class AppAiActivationCard extends HookWidget {
             ? buildAiActivationGlowShadows(isDark: isDark)
             : null,
       ),
-      child: Container(
+      // 内层走 AppGlass：铺不透明的 surface 色会把背景层完全挡住，
+      // 这张卡就成了实心纸，与右侧状态卡的玻璃质感对不上。
+      child: AppGlass(
+        borderRadius: BorderRadius.circular(highlight ? 14.r : 16.r),
+        borderWidth: 0,
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-        decoration: BoxDecoration(
-          color: highlight ? colorScheme.surface : Colors.transparent,
-          borderRadius: BorderRadius.circular(highlight ? 14.r : 16.r),
-        ),
         child: Row(
           children: <Widget>[
             _buildIcon(context, highlight),
@@ -135,7 +144,8 @@ class AppAiActivationCard extends HookWidget {
 
     return ShaderMask(
       blendMode: BlendMode.srcIn,
-      shaderCallback: (Rect bounds) => aiActivationGradient.createShader(bounds),
+      shaderCallback: (Rect bounds) =>
+          aiActivationGradient.createShader(bounds),
       child: Icon(icon, size: 40.sp, color: Colors.white),
     );
   }
@@ -172,7 +182,8 @@ class AppAiActivationCard extends HookWidget {
 
     return ShaderMask(
       blendMode: BlendMode.srcIn,
-      shaderCallback: (Rect bounds) => aiActivationGradient.createShader(bounds),
+      shaderCallback: (Rect bounds) =>
+          aiActivationGradient.createShader(bounds),
       child: Text(
         text,
         maxLines: 1,

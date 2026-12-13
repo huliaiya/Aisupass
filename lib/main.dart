@@ -7,6 +7,7 @@ import 'package:Aisupass/core/routes/app_router.dart';
 import 'package:Aisupass/core/themes/app_theme.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -14,6 +15,16 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // 系统栏必须透明：背景层铺到屏幕最底，不透明的手势条底色会在底部切出
+  // 一条跟背景对不上的亮边。
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarDividerColor: Colors.transparent,
+    ),
+  );
   // `.env` 缺失时按未配置处理，不阻断启动。
   await dotenv.load(isOptional: true);
   runApp(const ProviderScope(child: AiSuPassApp()));
