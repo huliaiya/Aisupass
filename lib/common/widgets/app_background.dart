@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:Aisupass/common/widgets/app_glass.dart' show markGlassScrolling;
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/providers/glass_settings_provider.dart';
 import 'package:Aisupass/core/themes/app_colors.dart';
@@ -192,15 +191,7 @@ class AppBackgroundShell extends StatelessWidget {
         // 背景层单独成一个 layer：它下面的内容不会变，上层滚动时不该让它
         // 跟着重绘。不加这层的话，每次列表滚动背景都要重新合成一遍。
         const RepaintBoundary(child: AppBackground()),
-        // 统一监听所有滚动：把状态喂给玻璃卡片，滚动期间关掉 BackdropFilter，
-        // 避免卡片随可见内容变化忽明忽暗（Flutter #104769）。
-        NotificationListener<ScrollNotification>(
-          onNotification: (ScrollNotification notification) {
-            if (notification is ScrollUpdateNotification) markGlassScrolling();
-            return false; // 不拦截，页面自己的滚动监听照常工作。
-          },
-          child: child ?? const SizedBox.shrink(),
-        ),
+        ?child,
       ],
     );
   }
