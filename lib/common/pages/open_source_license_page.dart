@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:Aisupass/common/widgets/app_background.dart';
 import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/core/constants/app_links.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
@@ -119,42 +120,55 @@ class OpenSourceLicensePage extends HookConsumerWidget {
 
     if (!isDesktopPlatform) {
       return Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(l10n.openSourceLicensePageTitle)),
-        body: Column(
-          children: <Widget>[selector, Expanded(child: content)],
+        body: Stack(
+          children: <Widget>[
+            const Positioned.fill(child: AppBackground()),
+            Column(
+              children: <Widget>[selector, Expanded(child: content)],
+            ),
+          ],
         ),
       );
     }
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      body: Column(
+      backgroundColor: Colors.transparent,
+      body: Stack(
         children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 28, 8),
-            child: Row(
+          const Positioned.fill(child: AppBackground()),
+          SafeArea(
+            child: Column(
               children: <Widget>[
-                IconButton(
-                  onPressed: () => context.pop(),
-                  icon: const Icon(Icons.arrow_back_rounded),
-                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    l10n.openSourceLicensePageTitle,
-                    style: context.textTheme.titleLarge?.copyWith(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w700,
-                    ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 28, 8),
+                  child: Row(
+                    children: <Widget>[
+                      IconButton(
+                        onPressed: () => context.pop(),
+                        icon: const Icon(Icons.arrow_back_rounded),
+                        tooltip: MaterialLocalizations.of(context)
+                            .backButtonTooltip,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          l10n.openSourceLicensePageTitle,
+                          style: context.textTheme.titleLarge?.copyWith(
+                            fontSize: 21,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
+                selector,
+                Expanded(child: content),
               ],
             ),
           ),
-          selector,
-          Expanded(child: content),
         ],
       ),
     );

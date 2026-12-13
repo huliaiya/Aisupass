@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_background.dart';
 import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/common/widgets/ref_error.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
@@ -61,7 +62,7 @@ class RunLogList extends HookConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(l10n.ghostKeyRunLogTitle),
         actions: <Widget>[
@@ -71,44 +72,49 @@ class RunLogList extends HookConsumerWidget {
           ),
         ],
       ),
-      body: async.when(
-        loading: () => const Loading(),
-        error: (Object error, StackTrace stackTrace) =>
-            RefError(onRetry: () => ref.invalidate(runLogsProvider)),
-        data: (List<RunLogMeta> list) {
-          if (list.isEmpty) {
-            return Center(
-              child: Text(
-                l10n.ghostKeyRunLogEmpty,
-                style: TextStyle(
-                  fontSize: 13.sp,
-                  color: scheme.onSurfaceVariant,
-                ),
-              ),
-            );
-          }
-          return ListView.separated(
-            padding: EdgeInsets.symmetric(vertical: 8.h),
-            itemCount: list.length + 1,
-            separatorBuilder: (BuildContext context, int index) =>
-                Divider(height: 1, indent: 16.w, endIndent: 16.w),
-            itemBuilder: (BuildContext context, int index) {
-              if (index == 0) {
-                return Padding(
-                  padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 10.h),
+      body: Stack(
+        children: <Widget>[
+          const Positioned.fill(child: AppBackground()),
+          async.when(
+            loading: () => const Loading(),
+            error: (Object error, StackTrace stackTrace) =>
+                RefError(onRetry: () => ref.invalidate(runLogsProvider)),
+            data: (List<RunLogMeta> list) {
+              if (list.isEmpty) {
+                return Center(
                   child: Text(
-                    l10n.ghostKeyRunLogCount(list.length),
+                    l10n.ghostKeyRunLogEmpty,
                     style: TextStyle(
-                      fontSize: 11.5.sp,
+                      fontSize: 13.sp,
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
                 );
               }
-              return RunLogRow(meta: list[index - 1]);
+              return ListView.separated(
+                padding: EdgeInsets.symmetric(vertical: 8.h),
+                itemCount: list.length + 1,
+                separatorBuilder: (BuildContext context, int index) =>
+                    Divider(height: 1, indent: 16.w, endIndent: 16.w),
+                itemBuilder: (BuildContext context, int index) {
+                  if (index == 0) {
+                    return Padding(
+                      padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 10.h),
+                      child: Text(
+                        l10n.ghostKeyRunLogCount(list.length),
+                        style: TextStyle(
+                          fontSize: 11.5.sp,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    );
+                  }
+                  return RunLogRow(meta: list[index - 1]);
+                },
+              );
             },
-          );
-        },
+          ),
+        ],
       ),
       bottomNavigationBar: metas.isEmpty
           ? null

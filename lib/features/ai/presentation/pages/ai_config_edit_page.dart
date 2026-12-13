@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_background.dart';
 import 'package:Aisupass/common/widgets/app_select.dart';
 import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
@@ -695,16 +696,22 @@ class AiConfigEditPage extends HookConsumerWidget {
         : l10n.aiConfigEditTitle;
 
     if (!isDesktop) {
+      // 只让内容区透出壁纸：底栏自带 surface 实底，整页铺背景会盖掉它。
       return Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(title)),
-        body: body,
+        body: Stack(
+          children: <Widget>[
+            const Positioned.fill(child: AppBackground()),
+            body,
+          ],
+        ),
         bottomNavigationBar: bottomBar,
       );
     }
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: Colors.transparent,
       body: Column(
         children: <Widget>[
           Padding(
@@ -729,7 +736,14 @@ class AiConfigEditPage extends HookConsumerWidget {
               ],
             ),
           ),
-          Expanded(child: body),
+          Expanded(
+            child: Stack(
+              children: <Widget>[
+                const Positioned.fill(child: AppBackground()),
+                body,
+              ],
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: bottomBar,

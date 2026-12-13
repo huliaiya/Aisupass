@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_background.dart';
 import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/common/widgets/ref_error.dart';
@@ -45,8 +46,9 @@ class AiConfigPage extends HookConsumerWidget {
     );
 
     if (!isDesktop) {
+      // 独立壁纸盖住下层路由，同时保留用户上传的背景图。
       return Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        backgroundColor: Colors.transparent,
         appBar: AppBar(
           title: Text(l10n.aiConfigTitle),
           actions: <Widget>[
@@ -58,42 +60,55 @@ class AiConfigPage extends HookConsumerWidget {
             SizedBox(width: 6.w),
           ],
         ),
-        body: content,
+        body: Stack(
+          children: <Widget>[
+            const Positioned.fill(child: AppBackground()),
+            content,
+          ],
+        ),
       );
     }
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      body: Column(
+      backgroundColor: Colors.transparent,
+      body: Stack(
         children: <Widget>[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 28, 8),
-            child: Row(
+          const Positioned.fill(child: AppBackground()),
+          SafeArea(
+            child: Column(
               children: <Widget>[
-                IconButton(
-                  onPressed: () => context.pop(),
-                  icon: const Icon(Icons.arrow_back_rounded),
-                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    l10n.aiConfigTitle,
-                    style: context.textTheme.titleLarge?.copyWith(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w700,
-                    ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 28, 8),
+                  child: Row(
+                    children: <Widget>[
+                      IconButton(
+                        onPressed: () => context.pop(),
+                        icon: const Icon(Icons.arrow_back_rounded),
+                        tooltip: MaterialLocalizations.of(context)
+                            .backButtonTooltip,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          l10n.aiConfigTitle,
+                          style: context.textTheme.titleLarge?.copyWith(
+                            fontSize: 21,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => openEditor(AppRoute.newConfigId),
+                        icon: const Icon(Icons.add_rounded, size: 22),
+                        tooltip: l10n.aiConfigNew,
+                      ),
+                    ],
                   ),
                 ),
-                IconButton(
-                  onPressed: () => openEditor(AppRoute.newConfigId),
-                  icon: const Icon(Icons.add_rounded, size: 22),
-                  tooltip: l10n.aiConfigNew,
-                ),
+                Expanded(child: content),
               ],
             ),
           ),
-          Expanded(child: content),
         ],
       ),
     );

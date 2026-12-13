@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_background.dart';
 import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/common/widgets/ref_error.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
@@ -68,7 +69,7 @@ class RunLogDetail extends HookConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(l10n.ghostKeyRunLogDetailTitle(meta.runId)),
         actions: <Widget>[
@@ -82,61 +83,70 @@ class RunLogDetail extends HookConsumerWidget {
           ),
         ],
       ),
-      body: Column(
+      body: Stack(
         children: <Widget>[
-          Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 10.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  '${runLogResultLabel(l10n, meta.result)}'
-                  ' · ${runLogDuration(l10n, meta.durationMs)}'
-                  ' · ${meta.hasExitCode ? "exit ${meta.exitCode}" : "exit --"}',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w600,
-                    color: runLogResultColor(scheme, meta.result),
-                  ),
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  '${meta.device} · ${meta.kernel}',
-                  style: TextStyle(
-                    fontSize: 11.sp,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  'profile: ${meta.profile.isEmpty ? "-" : meta.profile}'
-                  ' · ${runLogDateTime(meta.startedAtTime)}'
-                  ' · ${meta.hasLineCount ? "${meta.lineCount} lines" : "--"}',
-                  style: TextStyle(fontSize: 11.sp, color: scheme.outline),
-                ),
-              ],
-            ),
-          ),
-          Divider(height: 1, indent: 16.w, endIndent: 16.w),
-          Expanded(
-            child: _Body(
-              body: body,
-              onRetry: () =>
-                  ref.invalidate(runLogBodyProvider(fileName: meta.fileName)),
-            ),
-          ),
-          SafeArea(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(16.w, 6.h, 16.w, 12.h),
-              child: TextButton(
-                onPressed: deleteThis,
-                child: Text(
-                  l10n.ghostKeyRunLogDeleteThis,
-                  style: TextStyle(fontSize: 13.sp, color: scheme.error),
+          const Positioned.fill(child: AppBackground()),
+          Column(
+            children: <Widget>[
+              Padding(
+                padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 10.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      '${runLogResultLabel(l10n, meta.result)}'
+                      ' · ${runLogDuration(l10n, meta.durationMs)}'
+                      ' · ${meta.hasExitCode ? "exit ${meta.exitCode}" : "exit --"}',
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w600,
+                        color: runLogResultColor(scheme, meta.result),
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      '${meta.device} · ${meta.kernel}',
+                      style: TextStyle(
+                        fontSize: 11.sp,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      'profile: ${meta.profile.isEmpty ? "-" : meta.profile}'
+                      ' · ${runLogDateTime(meta.startedAtTime)}'
+                      ' · ${meta.hasLineCount ? "${meta.lineCount} lines" : "--"}',
+                      style: TextStyle(
+                        fontSize: 11.sp,
+                        color: scheme.outline,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
+              Divider(height: 1, indent: 16.w, endIndent: 16.w),
+              Expanded(
+                child: _Body(
+                  body: body,
+                  onRetry: () => ref.invalidate(
+                    runLogBodyProvider(fileName: meta.fileName),
+                  ),
+                ),
+              ),
+              SafeArea(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(16.w, 6.h, 16.w, 12.h),
+                  child: TextButton(
+                    onPressed: deleteThis,
+                    child: Text(
+                      l10n.ghostKeyRunLogDeleteThis,
+                      style: TextStyle(fontSize: 13.sp, color: scheme.error),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

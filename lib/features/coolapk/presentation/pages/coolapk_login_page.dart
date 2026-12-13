@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:Aisupass/common/widgets/app_background.dart';
 import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
@@ -45,17 +46,22 @@ class CoolapkLoginPage extends HookConsumerWidget {
 
     if (!isAndroidPlatform) {
       return Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(l10n.coolapkLoginTitle)),
-        body: Center(
-          child: Padding(
-            padding: EdgeInsets.all(24.w),
-            child: Text(
-              l10n.coolapkLoginDesktopUnsupported,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13.sp),
+        body: Stack(
+          children: <Widget>[
+            const Positioned.fill(child: AppBackground()),
+            Center(
+              child: Padding(
+                padding: EdgeInsets.all(24.w),
+                child: Text(
+                  l10n.coolapkLoginDesktopUnsupported,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 13.sp),
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       );
     }
@@ -188,7 +194,7 @@ class CoolapkLoginPage extends HookConsumerWidget {
     final ColorScheme colors = context.colorScheme;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(l10n.coolapkLoginTitle),
         actions: <Widget>[
@@ -210,12 +216,17 @@ class CoolapkLoginPage extends HookConsumerWidget {
               : SizedBox(height: 3, child: ColoredBox(color: colors.surface)),
         ),
       ),
-      body: Column(
+      body: Stack(
         children: <Widget>[
-          Expanded(child: WebViewWidget(controller: controller)),
-          CoolapkLoginFooter(
-            capturing: capturing.value,
-            onCapture: () => capture(silent: false),
+          const Positioned.fill(child: AppBackground()),
+          Column(
+            children: <Widget>[
+              Expanded(child: WebViewWidget(controller: controller)),
+              CoolapkLoginFooter(
+                capturing: capturing.value,
+                onCapture: () => capture(silent: false),
+              ),
+            ],
           ),
         ],
       ),

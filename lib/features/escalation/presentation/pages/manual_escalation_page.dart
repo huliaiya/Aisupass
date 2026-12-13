@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:Aisupass/common/widgets/app_background.dart';
 import 'package:Aisupass/common/widgets/app_setting_icon.dart';
 import 'package:Aisupass/common/widgets/app_settings_section.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
@@ -43,7 +44,7 @@ class ManualEscalationPage extends HookWidget {
     }
 
     return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(l10n.escalationTitle),
         actions: <Widget>[
@@ -55,45 +56,50 @@ class ManualEscalationPage extends HookWidget {
           ),
         ],
       ),
-      body: Column(
+      body: Stack(
         children: <Widget>[
-          // 终端只跑在无线 ADB 上；没连上时在这里说明，并提供连接入口。
-          const TerminalLinkNotice(),
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
-              children: <Widget>[
-                AppSettingsSection(
-                  title: l10n.escalationToolSection,
+          const Positioned.fill(child: AppBackground()),
+          Column(
+            children: <Widget>[
+              // 终端只跑在无线 ADB 上；没连上时在这里说明，并提供连接入口。
+              const TerminalLinkNotice(),
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
                   children: <Widget>[
-                    _ActionRow(
-                      icon: Icons.tune_rounded,
-                      title: l10n.escalationModeEntry,
-                      onTap: () => unawaited(pickMode()),
+                    AppSettingsSection(
+                      title: l10n.escalationToolSection,
+                      children: <Widget>[
+                        _ActionRow(
+                          icon: Icons.tune_rounded,
+                          title: l10n.escalationModeEntry,
+                          onTap: () => unawaited(pickMode()),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 20.h),
+                    AppSettingsSection(
+                      title: l10n.escalationKernelSection,
+                      children: const <Widget>[
+                        // 内核表入口：为 GhostKey / GhostLock 生成内核参数，二级页面。
+                        KernelProfileSettingRow(),
+                      ],
+                    ),
+                    SizedBox(height: 20.h),
+                    AppSettingsSection(
+                      title: l10n.escalationHandoffSection,
+                      children: <Widget>[
+                        _ActionRow(
+                          icon: Icons.verified_user_rounded,
+                          title: l10n.escalationHandoffCurrent,
+                          onTap: () => openTerminal('handoff'),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-                SizedBox(height: 20.h),
-                AppSettingsSection(
-                  title: l10n.escalationKernelSection,
-                  children: const <Widget>[
-                    // 内核表入口：为 GhostKey / GhostLock 生成内核参数，二级页面。
-                    KernelProfileSettingRow(),
-                  ],
-                ),
-                SizedBox(height: 20.h),
-                AppSettingsSection(
-                  title: l10n.escalationHandoffSection,
-                  children: <Widget>[
-                    _ActionRow(
-                      icon: Icons.verified_user_rounded,
-                      title: l10n.escalationHandoffCurrent,
-                      onTap: () => openTerminal('handoff'),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
