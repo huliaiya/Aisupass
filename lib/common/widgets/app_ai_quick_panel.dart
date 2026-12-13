@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui';
 
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/themes/ai_activation_theme.dart';
@@ -170,19 +171,24 @@ class _AiQuickPanel extends HookWidget {
           tailHeight: tailHeight,
           tailHalfWidth: tailHalfWidth,
         ),
-        child: ColoredBox(
-          color: colorScheme.surface,
-          child: Padding(
-            // 底部额外留出尖角高度，内容不会被水滴尾巴挤压。
-            padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 16.h + tailHeight),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                _buildCaption(context),
-                SizedBox(height: 10.h),
-                _buildActionGroup(context),
-              ],
+        // 水滴外形由外层 ClipPath 裁好，模糊只需在里面采样一次；
+        // 底色换成半透明，否则不透明的 surface 会把模糊完全盖住。
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+          child: ColoredBox(
+            color: colorScheme.surface.withValues(alpha: isDark ? 0.72 : 0.78),
+            child: Padding(
+              // 底部额外留出尖角高度，内容不会被水滴尾巴挤压。
+              padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 16.h + tailHeight),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  _buildCaption(context),
+                  SizedBox(height: 10.h),
+                  _buildActionGroup(context),
+                ],
+              ),
             ),
           ),
         ),
@@ -363,10 +369,7 @@ Path _buildDropletPath(
     ..lineTo(width - r, 0)
     ..arcToPoint(Offset(width, r), radius: Radius.circular(r))
     ..lineTo(width, bodyBottom - r)
-    ..arcToPoint(
-      Offset(width - r, bodyBottom),
-      radius: Radius.circular(r),
-    )
+    ..arcToPoint(Offset(width - r, bodyBottom), radius: Radius.circular(r))
     ..lineTo(centerX + half, bodyBottom)
     // 两段三次贝塞尔收成水滴尖角，左右对称。
     ..cubicTo(

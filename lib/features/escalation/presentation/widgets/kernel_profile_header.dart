@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/themes/app_fonts.dart';
 import 'package:Aisupass/features/escalation/domain/models/ghost_lock_active_source.dart';
@@ -31,73 +32,78 @@ class KernelProfileHeader extends StatelessWidget {
         : l10n.escalationGhostLockProfileSourceDevice;
     final String sourceDetail = isUser ? source.user : source.builtin;
 
+    // 只保留底边分割线，所以把线画在 AppGlass 外层：它只支持一圈完整描边。
     return Container(
-      padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 10.h),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: 0.35),
         border: Border(
           bottom: BorderSide(color: scheme.outline.withValues(alpha: 0.15)),
         ),
       ),
-      child: Column(
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Icon(
-                Icons.check_circle_rounded,
-                size: 15.sp,
-                color: scheme.primary,
-              ),
-              SizedBox(width: 6.w),
-              Text(
-                l10n.escalationGhostLockProfileSourceLabel,
-                style: TextStyle(
-                  fontSize: 11.sp,
-                  color: scheme.onSurfaceVariant,
+      child: AppGlass(
+        borderRadius: BorderRadius.zero,
+        borderWidth: 0,
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.35),
+        padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 10.h),
+        child: Column(
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Icon(
+                  Icons.check_circle_rounded,
+                  size: 15.sp,
+                  color: scheme.primary,
                 ),
-              ),
-              SizedBox(width: 6.w),
-              Expanded(
-                child: Text(
-                  sourceDetail.isEmpty
-                      ? sourceName
-                      : '$sourceName · $sourceDetail',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                SizedBox(width: 6.w),
+                Text(
+                  l10n.escalationGhostLockProfileSourceLabel,
                   style: TextStyle(
-                    fontSize: 11.5.sp,
-                    fontWeight: FontWeight.w600,
-                    fontFamily: sourceDetail.isEmpty ? null : AppFonts.code,
-                    color: scheme.onSurface,
+                    fontSize: 11.sp,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
-              ),
-            ],
-          ),
-          SizedBox(height: 10.h),
-          Row(
-            children: <Widget>[
-              for (int i = 0; i < labels.length; i++) ...<Widget>[
-                if (i > 0)
-                  Expanded(
-                    child: Container(
-                      height: 1.h,
-                      margin: EdgeInsets.symmetric(horizontal: 6.w),
-                      color: i <= current
-                          ? scheme.primary.withValues(alpha: 0.5)
-                          : scheme.outline.withValues(alpha: 0.3),
+                SizedBox(width: 6.w),
+                Expanded(
+                  child: Text(
+                    sourceDetail.isEmpty
+                        ? sourceName
+                        : '$sourceName · $sourceDetail',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.5.sp,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: sourceDetail.isEmpty ? null : AppFonts.code,
+                      color: scheme.onSurface,
                     ),
                   ),
-                _StepDot(
-                  index: i,
-                  label: labels[i],
-                  done: i < current,
-                  active: i == current,
                 ),
               ],
-            ],
-          ),
-        ],
+            ),
+            SizedBox(height: 10.h),
+            Row(
+              children: <Widget>[
+                for (int i = 0; i < labels.length; i++) ...<Widget>[
+                  if (i > 0)
+                    Expanded(
+                      child: Container(
+                        height: 1.h,
+                        margin: EdgeInsets.symmetric(horizontal: 6.w),
+                        color: i <= current
+                            ? scheme.primary.withValues(alpha: 0.5)
+                            : scheme.outline.withValues(alpha: 0.3),
+                      ),
+                    ),
+                  _StepDot(
+                    index: i,
+                    label: labels[i],
+                    done: i < current,
+                    active: i == current,
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

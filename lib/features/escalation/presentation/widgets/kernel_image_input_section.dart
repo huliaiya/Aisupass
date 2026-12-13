@@ -1,4 +1,5 @@
 import 'package:Aisupass/common/widgets/toast.dart';
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/kernel_image_picker.dart';
 import 'package:Aisupass/features/escalation/domain/enums/kernel_image_source.dart';
@@ -67,12 +68,11 @@ class KernelProfileInputChip extends HookWidget {
     final ColorScheme scheme = context.colorScheme;
     /* 长路径尾部才是文件名，按文件名展示，完整路径放 tooltip。 */
     final String name = text.split('/').last;
-    return Container(
+    return AppGlass(
+      borderRadius: BorderRadius.circular(8.r),
+      borderWidth: 0,
+      color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(8.r),
-      ),
       child: Row(
         children: <Widget>[
           Icon(icon, size: 15.sp, color: scheme.onSurfaceVariant),

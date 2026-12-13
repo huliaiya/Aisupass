@@ -56,6 +56,8 @@
   "aiTitle": "AI",
   "activated": "Activated",
   "notActivated": "Not Activated",
+  "aiStatusUnreachable": "Cannot reach the service",
+  "aiStatusBuiltinKeyMissing": "The built-in channel needs an API Key first",
   "rootTitle": "ROOT",
   "adbTitle": "ADB",
   "statusDetecting": "Detecting",

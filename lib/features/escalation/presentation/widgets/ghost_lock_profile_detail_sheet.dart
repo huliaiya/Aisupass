@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/common/widgets/ref_error.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
@@ -24,6 +25,8 @@ Future<void> showGhostLockProfileDetailSheet(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
+  // 弹层自己的不透明底会把下面的模糊层完全盖住。
+  backgroundColor: Colors.transparent,
   builder: (BuildContext _) => GhostLockProfileDetailSheet(profile: profile),
 );
 
@@ -38,6 +41,7 @@ Future<void> showGhostLockBuiltinDetailSheet(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
+  backgroundColor: Colors.transparent,
   builder: (BuildContext _) => GhostLockProfileDetailSheet(
     profile: GhostLockUserProfile(
       name: release,
@@ -79,155 +83,169 @@ class GhostLockProfileDetailSheet extends HookConsumerWidget {
 
     return FractionallySizedBox(
       heightFactor: 0.9,
-      child: Column(
-        children: <Widget>[
-          Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 12.h, 6.w, 0),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    l10n.kernelProfileDetailTitle,
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w600,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                ),
-                if (!profile.parseError && editable)
-                  IconButton(
-                    tooltip: l10n.escalationGhostLockProfileEdit,
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      context.push(AppRoute.ghostLockProfilePath(profile.name));
-                    },
-                    icon: Icon(Icons.edit_outlined, size: 18.sp),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: Icon(Icons.close_rounded, size: 18.sp),
-                  visualDensity: VisualDensity.compact,
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: contentAsync.when(
-              loading: () => const Loading(),
-              error: (Object error, StackTrace _) => RefError(
-                message: '$error',
-                onRetry: () => ref.invalidate(
-                  ghostLockImportedProfileContentProvider(name: profile.name),
-                ),
-              ),
-              data: (String text) {
-                final Map<String, String> fields = flattenHocon(text);
-                final List<(String, String)> structRows = <(String, String)>[
-                  for (final (String key, String value) in _rowsUnder(
-                    fields,
-                    'task_struct',
-                  ))
-                    (key, kernelProfileHex(value)),
-                ];
-                final List<(String, String)> symbolRows = <(String, String)>[
-                  for (final (String key, String value) in _rowsUnder(
-                    fields,
-                    'offset',
-                  ))
-                    (key, kernelProfileHex(value)),
-                ];
-                return ListView(
-                  padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
+      child: AppGlass(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
+        // 透明 Material 只为了托住按钮水波纹：弹层路由自己的 Material 在
+        // AppGlass 之下，水波纹会被模糊层遮住。
+        child: Material(
+          color: Colors.transparent,
+          child: Column(
+            children: <Widget>[
+              Padding(
+                padding: EdgeInsets.fromLTRB(16.w, 12.h, 6.w, 0),
+                child: Row(
                   children: <Widget>[
-                    _ReleaseCard(profile: profile, builtin: builtin),
-                    SizedBox(height: 14.h),
-                    _Section(
-                      title: l10n.kernelProfileDetailOverview,
-                      child: _FieldTable(
-                        rows: <(String, String)>[
-                          (
-                            l10n.escalationGhostLockProfileRouteLabel,
-                            _routeName(fields),
-                          ),
-                          (
-                            l10n.escalationGhostLockProfileFallbackLabel,
-                            fields['fallback.to'] ?? '-',
-                          ),
-                          (
-                            l10n.kernelProfileDetailSchema,
-                            fields['schema_version'] ?? '-',
-                          ),
-                          (
-                            l10n.kernelProfileDetailKernelMajor,
-                            fields['kernel_major'] ?? '-',
-                          ),
-                        ],
+                    Expanded(
+                      child: Text(
+                        l10n.kernelProfileDetailTitle,
+                        style: TextStyle(
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w600,
+                          color: scheme.onSurface,
+                        ),
                       ),
                     ),
-                    SizedBox(height: 14.h),
-                    _Section(
-                      title: l10n.kernelProfileDetailOffsets,
-                      child: _OffsetGrid(rows: structRows),
-                    ),
-                    SizedBox(height: 14.h),
-                    _Section(
-                      title: l10n.kernelProfileDetailSymbolOffsets,
-                      child: _OffsetGrid(rows: symbolRows),
-                    ),
-                    SizedBox(height: 14.h),
-                    _Section(
-                      title: l10n.kernelProfileDetailRaw,
-                      trailing: Row(
-                        children: <Widget>[
-                          IconButton(
-                            onPressed: () async {
-                              await Clipboard.setData(
-                                ClipboardData(text: text),
-                              );
-                              ToastMessage.success(
-                                l10n.kernelProfileDetailCopied,
-                              );
-                            },
-                            tooltip: l10n.kernelProfileDetailCopy,
-                            icon: Icon(Icons.copy_rounded, size: 15.sp),
-                            visualDensity: VisualDensity.compact,
-                            constraints: BoxConstraints(
-                              minWidth: 28.w,
-                              minHeight: 28.h,
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: () => showRaw.value = !showRaw.value,
-                            icon: Icon(
-                              showRaw.value
-                                  ? Icons.expand_less_rounded
-                                  : Icons.expand_more_rounded,
-                              size: 18.sp,
-                            ),
-                            visualDensity: VisualDensity.compact,
-                            constraints: BoxConstraints(
-                              minWidth: 28.w,
-                              minHeight: 28.h,
-                            ),
-                          ),
-                        ],
+                    if (!profile.parseError && editable)
+                      IconButton(
+                        tooltip: l10n.escalationGhostLockProfileEdit,
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          context.push(
+                            AppRoute.ghostLockProfilePath(profile.name),
+                          );
+                        },
+                        icon: Icon(Icons.edit_outlined, size: 18.sp),
+                        visualDensity: VisualDensity.compact,
                       ),
-                      child: showRaw.value
-                          ? _RawText(
-                              text: text.trim().isEmpty
-                                  ? l10n.kernelProfileDetailEmpty
-                                  : text,
-                            )
-                          : SizedBox.shrink(),
+                    IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: Icon(Icons.close_rounded, size: 18.sp),
+                      visualDensity: VisualDensity.compact,
                     ),
                   ],
-                );
-              },
-            ),
+                ),
+              ),
+              Expanded(
+                child: contentAsync.when(
+                  loading: () => const Loading(),
+                  error: (Object error, StackTrace _) => RefError(
+                    message: '$error',
+                    onRetry: () => ref.invalidate(
+                      ghostLockImportedProfileContentProvider(
+                        name: profile.name,
+                      ),
+                    ),
+                  ),
+                  data: (String text) {
+                    final Map<String, String> fields = flattenHocon(text);
+                    final List<(String, String)> structRows =
+                        <(String, String)>[
+                          for (final (String key, String value) in _rowsUnder(
+                            fields,
+                            'task_struct',
+                          ))
+                            (key, kernelProfileHex(value)),
+                        ];
+                    final List<(String, String)> symbolRows =
+                        <(String, String)>[
+                          for (final (String key, String value) in _rowsUnder(
+                            fields,
+                            'offset',
+                          ))
+                            (key, kernelProfileHex(value)),
+                        ];
+                    return ListView(
+                      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
+                      children: <Widget>[
+                        _ReleaseCard(profile: profile, builtin: builtin),
+                        SizedBox(height: 14.h),
+                        _Section(
+                          title: l10n.kernelProfileDetailOverview,
+                          child: _FieldTable(
+                            rows: <(String, String)>[
+                              (
+                                l10n.escalationGhostLockProfileRouteLabel,
+                                _routeName(fields),
+                              ),
+                              (
+                                l10n.escalationGhostLockProfileFallbackLabel,
+                                fields['fallback.to'] ?? '-',
+                              ),
+                              (
+                                l10n.kernelProfileDetailSchema,
+                                fields['schema_version'] ?? '-',
+                              ),
+                              (
+                                l10n.kernelProfileDetailKernelMajor,
+                                fields['kernel_major'] ?? '-',
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 14.h),
+                        _Section(
+                          title: l10n.kernelProfileDetailOffsets,
+                          child: _OffsetGrid(rows: structRows),
+                        ),
+                        SizedBox(height: 14.h),
+                        _Section(
+                          title: l10n.kernelProfileDetailSymbolOffsets,
+                          child: _OffsetGrid(rows: symbolRows),
+                        ),
+                        SizedBox(height: 14.h),
+                        _Section(
+                          title: l10n.kernelProfileDetailRaw,
+                          trailing: Row(
+                            children: <Widget>[
+                              IconButton(
+                                onPressed: () async {
+                                  await Clipboard.setData(
+                                    ClipboardData(text: text),
+                                  );
+                                  ToastMessage.success(
+                                    l10n.kernelProfileDetailCopied,
+                                  );
+                                },
+                                tooltip: l10n.kernelProfileDetailCopy,
+                                icon: Icon(Icons.copy_rounded, size: 15.sp),
+                                visualDensity: VisualDensity.compact,
+                                constraints: BoxConstraints(
+                                  minWidth: 28.w,
+                                  minHeight: 28.h,
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: () => showRaw.value = !showRaw.value,
+                                icon: Icon(
+                                  showRaw.value
+                                      ? Icons.expand_less_rounded
+                                      : Icons.expand_more_rounded,
+                                  size: 18.sp,
+                                ),
+                                visualDensity: VisualDensity.compact,
+                                constraints: BoxConstraints(
+                                  minWidth: 28.w,
+                                  minHeight: 28.h,
+                                ),
+                              ),
+                            ],
+                          ),
+                          child: showRaw.value
+                              ? _RawText(
+                                  text: text.trim().isEmpty
+                                      ? l10n.kernelProfileDetailEmpty
+                                      : text,
+                                )
+                              : SizedBox.shrink(),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

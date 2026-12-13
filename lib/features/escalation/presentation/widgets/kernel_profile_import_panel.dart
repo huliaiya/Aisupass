@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/kernel_image_picker.dart';
@@ -33,49 +34,59 @@ Future<KernelProfileImportTarget?> showKernelProfileImportSheet(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
+  // 弹层自己的不透明底会把下面的模糊层完全盖住。
+  backgroundColor: Colors.transparent,
   builder: (BuildContext sheetContext) {
     final AppLocalizations l10n = sheetContext.l10n;
     final ColorScheme scheme = sheetContext.colorScheme;
     return FractionallySizedBox(
       heightFactor: 0.92,
-      child: Column(
-        children: <Widget>[
-          /* 拖拽条，暗示弹层可上滑收起。 */
-          Padding(
-            padding: EdgeInsets.only(top: 8.h, bottom: 2.h),
-            child: Container(
-              width: 36.w,
-              height: 4.h,
-              decoration: BoxDecoration(
-                color: scheme.onSurfaceVariant.withValues(alpha: 0.35),
-                borderRadius: BorderRadius.circular(2.r),
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 6.h, 8.w, 2.h),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    l10n.kernelProfileImportEntry,
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
+      child: AppGlass(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
+        // 透明 Material 只为了托住按钮水波纹：弹层路由自己的 Material 在
+        // AppGlass 之下，水波纹会被模糊层遮住。
+        child: Material(
+          color: Colors.transparent,
+          child: Column(
+            children: <Widget>[
+              /* 拖拽条，暗示弹层可上滑收起。 */
+              Padding(
+                padding: EdgeInsets.only(top: 8.h, bottom: 2.h),
+                child: Container(
+                  width: 36.w,
+                  height: 4.h,
+                  decoration: BoxDecoration(
+                    color: scheme.onSurfaceVariant.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(2.r),
                   ),
                 ),
-                IconButton(
-                  onPressed: () => Navigator.of(sheetContext).pop(),
-                  icon: Icon(Icons.close_rounded, size: 20.sp),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(16.w, 6.h, 8.w, 2.h),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        l10n.kernelProfileImportEntry,
+                        style: TextStyle(
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.of(sheetContext).pop(),
+                      icon: Icon(Icons.close_rounded, size: 20.sp),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+              Expanded(
+                child: KernelProfileImportPanel(initialTarget: initialTarget),
+              ),
+            ],
           ),
-          Expanded(
-            child: KernelProfileImportPanel(initialTarget: initialTarget),
-          ),
-        ],
+        ),
       ),
     );
   },

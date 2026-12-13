@@ -1,6 +1,7 @@
 import 'package:Aisupass/common/widgets/app_ai_activation_card.dart';
 import 'package:Aisupass/common/widgets/app_device_info_card.dart';
 import 'package:Aisupass/common/widgets/app_system_status_cards.dart';
+import 'package:Aisupass/features/ai/domain/models/ai_activation_state.dart';
 import 'package:Aisupass/features/ai/presentation/providers/ai_config_query_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -18,7 +19,9 @@ class PcHomeTab extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<bool> aiStatusAsync = ref.watch(aiStatusProvider);
+    final AsyncValue<AiActivationStatus> aiActivationAsync = ref.watch(
+      aiActivationProvider,
+    );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(28, 6, 28, 28),
@@ -30,8 +33,10 @@ class PcHomeTab extends HookConsumerWidget {
             SizedBox(
               width: 360,
               child: AppAiActivationCard(
-                isActivated: aiStatusAsync.value ?? false,
-                isLoading: !aiStatusAsync.hasValue,
+                status:
+                    aiActivationAsync.value ??
+                    const AiActivationStatus(state: AiActivationState.notConfigured),
+                isLoading: !aiActivationAsync.hasValue,
               ),
             ),
             const SizedBox(width: 360, child: AppSystemStatusCards()),

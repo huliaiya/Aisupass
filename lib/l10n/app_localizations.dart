@@ -332,6 +332,18 @@ abstract class AppLocalizations {
   /// **'未激活'**
   String get notActivated;
 
+  /// AI 激活卡片-已配置但连不上服务（Key 无效、服务端故障、断网等）
+  ///
+  /// In zh, this message translates to:
+  /// **'连接失败'**
+  String get aiStatusUnreachable;
+
+  /// AI 激活卡片-内置渠道构建期未注入默认 Key 且用户未填写
+  ///
+  /// In zh, this message translates to:
+  /// **'内置渠道需要先填写 API Key'**
+  String get aiStatusBuiltinKeyMissing;
+
   /// 首页-ROOT 状态卡片标题
   ///
   /// In zh, this message translates to:

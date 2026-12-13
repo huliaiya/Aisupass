@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/platform.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_tool.dart';
@@ -119,99 +120,103 @@ class _ChatManualSheet extends HookConsumerWidget {
           maxWidth: isDesktop ? 620 : double.infinity,
           maxHeight: MediaQuery.sizeOf(context).height * 0.86,
         ),
-        child: Material(
-          color: scheme.surface,
+        // 弹层路由已设透明底，AppGlass 自带 ClipRRect + BackdropFilter；
+        // 顶部圆角交给它裁剪，内层 Material 透明只为托住条目水波纹。
+        child: AppGlass(
           borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
-          clipBehavior: Clip.antiAlias,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              SizedBox(height: 8.h),
-              Container(
-                width: 36.w,
-                height: 4.h,
-                decoration: BoxDecoration(
-                  color: scheme.onSurfaceVariant.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(2.r),
+          child: Material(
+            color: Colors.transparent,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                SizedBox(height: 8.h),
+                Container(
+                  width: 36.w,
+                  height: 4.h,
+                  decoration: BoxDecoration(
+                    color: scheme.onSurfaceVariant.withValues(alpha: 0.3),
+                    borderRadius: BorderRadius.circular(2.r),
+                  ),
                 ),
-              ),
-              Padding(
-                padding: EdgeInsets.fromLTRB(20.w, 10.h, 8.w, 0),
-                child: Row(
-                  children: <Widget>[
-                    Icon(
-                      Icons.menu_book_rounded,
-                      size: 20.sp,
-                      color: scheme.primary,
-                    ),
-                    SizedBox(width: 8.w),
-                    Expanded(
-                      child: Text(
-                        l10n.chatManualTitle,
-                        style: TextStyle(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w700,
-                        ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(20.w, 10.h, 8.w, 0),
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.menu_book_rounded,
+                        size: 20.sp,
+                        color: scheme.primary,
                       ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: Icon(Icons.close_rounded, size: 20.sp),
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  ],
-                ),
-              ),
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 24.h),
-                  children: <Widget>[
-                    Text(
-                      l10n.chatManualSubtitle,
-                      style: TextStyle(
-                        fontSize: 11.5.sp,
-                        height: 1.45,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                    SizedBox(height: 12.h),
-                    for (final ChatManualGroup group in groups) ...<Widget>[
-                      _GroupCard(
-                        group: group,
-                        tools: grouped[group]!,
-                        escalationModes: group == ChatManualGroup.escalationAll
-                            ? escalationModes
-                            : null,
-                      ),
-                      SizedBox(height: 10.h),
-                    ],
-                    SizedBox(height: 2.h),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Icon(
-                          Icons.verified_user_outlined,
-                          size: 13.sp,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                        SizedBox(width: 6.w),
-                        Expanded(
-                          child: Text(
-                            l10n.chatManualConfirmHint,
-                            style: TextStyle(
-                              fontSize: 11.sp,
-                              height: 1.45,
-                              color: scheme.onSurfaceVariant,
-                            ),
+                      SizedBox(width: 8.w),
+                      Expanded(
+                        child: Text(
+                          l10n.chatManualTitle,
+                          style: TextStyle(
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                      IconButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: Icon(Icons.close_rounded, size: 20.sp),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                Flexible(
+                  child: ListView(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 24.h),
+                    children: <Widget>[
+                      Text(
+                        l10n.chatManualSubtitle,
+                        style: TextStyle(
+                          fontSize: 11.5.sp,
+                          height: 1.45,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      SizedBox(height: 12.h),
+                      for (final ChatManualGroup group in groups) ...<Widget>[
+                        _GroupCard(
+                          group: group,
+                          tools: grouped[group]!,
+                          escalationModes:
+                              group == ChatManualGroup.escalationAll
+                              ? escalationModes
+                              : null,
+                        ),
+                        SizedBox(height: 10.h),
+                      ],
+                      SizedBox(height: 2.h),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Icon(
+                            Icons.verified_user_outlined,
+                            size: 13.sp,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                          SizedBox(width: 6.w),
+                          Expanded(
+                            child: Text(
+                              l10n.chatManualConfirmHint,
+                              style: TextStyle(
+                                fontSize: 11.sp,
+                                height: 1.45,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

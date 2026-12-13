@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/platform.dart';
 import 'package:flutter/material.dart';
@@ -41,14 +42,12 @@ class AppSettingsSection extends HookWidget {
             ),
           ),
         ),
+        // 阴影必须留在裁剪之外：AppGlass 内部自带 ClipRRect，把它套在阴影容器
+        // 里面会把阴影一起裁掉，浮起感就没了。
         Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            color: colorScheme.surface,
             borderRadius: BorderRadius.circular(radius),
-            border: Border.all(
-              color: colorScheme.outline.withValues(alpha: isDark ? 0.30 : 0.14),
-            ),
             boxShadow: <BoxShadow>[
               BoxShadow(
                 color: Colors.black.withValues(
@@ -61,8 +60,11 @@ class AppSettingsSection extends HookWidget {
               ),
             ],
           ),
-          child: ClipRRect(
+          child: AppGlass(
             borderRadius: BorderRadius.circular(radius),
+            borderColor: colorScheme.outline.withValues(
+              alpha: isDark ? 0.30 : 0.14,
+            ),
             child: Column(children: children),
           ),
         ),

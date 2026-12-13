@@ -131,6 +131,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notActivated => '未激活';
 
   @override
+  String get aiStatusUnreachable => '连接失败';
+
+  @override
+  String get aiStatusBuiltinKeyMissing => '内置渠道需要先填写 API Key';
+
+  @override
   String get rootTitle => 'ROOT';
 
   @override

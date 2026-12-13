@@ -133,6 +133,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notActivated => 'Not Activated';
 
   @override
+  String get aiStatusUnreachable => 'Cannot reach the service';
+
+  @override
+  String get aiStatusBuiltinKeyMissing =>
+      'The built-in channel needs an API Key first';
+
+  @override
   String get rootTitle => 'ROOT';
 
   @override

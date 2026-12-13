@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/platform.dart';
 import 'package:flutter/material.dart';
@@ -48,15 +49,11 @@ class AiSectionCard extends HookWidget {
       ],
     );
 
+    // 阴影放在 AppGlass 外面：它内部的 ClipRRect 会把阴影一起裁掉。
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 16.h),
       decoration: BoxDecoration(
-        color: scheme.surface,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(
-          color: scheme.outline.withValues(alpha: isDark ? 0.30 : 0.14),
-        ),
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: scheme.shadow.withValues(alpha: isDark ? 0.20 : 0.035),
@@ -65,28 +62,33 @@ class AiSectionCard extends HookWidget {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          if (onHeaderTap == null)
-            header
-          else
-            /* header 不贴卡片边缘，但水波纹若落在页面级 Material 上会被
-               卡片底色盖住，点按看不出反馈；透明 Material 让它在卡片内绘制。 */
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: onHeaderTap,
-                borderRadius: BorderRadius.circular(10.r),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 2.h),
-                  child: header,
+      child: AppGlass(
+        borderRadius: BorderRadius.circular(radius),
+        borderColor: scheme.outline.withValues(alpha: isDark ? 0.30 : 0.14),
+        padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 16.h),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            if (onHeaderTap == null)
+              header
+            else
+              /* header 不贴卡片边缘，但水波纹若落在页面级 Material 上会被
+                 卡片底色盖住，点按看不出反馈；透明 Material 让它在卡片内绘制。 */
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: onHeaderTap,
+                  borderRadius: BorderRadius.circular(10.r),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 2.h),
+                    child: header,
+                  ),
                 ),
               ),
-            ),
-          SizedBox(height: 12.h),
-          ...children,
-        ],
+            SizedBox(height: 12.h),
+            ...children,
+          ],
+        ),
       ),
     );
   }

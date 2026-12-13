@@ -2,6 +2,7 @@ import 'package:Aisupass/common/widgets/app_ai_activation_card.dart';
 import 'package:Aisupass/common/widgets/app_brand_title.dart';
 import 'package:Aisupass/common/widgets/app_device_info_card.dart';
 import 'package:Aisupass/common/widgets/app_system_status_cards.dart';
+import 'package:Aisupass/features/ai/domain/models/ai_activation_state.dart';
 import 'package:Aisupass/features/ai/presentation/providers/ai_config_query_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -16,7 +17,9 @@ class HomeTab extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<bool> aiStatusAsync = ref.watch(aiStatusProvider);
+    final AsyncValue<AiActivationStatus> aiActivationAsync = ref.watch(
+      aiActivationProvider,
+    );
 
     return ListView(
       // 底部留白，避免最后一项被悬浮底栏遮住。
@@ -26,12 +29,12 @@ class HomeTab extends HookConsumerWidget {
         // 已激活时跟随 AI 渐变，未激活（含检测中）时用主题色渐变。
         Padding(
           padding: const EdgeInsets.fromLTRB(10, 8, 10, 12),
-          child: AppBrandTitle(highlighted: aiStatusAsync.value ?? false),
+          child: AppBrandTitle(highlighted: aiActivationAsync.value?.isActive ?? false),
         ),
         AppAiActivationCard(
-          isActivated: aiStatusAsync.value ?? false,
+          status: aiActivationAsync.value ?? const AiActivationStatus(state: AiActivationState.notConfigured),
           // 首次没有结果才降级为检测中，刷新时保留上一次的状态。
-          isLoading: !aiStatusAsync.hasValue,
+          isLoading: !aiActivationAsync.hasValue,
         ),
         SizedBox(height: 12.h),
         const AppSystemStatusCards(),

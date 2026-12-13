@@ -162,4 +162,4 @@ final class AiConfigProvider
   }
 }
 
-String _$aiConfigHash() => r'ef0d0ed20d89603ecdb4fa362699853ca2d2a93a';
+String _$aiConfigHash() => r'cbc585515a8a9be9fa17278ebaff0ef069a9f84d';

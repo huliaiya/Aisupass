@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/common/widgets/ref_error.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
@@ -29,6 +30,8 @@ Future<void> showKernelProfileDetailSheet(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
+  // 弹层自己的不透明底会把下面的模糊层完全盖住。
+  backgroundColor: Colors.transparent,
   builder: (BuildContext _) =>
       KernelProfileDetailSheet(profile: profile, editable: editable),
 );
@@ -70,196 +73,212 @@ class KernelProfileDetailSheet extends HookConsumerWidget {
 
     return FractionallySizedBox(
       heightFactor: 0.9,
-      child: Column(
-        children: <Widget>[
-          Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 12.h, 6.w, 0),
-            child: Row(
-              children: <Widget>[
-                Expanded(
-                  child: Text(
-                    l10n.kernelProfileDetailTitle,
-                    style: TextStyle(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w600,
-                      color: scheme.onSurface,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: Icon(Icons.close_rounded, size: 18.sp),
-                  visualDensity: VisualDensity.compact,
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: contentAsync.when(
-              loading: () => const Loading(),
-              error: (Object error, StackTrace _) => RefError(
-                message: '$error',
-                onRetry: () => ref.invalidate(
-                  kernelProfileContentProvider(
-                    name: profile.name,
-                    release: profile.release,
-                  ),
-                ),
-              ),
-              data: (String text) {
-                if (text.trim().isEmpty) {
-                  return Center(
-                    child: Text(
-                      l10n.kernelProfileDetailEmpty,
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  );
-                }
-                final Map<String, String> fields = flattenHocon(text);
-                return ListView(
-                  padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
-                  children: <Widget>[
-                    _ReleaseCard(profile: profile),
-                    SizedBox(height: 14.h),
-                    _Section(
-                      title: l10n.kernelProfileDetailOverview,
-                      child: _FieldTable(
-                        rows: <(String, String)>[
-                          (
-                            l10n.kernelProfileDetailVulnType,
-                            fields['vuln_type'] ?? '-',
-                          ),
-                          (
-                            l10n.kernelProfileDetailPageOffset,
-                            kernelProfileHex(fields['page_offset']),
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(height: 14.h),
-                    _Section(
-                      title: l10n.kernelProfileDetailOffsets,
-                      child: _OffsetGrid(rows: kernelProfileOffsetRows(fields)),
-                    ),
-                    SizedBox(height: 14.h),
-                    _Section(
-                      title: l10n.kernelProfileDetailRaw,
-                      trailing: Row(
-                        children: <Widget>[
-                          IconButton(
-                            onPressed: () async {
-                              await Clipboard.setData(
-                                ClipboardData(text: text),
-                              );
-                              ToastMessage.success(
-                                l10n.kernelProfileDetailCopied,
-                              );
-                            },
-                            tooltip: l10n.kernelProfileDetailCopy,
-                            icon: Icon(Icons.copy_rounded, size: 15.sp),
-                            visualDensity: VisualDensity.compact,
-                            constraints: BoxConstraints(
-                              minWidth: 28.w,
-                              minHeight: 28.h,
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: () => showRaw.value = !showRaw.value,
-                            icon: Icon(
-                              showRaw.value
-                                  ? Icons.expand_less_rounded
-                                  : Icons.expand_more_rounded,
-                              size: 18.sp,
-                            ),
-                            visualDensity: VisualDensity.compact,
-                            constraints: BoxConstraints(
-                              minWidth: 28.w,
-                              minHeight: 28.h,
-                            ),
-                          ),
-                        ],
-                      ),
-                      child: showRaw.value
-                          ? _RawText(text: text)
-                          : SizedBox.shrink(),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-          if (profile.name.isNotEmpty ||
-              activeName.isNotEmpty ||
-              activeBuiltin.isNotEmpty)
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
+      child: AppGlass(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
+        // 透明 Material 只为了托住按钮水波纹：弹层路由自己的 Material 在
+        // AppGlass 之下，水波纹会被模糊层遮住。
+        child: Material(
+          color: Colors.transparent,
+          child: Column(
+            children: <Widget>[
+              Padding(
+                padding: EdgeInsets.fromLTRB(16.w, 12.h, 6.w, 0),
                 child: Row(
                   children: <Widget>[
-                    /* 内置表：指定/取消这一份内置表，与用户文档来源互斥。 */
-                    if (profile.name.isEmpty)
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: isBusy
-                              ? null
-                              : () => _toggleBuiltin(
-                                  context,
-                                  ref,
-                                  busy,
-                                  isActive,
-                                ),
-                          child: Text(
-                            isActive
-                                ? l10n.kernelProfileClearActive
-                                : l10n.kernelProfileSetActive,
-                          ),
+                    Expanded(
+                      child: Text(
+                        l10n.kernelProfileDetailTitle,
+                        style: TextStyle(
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w600,
+                          color: scheme.onSurface,
                         ),
                       ),
-                    if (profile.name.isNotEmpty) ...<Widget>[
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: isBusy
-                              ? null
-                              : () =>
-                                    _toggleActive(context, ref, busy, isActive),
-                          child: Text(
-                            isActive
-                                ? l10n.kernelProfileClearActive
-                                : l10n.kernelProfileSetActive,
-                          ),
-                        ),
-                      ),
-                      if (editable) ...<Widget>[
-                        SizedBox(width: 10.w),
-                        Expanded(
-                          child: FilledButton.icon(
-                            onPressed: () async {
-                              await context.push(
-                                AppRoute.kernelProfileEditPath(profile.name),
-                              );
-                              /* 编辑可能已写回，返回后重取详情内容。 */
-                              ref.invalidate(
-                                kernelProfileContentProvider(
-                                  name: profile.name,
-                                  release: profile.release,
-                                ),
-                              );
-                            },
-                            icon: Icon(Icons.edit_rounded, size: 16.r),
-                            label: Text(l10n.kernelProfileEditAction),
-                          ),
-                        ),
-                      ],
-                    ],
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: Icon(Icons.close_rounded, size: 18.sp),
+                      visualDensity: VisualDensity.compact,
+                    ),
                   ],
                 ),
               ),
-            ),
-        ],
+              Expanded(
+                child: contentAsync.when(
+                  loading: () => const Loading(),
+                  error: (Object error, StackTrace _) => RefError(
+                    message: '$error',
+                    onRetry: () => ref.invalidate(
+                      kernelProfileContentProvider(
+                        name: profile.name,
+                        release: profile.release,
+                      ),
+                    ),
+                  ),
+                  data: (String text) {
+                    if (text.trim().isEmpty) {
+                      return Center(
+                        child: Text(
+                          l10n.kernelProfileDetailEmpty,
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      );
+                    }
+                    final Map<String, String> fields = flattenHocon(text);
+                    return ListView(
+                      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
+                      children: <Widget>[
+                        _ReleaseCard(profile: profile),
+                        SizedBox(height: 14.h),
+                        _Section(
+                          title: l10n.kernelProfileDetailOverview,
+                          child: _FieldTable(
+                            rows: <(String, String)>[
+                              (
+                                l10n.kernelProfileDetailVulnType,
+                                fields['vuln_type'] ?? '-',
+                              ),
+                              (
+                                l10n.kernelProfileDetailPageOffset,
+                                kernelProfileHex(fields['page_offset']),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 14.h),
+                        _Section(
+                          title: l10n.kernelProfileDetailOffsets,
+                          child: _OffsetGrid(
+                            rows: kernelProfileOffsetRows(fields),
+                          ),
+                        ),
+                        SizedBox(height: 14.h),
+                        _Section(
+                          title: l10n.kernelProfileDetailRaw,
+                          trailing: Row(
+                            children: <Widget>[
+                              IconButton(
+                                onPressed: () async {
+                                  await Clipboard.setData(
+                                    ClipboardData(text: text),
+                                  );
+                                  ToastMessage.success(
+                                    l10n.kernelProfileDetailCopied,
+                                  );
+                                },
+                                tooltip: l10n.kernelProfileDetailCopy,
+                                icon: Icon(Icons.copy_rounded, size: 15.sp),
+                                visualDensity: VisualDensity.compact,
+                                constraints: BoxConstraints(
+                                  minWidth: 28.w,
+                                  minHeight: 28.h,
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: () => showRaw.value = !showRaw.value,
+                                icon: Icon(
+                                  showRaw.value
+                                      ? Icons.expand_less_rounded
+                                      : Icons.expand_more_rounded,
+                                  size: 18.sp,
+                                ),
+                                visualDensity: VisualDensity.compact,
+                                constraints: BoxConstraints(
+                                  minWidth: 28.w,
+                                  minHeight: 28.h,
+                                ),
+                              ),
+                            ],
+                          ),
+                          child: showRaw.value
+                              ? _RawText(text: text)
+                              : SizedBox.shrink(),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+              if (profile.name.isNotEmpty ||
+                  activeName.isNotEmpty ||
+                  activeBuiltin.isNotEmpty)
+                SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
+                    child: Row(
+                      children: <Widget>[
+                        /* 内置表：指定/取消这一份内置表，与用户文档来源互斥。 */
+                        if (profile.name.isEmpty)
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: isBusy
+                                  ? null
+                                  : () => _toggleBuiltin(
+                                      context,
+                                      ref,
+                                      busy,
+                                      isActive,
+                                    ),
+                              child: Text(
+                                isActive
+                                    ? l10n.kernelProfileClearActive
+                                    : l10n.kernelProfileSetActive,
+                              ),
+                            ),
+                          ),
+                        if (profile.name.isNotEmpty) ...<Widget>[
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: isBusy
+                                  ? null
+                                  : () => _toggleActive(
+                                      context,
+                                      ref,
+                                      busy,
+                                      isActive,
+                                    ),
+                              child: Text(
+                                isActive
+                                    ? l10n.kernelProfileClearActive
+                                    : l10n.kernelProfileSetActive,
+                              ),
+                            ),
+                          ),
+                          if (editable) ...<Widget>[
+                            SizedBox(width: 10.w),
+                            Expanded(
+                              child: FilledButton.icon(
+                                onPressed: () async {
+                                  await context.push(
+                                    AppRoute.kernelProfileEditPath(
+                                      profile.name,
+                                    ),
+                                  );
+                                  /* 编辑可能已写回，返回后重取详情内容。 */
+                                  ref.invalidate(
+                                    kernelProfileContentProvider(
+                                      name: profile.name,
+                                      release: profile.release,
+                                    ),
+                                  );
+                                },
+                                icon: Icon(Icons.edit_rounded, size: 16.r),
+                                label: Text(l10n.kernelProfileEditAction),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

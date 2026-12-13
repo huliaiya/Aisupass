@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/common/widgets/app_setting_icon.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
@@ -27,14 +28,11 @@ class AppDeviceInfoCard extends HookConsumerWidget {
       deviceSnapshotProvider,
     );
 
+    // 阴影留在 AppGlass 外面：它内部的 ClipRRect 会把阴影一起裁掉。
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(radius),
-        border: Border.all(
-          color: colorScheme.outline.withValues(alpha: isDark ? 0.30 : 0.14),
-        ),
         boxShadow: <BoxShadow>[
           BoxShadow(
             color: Colors.black.withValues(
@@ -47,39 +45,47 @@ class AppDeviceInfoCard extends HookConsumerWidget {
           ),
         ],
       ),
-      // 透明 Material 提供水波纹层，让整行点击有反馈。
-      child: Material(
-        type: MaterialType.transparency,
-        clipBehavior: Clip.antiAlias,
+      child: AppGlass(
         borderRadius: BorderRadius.circular(radius),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            _buildHeader(context, snapshot.value),
-            snapshot.when(
-              data: (DeviceSnapshot data) => _buildBody(context, data),
-              loading: () => Padding(
-                padding: EdgeInsets.symmetric(vertical: 24.h),
-                child: Center(
-                  child: SizedBox(
-                    width: 18.w,
-                    height: 18.w,
-                    child: const CircularProgressIndicator(strokeWidth: 2),
+        borderColor: colorScheme.outline.withValues(
+          alpha: isDark ? 0.30 : 0.14,
+        ),
+        // 透明 Material 提供水波纹层，让整行点击有反馈。
+        child: Material(
+          type: MaterialType.transparency,
+          clipBehavior: Clip.antiAlias,
+          borderRadius: BorderRadius.circular(radius),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              _buildHeader(context, snapshot.value),
+              snapshot.when(
+                data: (DeviceSnapshot data) => _buildBody(context, data),
+                loading: () => Padding(
+                  padding: EdgeInsets.symmetric(vertical: 24.h),
+                  child: Center(
+                    child: SizedBox(
+                      width: 18.w,
+                      height: 18.w,
+                      child: const CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  ),
+                ),
+                error: (Object error, StackTrace stack) => Padding(
+                  padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 18.h),
+                  child: Text(
+                    context.l10n.deviceInfoUnavailable,
+                    style: TextStyle(
+                      fontSize: 13.sp,
+                      color: colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.72,
+                      ),
+                    ),
                   ),
                 ),
               ),
-              error: (Object error, StackTrace stack) => Padding(
-                padding: EdgeInsets.fromLTRB(14.w, 10.h, 14.w, 18.h),
-                child: Text(
-                  context.l10n.deviceInfoUnavailable,
-                  style: TextStyle(
-                    fontSize: 13.sp,
-                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.72),
-                  ),
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -355,7 +361,10 @@ class _SelinuxBadge extends HookWidget {
           Container(
             width: 6.w,
             height: 6.w,
-            decoration: BoxDecoration(color: statusColor, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: statusColor,
+              shape: BoxShape.circle,
+            ),
           ),
           SizedBox(width: 5.w),
           Text(
@@ -372,20 +381,19 @@ class _SelinuxBadge extends HookWidget {
   }
 }
 
-String _labelOf(BuildContext context, DeviceInfoField field) =>
-    switch (field) {
-      DeviceInfoField.osVersion => context.l10n.deviceOsVersion,
-      DeviceInfoField.apiLevel => context.l10n.deviceApiLevel,
-      DeviceInfoField.deviceModel => context.l10n.deviceModel,
-      DeviceInfoField.cpuAbi => context.l10n.deviceCpuAbi,
-      DeviceInfoField.kernelVersion => context.l10n.deviceKernelVersion,
-      DeviceInfoField.securityPatch => context.l10n.deviceSecurityPatch,
-      DeviceInfoField.baseband => context.l10n.deviceBaseband,
-      DeviceInfoField.buildNumber => context.l10n.deviceBuildNumber,
-      DeviceInfoField.sotaVersion => context.l10n.deviceSotaVersion,
-      DeviceInfoField.selinuxStatus => context.l10n.deviceSelinux,
-      DeviceInfoField.appVersion => context.l10n.deviceAppVersion,
-    };
+String _labelOf(BuildContext context, DeviceInfoField field) => switch (field) {
+  DeviceInfoField.osVersion => context.l10n.deviceOsVersion,
+  DeviceInfoField.apiLevel => context.l10n.deviceApiLevel,
+  DeviceInfoField.deviceModel => context.l10n.deviceModel,
+  DeviceInfoField.cpuAbi => context.l10n.deviceCpuAbi,
+  DeviceInfoField.kernelVersion => context.l10n.deviceKernelVersion,
+  DeviceInfoField.securityPatch => context.l10n.deviceSecurityPatch,
+  DeviceInfoField.baseband => context.l10n.deviceBaseband,
+  DeviceInfoField.buildNumber => context.l10n.deviceBuildNumber,
+  DeviceInfoField.sotaVersion => context.l10n.deviceSotaVersion,
+  DeviceInfoField.selinuxStatus => context.l10n.deviceSelinux,
+  DeviceInfoField.appVersion => context.l10n.deviceAppVersion,
+};
 
 IconData _iconOf(DeviceInfoField field) => switch (field) {
   DeviceInfoField.osVersion => Icons.android_rounded,

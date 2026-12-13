@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/features/escalation/domain/models/ghost_lock_execution_field.dart';
 import 'package:Aisupass/features/escalation/domain/models/ghost_lock_profile_config.dart';
@@ -31,10 +32,11 @@ class GhostLockProfileStatusBar extends StatelessWidget {
         : l10n.escalationGhostLockProfileSourceDevice;
     final int changed = _countOverridden(config);
 
-    return Container(
-      width: double.infinity,
+    return AppGlass(
+      borderRadius: BorderRadius.zero,
+      borderWidth: 0,
+      color: scheme.surfaceContainerHighest.withValues(alpha: 0.78),
       padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 8.h),
-      color: scheme.surfaceContainerHighest,
       child: Row(
         children: <Widget>[
           Icon(

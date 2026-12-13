@@ -1,8 +1,10 @@
 import 'package:Aisupass/core/storage/storage_providers.dart';
 import 'package:Aisupass/features/ai/data/datasources/ai_config_query_datasource.dart';
+import 'package:Aisupass/features/ai/data/datasources/ai_model_query_datasource.dart';
 import 'package:Aisupass/features/ai/data/repositories/ai_config_query_repository_impl.dart';
 import 'package:Aisupass/features/ai/domain/constants/builtin_ai_config.dart';
 import 'package:Aisupass/features/ai/domain/enums/ai_api_type.dart';
+import 'package:Aisupass/features/ai/domain/models/ai_activation_state.dart';
 import 'package:Aisupass/features/ai/domain/models/ai_config.dart';
 import 'package:Aisupass/features/ai/domain/repositories/ai_config_query_repository.dart';
 import 'package:Aisupass/features/ai/domain/repositories/ai_model_query_repository.dart';
@@ -106,29 +108,57 @@ Future<AiConfigState> aiConfig(Ref ref) async {
   );
 }
 
-/// AI 是否可用（首页状态卡与底栏共用）。
+/// AI 激活的三态判定（未配置 / 连不上 / 已激活）。
 ///
-/// 判定依据：当前配置能成功拉到模型列表即视为已激活，
-/// 与配置编辑页的连通性检测同源，不额外发对话请求。
+/// 判定与配置编辑页的连通性检测同源：fetchModels 成功即激活；
+/// 失败时把 `AiRequestException` 的可读文案带给界面，用户能直接看到
+/// 是 Key 无效、服务端故障还是断网，而不是全都误读成「配置丢了」。
 ///
 /// 用非 autoDispose 缓存结果，避免每次进入首页都请求一次；
 /// 配置保存、切换、删除都会失效 [aiConfigProvider]，本 Provider 随之重算。
+final FutureProvider<AiActivationStatus> aiActivationProvider =
+    FutureProvider<AiActivationStatus>((Ref ref) async {
+      // 仓储必须在第一个 await 之前取出：await 之后再用 ref 会命中已销毁的 Ref。
+      final AiModelQueryRepository repository = ref.read(
+        aiModelQueryRepositoryProvider,
+      );
+      final AiConfigState state = await ref.watch(aiConfigProvider.future);
+      final AiConfig? config = state.current;
+
+      // config.apiKey 是合并后的有效 Key（用户 Key 或内置构建期默认 Key），
+      // 为空即两者皆空，再发请求也必然失败。
+      if (config == null ||
+          config.apiUrl.trim().isEmpty ||
+          config.apiKey.trim().isEmpty) {
+        return AiActivationStatus(
+          state: AiActivationState.notConfigured,
+          builtinKeyMissing:
+              config != null &&
+              isBuiltinAiConfig(config) &&
+              config.apiKey.trim().isEmpty,
+        );
+      }
+
+      try {
+        await repository.fetchModels(config);
+        return const AiActivationStatus(state: AiActivationState.active);
+      } on AiRequestException catch (error) {
+        return AiActivationStatus(
+          state: AiActivationState.unreachable,
+          message: error.message,
+        );
+      }
+    });
+
+/// AI 是否可用（bool 兼容层）。
+///
+/// 仅供只关心「能不能用」的消费点使用；
+/// 需要区分「未配置」与「连不上」时直接读 [aiActivationProvider]。
 final FutureProvider<bool> aiStatusProvider = FutureProvider<bool>((
   Ref ref,
 ) async {
-  try {
-    // 仓储必须在第一个 await 之前取出：await 之后再用 ref 会命中已销毁的 Ref。
-    final AiModelQueryRepository repository = ref.read(
-      aiModelQueryRepositoryProvider,
-    );
-    final AiConfigState state = await ref.watch(aiConfigProvider.future);
-    final AiConfig? config = state.current;
-    if (config == null || config.apiUrl.trim().isEmpty) return false;
-
-    await repository.fetchModels(config);
-    return true;
-  } catch (_) {
-    // 地址、Key、网络任一环节失败都按未激活处理，交由用户去配置页修正。
-    return false;
-  }
+  final AiActivationStatus status = await ref.watch(
+    aiActivationProvider.future,
+  );
+  return status.state == AiActivationState.active;
 });

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/platform.dart';
@@ -220,142 +221,143 @@ class _AiTestSheet extends HookConsumerWidget {
             maxWidth: isDesktop ? 560 : double.infinity,
             maxHeight: MediaQuery.sizeOf(context).height * 0.86,
           ),
-          child: Container(
-            decoration: BoxDecoration(
-              color: scheme.surface,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
-              border: Border.all(
-                color: scheme.outline.withValues(
-                  alpha: context.isDark ? 0.28 : 0.14,
-                ),
-              ),
+          // 弹层路由已是透明底；AppGlass 自带裁剪 + 模糊，内层 Material 透明
+          // 只为让关闭按钮和水波纹画在模糊层之上。
+          child: AppGlass(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
+            borderColor: scheme.outline.withValues(
+              alpha: context.isDark ? 0.28 : 0.14,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                SizedBox(height: 8.h),
-                Container(
-                  width: 36.w,
-                  height: 4.h,
-                  decoration: BoxDecoration(
-                    color: scheme.onSurfaceVariant.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(2.r),
+            child: Material(
+              color: Colors.transparent,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  SizedBox(height: 8.h),
+                  Container(
+                    width: 36.w,
+                    height: 4.h,
+                    decoration: BoxDecoration(
+                      color: scheme.onSurfaceVariant.withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(2.r),
+                    ),
                   ),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(20.w, 6.h, 8.w, 0),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Text(
-                          l10n.aiTestTitle,
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        icon: Icon(Icons.close_rounded, size: 20.sp),
-                        visualDensity: VisualDensity.compact,
-                      ),
-                    ],
-                  ),
-                ),
-                Flexible(
-                  child: ListView(
-                    controller: scrollController,
-                    shrinkWrap: true,
-                    padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 20.h),
-                    children: <Widget>[
-                      Text(
-                        l10n.aiTestHint,
-                        style: TextStyle(
-                          fontSize: 11.5.sp,
-                          height: 1.4,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                      SizedBox(height: 12.h),
-                      Text(
-                        l10n.aiTestMessageLabel,
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w600,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                      SizedBox(height: 6.h),
-                      TextField(
-                        controller: messageController,
-                        minLines: 2,
-                        maxLines: 4,
-                        enabled: !streaming.value,
-                        style: TextStyle(fontSize: 13.5.sp, height: 1.4),
-                        decoration: InputDecoration(
-                          hintText: l10n.aiTestMessageDefault,
-                          filled: true,
-                          fillColor: scheme.surfaceContainerHighest.withValues(
-                            alpha: 0.4,
-                          ),
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: 12.w,
-                            vertical: 10.h,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12.r),
-                            borderSide: BorderSide.none,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 12.h),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton.icon(
-                          onPressed: streaming.value ? null : send,
-                          style: FilledButton.styleFrom(
-                            minimumSize: Size.fromHeight(isDesktop ? 42 : 44.h),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12.r),
-                            ),
-                            textStyle: TextStyle(
-                              fontSize: 14.sp,
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(20.w, 6.h, 8.w, 0),
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            l10n.aiTestTitle,
+                            style: TextStyle(
+                              fontSize: 16.sp,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          icon: streaming.value
-                              ? SizedBox(
-                                  width: 16.w,
-                                  height: 16.w,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: scheme.onPrimary,
-                                  ),
-                                )
-                              : Icon(Icons.send_rounded, size: 18.sp),
-                          label: Text(l10n.aiTestSend),
                         ),
-                      ),
-                      if (hasResult) ...<Widget>[
-                        SizedBox(height: 16.h),
-                        _ProbeResultCard(
-                          answer: answer.value,
-                          error: errorMessage.value,
-                          rawBody: rawBody.value,
-                          statusCode: statusCode.value,
-                          duration: elapsed.value,
-                          chunks: chunks.value,
-                          firstDelta: firstDelta.value,
-                          streamed: streamed.value,
-                          streaming: streaming.value,
-                          onCopy: copyResult,
+                        IconButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: Icon(Icons.close_rounded, size: 20.sp),
+                          visualDensity: VisualDensity.compact,
                         ),
                       ],
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                  Flexible(
+                    child: ListView(
+                      controller: scrollController,
+                      shrinkWrap: true,
+                      padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 20.h),
+                      children: <Widget>[
+                        Text(
+                          l10n.aiTestHint,
+                          style: TextStyle(
+                            fontSize: 11.5.sp,
+                            height: 1.4,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                        SizedBox(height: 12.h),
+                        Text(
+                          l10n.aiTestMessageLabel,
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w600,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                        SizedBox(height: 6.h),
+                        TextField(
+                          controller: messageController,
+                          minLines: 2,
+                          maxLines: 4,
+                          enabled: !streaming.value,
+                          style: TextStyle(fontSize: 13.5.sp, height: 1.4),
+                          decoration: InputDecoration(
+                            hintText: l10n.aiTestMessageDefault,
+                            filled: true,
+                            fillColor: scheme.surfaceContainerHighest
+                                .withValues(alpha: 0.4),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: 12.w,
+                              vertical: 10.h,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12.r),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 12.h),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: streaming.value ? null : send,
+                            style: FilledButton.styleFrom(
+                              minimumSize: Size.fromHeight(
+                                isDesktop ? 42 : 44.h,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12.r),
+                              ),
+                              textStyle: TextStyle(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            icon: streaming.value
+                                ? SizedBox(
+                                    width: 16.w,
+                                    height: 16.w,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: scheme.onPrimary,
+                                    ),
+                                  )
+                                : Icon(Icons.send_rounded, size: 18.sp),
+                            label: Text(l10n.aiTestSend),
+                          ),
+                        ),
+                        if (hasResult) ...<Widget>[
+                          SizedBox(height: 16.h),
+                          _ProbeResultCard(
+                            answer: answer.value,
+                            error: errorMessage.value,
+                            rawBody: rawBody.value,
+                            statusCode: statusCode.value,
+                            duration: elapsed.value,
+                            chunks: chunks.value,
+                            firstDelta: firstDelta.value,
+                            streamed: streamed.value,
+                            streaming: streaming.value,
+                            onCopy: copyResult,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

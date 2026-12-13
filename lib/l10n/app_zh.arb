@@ -169,6 +169,14 @@
   "@notActivated": {
     "description": "未激活状态"
   },
+  "aiStatusUnreachable": "连接失败",
+  "@aiStatusUnreachable": {
+    "description": "AI 激活卡片-已配置但连不上服务（Key 无效、服务端故障、断网等）"
+  },
+  "aiStatusBuiltinKeyMissing": "内置渠道需要先填写 API Key",
+  "@aiStatusBuiltinKeyMissing": {
+    "description": "AI 激活卡片-内置渠道构建期未注入默认 Key 且用户未填写"
+  },
   "rootTitle": "ROOT",
   "@rootTitle": {
     "description": "首页-ROOT 状态卡片标题"

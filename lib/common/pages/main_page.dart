@@ -36,8 +36,9 @@ class MainPage extends HookConsumerWidget {
     final ValueNotifier<int> currentIndex = useState<int>(0);
     final ValueNotifier<bool> isQuickPanelOpen = useState<bool>(false);
     final PageController pageController = usePageController();
-    // 与首页 AI 状态卡共用同一份真实状态，检测中按未激活处理。
-    final bool isAiActivated = ref.watch(aiStatusProvider).value ?? false;
+    // 与首页 AI 状态卡共用同一份三态结果，检测中按未激活处理。
+    final bool isAiActivated =
+        ref.watch(aiActivationProvider).value?.isActive ?? false;
 
     final List<String> titles = <String>[
       context.l10n.homeTitle,

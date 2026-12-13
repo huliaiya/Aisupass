@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 
 /// 列表卡片：浅底圆角容器，行间细线分隔，与详情页的信息卡片同一套样式。
@@ -12,12 +13,11 @@ class KernelProfileRowCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = context.colorScheme;
-    return Container(
+    return AppGlass(
+      borderRadius: BorderRadius.circular(10.r),
+      borderWidth: 0,
+      color: scheme.surfaceContainerHighest.withValues(alpha: 0.3),
       padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: 0.3),
-        borderRadius: BorderRadius.circular(10.r),
-      ),
       child: Column(
         children: <Widget>[
           for (int i = 0; i < children.length; i++) ...<Widget>[
