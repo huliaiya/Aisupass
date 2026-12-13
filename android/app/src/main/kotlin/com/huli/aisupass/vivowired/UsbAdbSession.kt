@@ -140,10 +140,11 @@ internal class UsbAdbSession(
     private var localStreamId = 0
 
     /**
-     * 把 shell 输出读到 `sink`，直到流关闭或超时。
+     * 把 shell 输出读到 `sink`，直到看到退出码标记或超时。
      *
-     * 返回退出码；拿不到时返回 `-1`。ADB shell 不单独回退出码，这里靠对端
-     * 在输出末尾追加的 `__EXIT__` 标记解析，与上游一致。
+     * ADB 的 shell 流**不保证在命令结束时发 CLSE**：交互式 shell 会一直开着，
+     * 等下一个命令。所以不能把 CLSE 当成终局条件，否则一次命令就要等满超时。
+     * 真正的终局信号是命令里自己追加的 `__EXIT__<code>` 标记。
      */
     fun readShellOutput(sink: (String) -> Unit, timeoutMs: Int): Int {
         val deadline = System.currentTimeMillis() + timeoutMs
@@ -156,6 +157,13 @@ internal class UsbAdbSession(
                     if (text.isNotEmpty()) {
                         collected.append(text)
                         sink(text)
+                        // 标记到了就说明命令结束，不必再等 CLSE。
+                        if (text.contains(EXIT_MARKER)) {
+                            writeFrame(
+                                AdbFrame(AdbFrame.A_OKAY, localStreamId, remoteId, null),
+                            )
+                            return parseExitCode(collected.toString())
+                        }
                     }
                     // 每收到一块都要回 OKAY，否则对端不会再发下一块。
                     writeFrame(AdbFrame(AdbFrame.A_OKAY, localStreamId, remoteId, null))

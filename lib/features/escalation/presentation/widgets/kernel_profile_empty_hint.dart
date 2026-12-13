@@ -19,6 +19,7 @@ class KernelProfileEmptyHint extends StatelessWidget {
     return AppGlass(
       borderRadius: BorderRadius.circular(10.r),
       borderWidth: 0,
+      borderColor: Colors.transparent,
       color: scheme.surfaceContainerHighest.withValues(alpha: 0.3),
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: 20.h),
