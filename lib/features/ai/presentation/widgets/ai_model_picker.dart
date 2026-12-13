@@ -164,176 +164,187 @@ class _AiModelSheet extends HookWidget {
               .where((String id) => id.toLowerCase().contains(keyword))
               .toList(growable: false);
 
-    return Container(
+    return SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.72,
-      decoration: BoxDecoration(
-        color: scheme.surface,
+      // AppGlass 自带 ClipRRect + BackdropFilter，顶部圆角由它裁；内层 Material
+      // 透明只为托住条目水波纹。
+      child: AppGlass(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
-        border: Border.all(
-          color: scheme.outline.withValues(alpha: isDark ? 0.28 : 0.14),
-        ),
-      ),
-      child: Column(
-        children: <Widget>[
-          SizedBox(height: 8.h),
-          Container(
-            width: 36.w,
-            height: 4.h,
-            decoration: BoxDecoration(
-              color: scheme.onSurfaceVariant.withValues(alpha: 0.3),
-              borderRadius: BorderRadius.circular(2.r),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 0),
-            child: Row(
-              children: <Widget>[
-                Icon(Icons.hub_outlined, size: 18.sp, color: scheme.primary),
-                SizedBox(width: 10.w),
-                Expanded(
-                  child: Text(
-                    context.l10n.aiModelSelect,
-                    style: TextStyle(
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w700,
-                      color: context.textTheme.titleMedium?.color,
-                    ),
-                  ),
-                ),
-                Text(
-                  '${filtered.length}',
-                  style: TextStyle(
-                    fontSize: 12.sp,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 10.h),
-            child: TextField(
-              controller: controller,
-              autofocus: true,
-              onChanged: (String text) => query.value = text,
-              style: TextStyle(fontSize: 14.sp, color: scheme.onSurface),
-              decoration: InputDecoration(
-                hintText: context.l10n.aiModelSearch,
-                hintStyle: TextStyle(
-                  fontSize: 13.sp,
-                  color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
-                ),
-                prefixIcon: Icon(
-                  Icons.search_rounded,
-                  size: 18.sp,
-                  color: scheme.onSurfaceVariant,
-                ),
-                filled: true,
-                fillColor: isDark
-                    ? scheme.onSurface.withValues(alpha: 0.04)
-                    : scheme.surfaceContainerHighest.withValues(alpha: 0.35),
-                contentPadding: EdgeInsets.symmetric(vertical: 13.h),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14.r),
-                  borderSide: BorderSide(
-                    color: scheme.outline.withValues(
-                      alpha: isDark ? 0.28 : 0.16,
-                    ),
-                  ),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14.r),
-                  borderSide: BorderSide(
-                    color: scheme.outline.withValues(
-                      alpha: isDark ? 0.28 : 0.16,
-                    ),
-                  ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14.r),
-                  borderSide: BorderSide(color: scheme.primary, width: 1.5),
+        // 这圈描边原来是容器自己画的，换成 AppGlass 后要显式传，否则退回默认淡描边。
+        borderColor: scheme.outline.withValues(alpha: isDark ? 0.28 : 0.14),
+        child: Material(
+          color: Colors.transparent,
+          child: Column(
+            children: <Widget>[
+              SizedBox(height: 8.h),
+              Container(
+                width: 36.w,
+                height: 4.h,
+                decoration: BoxDecoration(
+                  color: scheme.onSurfaceVariant.withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(2.r),
                 ),
               ),
-            ),
-          ),
-          Divider(
-            height: 1,
-            thickness: 0.5,
-            color: scheme.outline.withValues(alpha: 0.24),
-          ),
-          Expanded(
-            child: filtered.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Icon(
-                          Icons.search_off_rounded,
-                          size: 38.sp,
-                          color: scheme.onSurfaceVariant.withValues(alpha: 0.5),
-                        ),
-                        SizedBox(height: 10.h),
-                        Text(
-                          context.l10n.aiModelEmpty,
-                          style: TextStyle(
-                            fontSize: 13.sp,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
+              Padding(
+                padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 0),
+                child: Row(
+                  children: <Widget>[
+                    Icon(
+                      Icons.hub_outlined,
+                      size: 18.sp,
+                      color: scheme.primary,
                     ),
-                  )
-                : ListView.builder(
-                    padding: EdgeInsets.symmetric(vertical: 6.h),
-                    itemCount: filtered.length,
-                    itemBuilder: (BuildContext context, int index) {
-                      final String id = filtered[index];
-                      final bool isSelected = id == selected;
-                      return InkWell(
-                        onTap: () => Navigator.of(context).pop(id),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 20.w,
-                            vertical: 11.h,
-                          ),
-                          child: Row(
-                            children: <Widget>[
-                              AiBrandIcon(
-                                brand: resolveAiBrand(modelName: id),
-                                size: 22.w,
-                              ),
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: Text(
-                                  id,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 13.5.sp,
-                                    fontWeight: isSelected
-                                        ? FontWeight.w700
-                                        : FontWeight.w400,
-                                    color: isSelected
-                                        ? scheme.primary
-                                        : scheme.onSurface,
-                                  ),
-                                ),
-                              ),
-                              if (isSelected)
-                                Icon(
-                                  Icons.check_circle_rounded,
-                                  size: 18.sp,
-                                  color: scheme.primary,
-                                ),
-                            ],
-                          ),
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      child: Text(
+                        context.l10n.aiModelSelect,
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w700,
+                          color: context.textTheme.titleMedium?.color,
                         ),
-                      );
-                    },
+                      ),
+                    ),
+                    Text(
+                      '${filtered.length}',
+                      style: TextStyle(
+                        fontSize: 12.sp,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 10.h),
+                child: TextField(
+                  controller: controller,
+                  autofocus: true,
+                  onChanged: (String text) => query.value = text,
+                  style: TextStyle(fontSize: 14.sp, color: scheme.onSurface),
+                  decoration: InputDecoration(
+                    hintText: context.l10n.aiModelSearch,
+                    hintStyle: TextStyle(
+                      fontSize: 13.sp,
+                      color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+                    ),
+                    prefixIcon: Icon(
+                      Icons.search_rounded,
+                      size: 18.sp,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    filled: true,
+                    fillColor: isDark
+                        ? scheme.onSurface.withValues(alpha: 0.04)
+                        : scheme.surfaceContainerHighest.withValues(
+                            alpha: 0.35,
+                          ),
+                    contentPadding: EdgeInsets.symmetric(vertical: 13.h),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14.r),
+                      borderSide: BorderSide(
+                        color: scheme.outline.withValues(
+                          alpha: isDark ? 0.28 : 0.16,
+                        ),
+                      ),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14.r),
+                      borderSide: BorderSide(
+                        color: scheme.outline.withValues(
+                          alpha: isDark ? 0.28 : 0.16,
+                        ),
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14.r),
+                      borderSide: BorderSide(color: scheme.primary, width: 1.5),
+                    ),
                   ),
+                ),
+              ),
+              Divider(
+                height: 1,
+                thickness: 0.5,
+                color: scheme.outline.withValues(alpha: 0.24),
+              ),
+              Expanded(
+                child: filtered.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Icon(
+                              Icons.search_off_rounded,
+                              size: 38.sp,
+                              color: scheme.onSurfaceVariant.withValues(
+                                alpha: 0.5,
+                              ),
+                            ),
+                            SizedBox(height: 10.h),
+                            Text(
+                              context.l10n.aiModelEmpty,
+                              style: TextStyle(
+                                fontSize: 13.sp,
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : ListView.builder(
+                        padding: EdgeInsets.symmetric(vertical: 6.h),
+                        itemCount: filtered.length,
+                        itemBuilder: (BuildContext context, int index) {
+                          final String id = filtered[index];
+                          final bool isSelected = id == selected;
+                          return InkWell(
+                            onTap: () => Navigator.of(context).pop(id),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 20.w,
+                                vertical: 11.h,
+                              ),
+                              child: Row(
+                                children: <Widget>[
+                                  AiBrandIcon(
+                                    brand: resolveAiBrand(modelName: id),
+                                    size: 22.w,
+                                  ),
+                                  SizedBox(width: 12.w),
+                                  Expanded(
+                                    child: Text(
+                                      id,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 13.5.sp,
+                                        fontWeight: isSelected
+                                            ? FontWeight.w700
+                                            : FontWeight.w400,
+                                        color: isSelected
+                                            ? scheme.primary
+                                            : scheme.onSurface,
+                                      ),
+                                    ),
+                                  ),
+                                  if (isSelected)
+                                    Icon(
+                                      Icons.check_circle_rounded,
+                                      size: 18.sp,
+                                      color: scheme.primary,
+                                    ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+              ),
+              SizedBox(height: MediaQuery.paddingOf(context).bottom),
+            ],
           ),
-          SizedBox(height: MediaQuery.paddingOf(context).bottom),
-        ],
+        ),
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:Aisupass/common/widgets/app_brain_icon.dart';
+import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/providers/chat_thinking_level_provider.dart';
@@ -46,7 +47,9 @@ class ChatInputBar extends HookConsumerWidget {
     final ValueNotifier<List<ChatAttachment>> attachments =
         useState<List<ChatAttachment>>(const <ChatAttachment>[]);
     final ValueNotifier<bool> picking = useState<bool>(false);
-    final ChatThinkingLevel thinkingLevel = ref.watch(chatThinkingLevelProvider);
+    final ChatThinkingLevel thinkingLevel = ref.watch(
+      chatThinkingLevelProvider,
+    );
     final bool canSend =
         value.text.trim().isNotEmpty || attachments.value.isNotEmpty;
 
@@ -76,34 +79,40 @@ class ChatInputBar extends HookConsumerWidget {
     Future<ChatAttachmentKind?> pickKind() {
       return showModalBottomSheet<ChatAttachmentKind>(
         context: context,
-        backgroundColor: colors.surface,
-        shape: RoundedRectangleBorder(
+        // 透明底交给 AppGlass 的模糊层，不透明底会把模糊整块盖住。
+        backgroundColor: Colors.transparent,
+        builder: (BuildContext sheetContext) => AppGlass(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
-        ),
-        builder: (BuildContext sheetContext) => SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              ListTile(
-                leading: const Icon(Icons.image_outlined),
-                title: Text(sheetContext.l10n.chatAttachImage),
-                onTap: () =>
-                    Navigator.of(sheetContext).pop(ChatAttachmentKind.image),
+          child: Material(
+            color: Colors.transparent,
+            child: SafeArea(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  ListTile(
+                    leading: const Icon(Icons.image_outlined),
+                    title: Text(sheetContext.l10n.chatAttachImage),
+                    onTap: () =>
+                        Navigator.of(sheetContext)
+                            .pop(ChatAttachmentKind.image),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.description_outlined),
+                    title: Text(sheetContext.l10n.chatAttachText),
+                    onTap: () =>
+                        Navigator.of(sheetContext).pop(ChatAttachmentKind.text),
+                  ),
+                  ListTile(
+                    leading: const Icon(Icons.inventory_2_outlined),
+                    title: Text(sheetContext.l10n.chatAttachBinary),
+                    onTap: () =>
+                        Navigator.of(sheetContext)
+                            .pop(ChatAttachmentKind.binary),
+                  ),
+                  SizedBox(height: 8.h),
+                ],
               ),
-              ListTile(
-                leading: const Icon(Icons.description_outlined),
-                title: Text(sheetContext.l10n.chatAttachText),
-                onTap: () =>
-                    Navigator.of(sheetContext).pop(ChatAttachmentKind.text),
-              ),
-              ListTile(
-                leading: const Icon(Icons.inventory_2_outlined),
-                title: Text(sheetContext.l10n.chatAttachBinary),
-                onTap: () =>
-                    Navigator.of(sheetContext).pop(ChatAttachmentKind.binary),
-              ),
-              SizedBox(height: 8.h),
-            ],
+            ),
           ),
         ),
       );
@@ -336,29 +345,40 @@ class ChatInputBar extends HookConsumerWidget {
       ],
     );
 
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-        isDesktop ? 24 : 12.w,
-        isDesktop ? 10 : 10.h,
-        isDesktop ? 24 : 12.w,
-        isDesktop ? 14 : 10.h,
-      ),
+    return DecoratedBox(
+      // 顶部分隔线留在玻璃外侧：AppGlass 自己那圈 border 是给圆角卡片用的，
+      // 输入栏是贴边的矩形，只靠这根线把输入区和上方消息分开。
       decoration: BoxDecoration(
-        color: colors.surface,
         border: Border(
           top: BorderSide(
             color: colors.outline.withValues(alpha: isDark ? 0.22 : 0.12),
           ),
         ),
       ),
-      child: isDesktop
-          ? Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 860),
-                child: content,
-              ),
-            )
-          : content,
+      // 不透明度提到 0.88/0.9：输入栏压在消息列表之上，字和按钮都要靠它兜住对比度，
+      // 再低的话滚动中的正文会从字缝里透出来。模糊仍在，只是不再把底色让出去。
+      child: AppGlass(
+        borderRadius: BorderRadius.zero,
+        blur: 20,
+        color: colors.surface.withValues(alpha: isDark ? 0.88 : 0.9),
+        // 描边会让内容内缩 1px；这里的分隔线已经交给外层，不能再占位。
+        borderWidth: 0,
+        borderColor: Colors.transparent,
+        padding: EdgeInsets.fromLTRB(
+          isDesktop ? 24 : 12.w,
+          isDesktop ? 10 : 10.h,
+          isDesktop ? 24 : 12.w,
+          isDesktop ? 14 : 10.h,
+        ),
+        child: isDesktop
+            ? Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 860),
+                  child: content,
+                ),
+              )
+            : content,
+      ),
     );
   }
 }
