@@ -3627,7 +3627,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String escalationUhidRootNoProfile(Object release) {
-    return '这台机器的内核（$release）没有对应的 UHIDRoot 配置，跑不了这条路线。';
+    return '这台机器的内核（$release）没有精确匹配的 UHIDRoot 配置。符号地址与内核构建绑定，近似版本不能用，所以这条路线在它上面跑不了。';
   }
 
   @override

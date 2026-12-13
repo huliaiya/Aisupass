@@ -1,5 +1,4 @@
 import 'package:Aisupass/core/providers/channel_exec_provider.dart';
-import 'package:Aisupass/core/utils/su_shell.dart';
 import 'package:Aisupass/features/escalation/data/datasources/uhid_root_action_datasource.dart';
 import 'package:Aisupass/features/escalation/domain/enums/escalation_mode.dart';
 import 'package:Aisupass/features/escalation/domain/models/device_identity.dart';

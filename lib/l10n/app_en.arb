@@ -1843,7 +1843,7 @@
   "escalationUhidRootConfirmAction": "Start",
   "escalationUhidRootRunning": "Starting UHIDRoot escalation (handing over to {manager})",
   "escalationUhidRootNoManager": "No root manager selected: UHIDRoot hands over through the manager's ksud, so install one and select it first.",
-  "escalationUhidRootNoProfile": "No UHIDRoot profile for this kernel ({release}); this route cannot run here.",
+  "escalationUhidRootNoProfile": "No UHIDRoot profile matches this exact kernel ({release}). The symbol addresses are tied to the kernel build, so a near match cannot be used and this route cannot run here.",
   "escalationUhidRootAssetMissing": "The UHIDRoot payload is missing and cannot run.",
   "escalationUhidRootPushFailed": "Failed to push the UHIDRoot payload: {detail}",
   "escalationUhidRootSucceeded": "UHIDRoot finished: the manager took over KernelSU",

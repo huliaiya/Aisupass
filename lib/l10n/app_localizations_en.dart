@@ -3897,7 +3897,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String escalationUhidRootNoProfile(Object release) {
-    return 'No UHIDRoot profile for this kernel ($release); this route cannot run here.';
+    return 'No UHIDRoot profile matches this exact kernel ($release). The symbol addresses are tied to the kernel build, so a near match cannot be used and this route cannot run here.';
   }
 
   @override
