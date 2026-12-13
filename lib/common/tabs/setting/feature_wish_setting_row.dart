@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/common/widgets/app_setting_icon.dart';
 import 'package:Aisupass/core/constants/app_links.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
@@ -63,7 +64,7 @@ class FeatureWishSettingRow extends HookWidget {
     return showDialog<void>(
       context: context,
       builder: (BuildContext dialogContext) {
-        return AlertDialog(
+        return AppGlassDialog(
           title: Text(context.l10n.settingsFeatureWishTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,

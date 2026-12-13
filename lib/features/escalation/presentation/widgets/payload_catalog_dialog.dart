@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:Aisupass/common/widgets/app_glass.dart';
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/common/widgets/ref_error.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
@@ -217,7 +218,7 @@ Future<bool> _confirmDelete(BuildContext context, ImportedPayload item) async {
   final AppLocalizations l10n = context.l10n;
   final bool? confirmed = await showDialog<bool>(
     context: context,
-    builder: (BuildContext dialogContext) => AlertDialog(
+    builder: (BuildContext dialogContext) => AppGlassDialog(
       title: Text(l10n.escalationPayloadDeleteConfirmTitle),
       content: Text(l10n.escalationPayloadDeleteConfirmBody(item.displayName)),
       actions: <Widget>[

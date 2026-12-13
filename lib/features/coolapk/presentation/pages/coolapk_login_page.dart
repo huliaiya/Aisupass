@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/coolapk_webview.dart';
@@ -106,7 +107,7 @@ class CoolapkLoginPage extends HookConsumerWidget {
     Future<void> clearCookie() async {
       final bool? confirmed = await showDialog<bool>(
         context: context,
-        builder: (BuildContext dialogContext) => AlertDialog(
+        builder: (BuildContext dialogContext) => AppGlassDialog(
           title: Text(l10n.coolapkLoginClearCookie),
           content: Text(l10n.coolapkLoginClearCookieConfirm),
           actions: <Widget>[

@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/themes/app_fonts.dart';
 import 'package:Aisupass/features/escalation/domain/models/ghost_key_preflight.dart';
@@ -49,7 +50,7 @@ class _GhostKeyConfirmDialog extends HookWidget {
     final String yesNo = l10n.escalationGhostKeyValueYes;
     final String noNo = l10n.escalationGhostKeyValueNo;
 
-    return AlertDialog(
+    return AppGlassDialog(
       title: Text(l10n.escalationGhostKeyConfirmTitle),
       content: SingleChildScrollView(
         child: Column(

@@ -1,4 +1,5 @@
 import 'package:Aisupass/common/widgets/app_glass.dart';
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/kernel_image_picker.dart';
@@ -542,7 +543,7 @@ class KernelProfileImportPanel extends HookConsumerWidget {
     context: context,
     builder: (BuildContext dialogContext) {
       final AppLocalizations l10n = dialogContext.l10n;
-      return AlertDialog(
+      return AppGlassDialog(
         title: Text(l10n.escalationGhostLockImportTitle),
         content: Text(l10n.escalationGhostLockImportOverwrite),
         actions: <Widget>[

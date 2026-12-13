@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -9,7 +10,7 @@ Future<bool?> showRunLogClearDialog(BuildContext context) => showDialog<bool>(
   context: context,
   builder: (BuildContext dialogContext) {
     final AppLocalizations l10n = dialogContext.l10n;
-    return AlertDialog(
+    return AppGlassDialog(
       title: Text(l10n.ghostKeyRunLogClearAll),
       actions: <Widget>[
         TextButton(

@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/themes/app_fonts.dart';
 import 'package:Aisupass/features/escalation/domain/models/payload.dart';
@@ -38,7 +39,7 @@ class _PayloadConfirmDialog extends StatelessWidget {
         ? l10n.escalationPayloadKernelAgnostic
         : payload.kernelVersion;
 
-    return AlertDialog(
+    return AppGlassDialog(
       title: Text(l10n.escalationPayloadConfirmTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,

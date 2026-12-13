@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/routes/app_route.dart';
 import 'package:Aisupass/core/themes/app_fonts.dart';
@@ -46,7 +47,7 @@ class _GhostLockConfirmDialog extends HookWidget {
 
     final ValueNotifier<bool> safeMode = useState<bool>(false);
 
-    return AlertDialog(
+    return AppGlassDialog(
       title: Text(l10n.escalationGhostLockTitle),
       content: SingleChildScrollView(
         child: Column(

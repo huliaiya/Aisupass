@@ -6,6 +6,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/common/widgets/ref_error.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
@@ -303,7 +304,7 @@ class _DocumentNameDialog extends HookWidget {
       Navigator.of(context).pop(name);
     }
 
-    return AlertDialog(
+    return AppGlassDialog(
       title: Text(l10n.kernelProfileEditSaveAs),
       content: TextField(
         controller: controller,

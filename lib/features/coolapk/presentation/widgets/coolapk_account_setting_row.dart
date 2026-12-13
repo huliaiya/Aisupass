@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/common/widgets/app_setting_icon.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
@@ -63,7 +64,7 @@ class CoolapkAccountSettingRow extends HookConsumerWidget {
     Future<void> logout() async {
       final bool? confirmed = await showDialog<bool>(
         context: context,
-        builder: (BuildContext dialogContext) => AlertDialog(
+        builder: (BuildContext dialogContext) => AppGlassDialog(
           title: Text(l10n.settingsCoolapkAccountLogout),
           content: Text(l10n.settingsCoolapkAccountLogoutConfirm),
           actions: <Widget>[

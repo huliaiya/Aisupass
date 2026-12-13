@@ -24,6 +24,8 @@ class PcHomeTab extends HookConsumerWidget {
     );
 
     return ListView(
+      // 拉伸回弹会对列表做缩放变换，BackdropFilter 无法正确采样导致玻璃变透明。
+      physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(28, 6, 28, 28),
       children: <Widget>[
         Wrap(

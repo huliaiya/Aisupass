@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/common/widgets/ref_error.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
@@ -209,7 +210,7 @@ class _RenameDialog extends HookWidget {
       Navigator.of(context).pop(name.isEmpty ? null : name);
     }
 
-    return AlertDialog(
+    return AppGlassDialog(
       title: Text(l10n.escalationGhostLockImportedRename),
       content: TextField(
         controller: controller,

@@ -1,4 +1,5 @@
 import 'package:Aisupass/common/widgets/app_select.dart';
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/routes/app_route.dart';
@@ -303,7 +304,7 @@ class AiConfigEditPage extends HookConsumerWidget {
         context: context,
         builder: (BuildContext dialogContext) {
           final ColorScheme scheme = dialogContext.colorScheme;
-          return AlertDialog(
+          return AppGlassDialog(
             title: Text(l10n.aiConfigDelete),
             content: Text(l10n.aiConfigDeleteConfirm(config.name)),
             actions: <Widget>[

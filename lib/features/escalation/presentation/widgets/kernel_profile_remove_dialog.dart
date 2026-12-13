@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
 
@@ -14,7 +15,7 @@ Future<bool?> showKernelProfileRemoveDialog(
   context: context,
   builder: (BuildContext dialogContext) {
     final AppLocalizations l10n = dialogContext.l10n;
-    return AlertDialog(
+    return AppGlassDialog(
       title: Text(l10n.kernelProfileRemoveConfirmTitle),
       content: Text(l10n.kernelProfileRemoveConfirmBody(release)),
       actions: <Widget>[

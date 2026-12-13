@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/themes/app_fonts.dart';
@@ -64,7 +65,8 @@ class PayloadImportDialog extends HookConsumerWidget {
         return;
       }
       final String enteredArguments = arguments.text;
-      if (standalone.value && !PayloadShell.argumentsAllowed(enteredArguments)) {
+      if (standalone.value &&
+          !PayloadShell.argumentsAllowed(enteredArguments)) {
         ToastMessage.error(l10n.escalationPayloadImportArgumentsInvalid);
         return;
       }
@@ -90,7 +92,7 @@ class PayloadImportDialog extends HookConsumerWidget {
 
     final bool hasFile = path.value.isNotEmpty;
 
-    return AlertDialog(
+    return AppGlassDialog(
       title: Text(l10n.escalationPayloadImportTitle),
       content: SingleChildScrollView(
         child: Column(

@@ -170,69 +170,89 @@ class _RootManagerDialog extends HookConsumerWidget {
     }
 
     return Dialog(
-      backgroundColor: scheme.surface,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      shadowColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
       insetPadding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 48.h),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18.r)),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          _DialogHeader(onClose: () => Navigator.of(context).pop()),
-          Divider(
-            height: 1,
-            thickness: 0.5,
-            color: scheme.outline.withValues(alpha: 0.24),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      child: AppGlass(
+        borderRadius: BorderRadius.circular(18.r),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.78,
           ),
-          managers.when(
-            loading: () => SizedBox(height: 160.h, child: const Loading()),
-            error: (Object error, StackTrace stackTrace) => SizedBox(
-              height: 180.h,
-              child: RefError(
-                onRetry: () => ref.invalidate(installedRootManagersProvider),
-              ),
-            ),
-            data: (List<RootManager> list) {
-              // 已装的从下载区剔掉：不能让人去下载一个正开着的管理器。
-              final List<RootManagerDownload> downloads = rootManagerDownloads
-                  .where(
-                    (RootManagerDownload item) => !list.any(
-                      (RootManager manager) => item.isInstalledOn(
-                        installedPackage: manager.packageName,
-                        installedDisplayName: manager.displayName,
-                      ),
-                    ),
-                  )
-                  .toList(growable: false);
-
-              return ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: 420.h),
-                child: ListView(
-                  shrinkWrap: true,
-                  padding: EdgeInsets.symmetric(vertical: 6.h),
-                  children: <Widget>[
-                    if (list.isEmpty)
-                      const _ManagerEmptyState()
-                    else
-                      for (final RootManager manager in list)
-                        _ManagerTile(
-                          manager: manager,
-                          isCurrent: manager.packageName == currentPackage,
-                          onTap: () => unawaited(pick(manager)),
-                          onOpenLink: () => unawaited(
-                            _openUrl(
-                              context,
-                              manager.homeUrl.isEmpty
-                                  ? rootManagerSearchUrl(manager.packageName)
-                                  : manager.homeUrl,
-                            ),
-                          ),
-                        ),
-                    _DownloadSection(downloads: downloads),
-                  ],
+          child: Material(
+            color: Colors.transparent,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                _DialogHeader(onClose: () => Navigator.of(context).pop()),
+                Divider(
+                  height: 1,
+                  thickness: 0.5,
+                  color: scheme.outline.withValues(alpha: 0.24),
                 ),
-              );
-            },
+                managers.when(
+                  loading: () =>
+                      SizedBox(height: 160.h, child: const Loading()),
+                  error: (Object error, StackTrace stackTrace) => SizedBox(
+                    height: 180.h,
+                    child: RefError(
+                      onRetry: () =>
+                          ref.invalidate(installedRootManagersProvider),
+                    ),
+                  ),
+                  data: (List<RootManager> list) {
+                    // 已装的从下载区剔掉：不能让人去下载一个正开着的管理器。
+                    final List<RootManagerDownload> downloads =
+                        rootManagerDownloads
+                            .where(
+                              (RootManagerDownload item) => !list.any(
+                                (RootManager manager) => item.isInstalledOn(
+                                  installedPackage: manager.packageName,
+                                  installedDisplayName: manager.displayName,
+                                ),
+                              ),
+                            )
+                            .toList(growable: false);
+
+                    return ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: 420.h),
+                      child: ListView(
+                        shrinkWrap: true,
+                        padding: EdgeInsets.symmetric(vertical: 6.h),
+                        children: <Widget>[
+                          if (list.isEmpty)
+                            const _ManagerEmptyState()
+                          else
+                            for (final RootManager manager in list)
+                              _ManagerTile(
+                                manager: manager,
+                                isCurrent:
+                                    manager.packageName == currentPackage,
+                                onTap: () => unawaited(pick(manager)),
+                                onOpenLink: () => unawaited(
+                                  _openUrl(
+                                    context,
+                                    manager.homeUrl.isEmpty
+                                        ? rootManagerSearchUrl(
+                                            manager.packageName,
+                                          )
+                                        : manager.homeUrl,
+                                  ),
+                                ),
+                              ),
+                          _DownloadSection(downloads: downloads),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
-        ],
+        ),
       ),
     );
   }
@@ -264,7 +284,6 @@ class _DialogHeader extends StatelessWidget {
               ),
             ),
           ),
-
         ],
       ),
     );
@@ -405,11 +424,7 @@ class _DownloadSection extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 2.h),
           child: Row(
             children: <Widget>[
-              Icon(
-                Icons.download_rounded,
-                size: 14.sp,
-                color: scheme.primary,
-              ),
+              Icon(Icons.download_rounded, size: 14.sp, color: scheme.primary),
               SizedBox(width: 6.w),
               Text(
                 l10n.rootManagerGetTitle,
@@ -439,8 +454,7 @@ class _DownloadSection extends StatelessWidget {
             onTap: () => unawaited(_openUrl(context, item.downloadUrl)),
           ),
         _RepoFallbackRow(
-          onTap: () =>
-              unawaited(_openUrl(context, rootManagerOfficialRepoUrl)),
+          onTap: () => unawaited(_openUrl(context, rootManagerOfficialRepoUrl)),
         ),
       ],
     );

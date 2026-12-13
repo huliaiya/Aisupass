@@ -1,4 +1,5 @@
 import 'package:Aisupass/common/widgets/app_glass.dart';
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/platform.dart';
@@ -54,7 +55,7 @@ class _ChatPromptSheet extends HookConsumerWidget {
     Future<void> confirmDelete(ChatPrompt prompt) async {
       final bool? confirmed = await showDialog<bool>(
         context: context,
-        builder: (BuildContext dialogContext) => AlertDialog(
+        builder: (BuildContext dialogContext) => AppGlassDialog(
           title: Text(dialogContext.l10n.chatPromptDelete),
           content: Text(
             dialogContext.l10n.chatPromptDeleteConfirm(prompt.displayTitle),
@@ -317,7 +318,7 @@ class _PromptEditorDialog extends HookWidget {
           .pop(_PromptDraft(title: titleController.text, content: content));
     }
 
-    return AlertDialog(
+    return AppGlassDialog(
       scrollable: true,
       title: Text(prompt == null ? l10n.chatPromptAdd : l10n.chatPromptEdit),
       content: SizedBox(

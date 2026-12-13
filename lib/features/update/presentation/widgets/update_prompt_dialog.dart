@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/features/update/domain/models/app_update.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
@@ -30,7 +31,7 @@ class _UpdatePromptDialog extends HookWidget {
         ? l10n.updateNotesFallback
         : update.notes.trim();
 
-    return AlertDialog(
+    return AppGlassDialog(
       title: Text(l10n.updateAvailableTitle),
       content: SizedBox(
         width: 320.w,

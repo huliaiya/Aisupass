@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/common/widgets/ref_error.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
@@ -59,7 +60,7 @@ class BootAutostartSwitch extends HookConsumerWidget {
     if (enabled) {
       final bool? confirmed = await showDialog<bool>(
         context: context,
-        builder: (BuildContext dialogContext) => AlertDialog(
+        builder: (BuildContext dialogContext) => AppGlassDialog(
           title: Text(context.l10n.settingsBootAutostartConfirmTitle),
           content: Text(
             context.l10n.settingsBootAutostartConfirmBody,

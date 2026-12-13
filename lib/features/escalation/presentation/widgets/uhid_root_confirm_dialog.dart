@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/features/escalation/domain/models/root_manager.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
@@ -32,7 +33,7 @@ class _UhidRootConfirmDialog extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
     final ThemeData theme = Theme.of(context);
 
-    return AlertDialog(
+    return AppGlassDialog(
       title: Text(l10n.escalationUhidRootTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,

@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/features/escalation/domain/models/ghost_lock_probe.dart';
@@ -327,7 +328,8 @@ class KernelProfileTextSheetButton extends HookWidget {
   void _show(BuildContext context) {
     showDialog<void>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
+      builder: (BuildContext dialogContext) => AppGlassDialog(
+        scrollable: true,
         title: Text(title),
         content: SizedBox(
           width: double.maxFinite,

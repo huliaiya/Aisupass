@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/platform.dart';
 import 'package:Aisupass/features/chat/domain/models/chat_session.dart';
@@ -44,7 +45,7 @@ class ChatSessionList extends HookConsumerWidget {
       final String? value = await showDialog<String>(
         context: context,
         builder: (BuildContext dialogContext) {
-          return AlertDialog(
+          return AppGlassDialog(
             title: Text(dialogContext.l10n.chatRename),
             content: TextField(
               controller: editing,
@@ -81,7 +82,7 @@ class ChatSessionList extends HookConsumerWidget {
       final bool? confirmed = await showDialog<bool>(
         context: context,
         builder: (BuildContext dialogContext) {
-          return AlertDialog(
+          return AppGlassDialog(
             title: Text(dialogContext.l10n.chatDeleteSession),
             content: Text(dialogContext.l10n.chatDeleteConfirm(title)),
             actions: <Widget>[

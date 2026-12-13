@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/kernel_image_picker.dart';
@@ -432,7 +433,8 @@ class _BtfHint extends StatelessWidget {
     final AppLocalizations l10n = context.l10n;
     showDialog<void>(
       context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
+      builder: (BuildContext dialogContext) => AppGlassDialog(
+        scrollable: true,
         title: Text(l10n.kernelProfileWhyBtfTitle),
         content: SingleChildScrollView(
           child: Text(
