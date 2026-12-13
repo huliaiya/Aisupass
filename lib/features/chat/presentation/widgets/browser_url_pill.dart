@@ -51,9 +51,7 @@ class BrowserUrlPill extends StatelessWidget {
       // 模糊只能采到一层纯色，白付一次全屏采样；WebView 是平台视图，Android 上
       // 模糊也采不到它。半透明底 + 发丝边得到同一种玻璃观感。
       child: Material(
-        color: colors.surfaceContainerHigh.withValues(
-          alpha: context.isDark ? 0.55 : 0.62,
-        ),
+        color: colors.surface.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(999),
         child: InkWell(
           borderRadius: BorderRadius.circular(999),

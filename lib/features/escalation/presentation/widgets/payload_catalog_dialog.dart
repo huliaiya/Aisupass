@@ -441,9 +441,7 @@ class _SearchField extends StatelessWidget {
             minHeight: 36.h,
           ),
           filled: true,
-          fillColor: isDark
-              ? scheme.onSurface.withValues(alpha: 0.04)
-              : scheme.surfaceContainerHighest.withValues(alpha: 0.35),
+          fillColor: scheme.surface.withValues(alpha: 0.72),
           contentPadding: EdgeInsets.symmetric(vertical: 12.h),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12.r),

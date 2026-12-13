@@ -36,7 +36,7 @@ class GhostLockProfileStatusBar extends StatelessWidget {
       borderRadius: BorderRadius.zero,
       borderWidth: 0,
       borderColor: Colors.transparent,
-      color: scheme.surfaceContainerHighest.withValues(alpha: 0.78),
+      color: scheme.surface.withValues(alpha: 0.72),
       padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 8.h),
       child: Row(
         children: <Widget>[

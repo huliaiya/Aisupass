@@ -458,7 +458,7 @@ class _ProbeResultCard extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.all(12.w),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: 0.35),
+        color: scheme.surface.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(color: scheme.outline.withValues(alpha: 0.18)),
       ),

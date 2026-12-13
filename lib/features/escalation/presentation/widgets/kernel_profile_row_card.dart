@@ -17,7 +17,6 @@ class KernelProfileRowCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(10.r),
       borderWidth: 0,
       borderColor: Colors.transparent,
-      color: scheme.surfaceContainerHighest.withValues(alpha: 0.3),
       padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
       child: Column(
         children: <Widget>[

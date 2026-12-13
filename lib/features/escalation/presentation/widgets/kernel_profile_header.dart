@@ -43,7 +43,6 @@ class KernelProfileHeader extends StatelessWidget {
         borderRadius: BorderRadius.zero,
         borderWidth: 0,
         borderColor: Colors.transparent,
-        color: scheme.surfaceContainerHighest.withValues(alpha: 0.35),
         padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 10.h),
         child: Column(
           children: <Widget>[

@@ -19,6 +19,7 @@ class ErrorPage extends HookWidget {
         : AppRoute.home;
 
     return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: Center(
         child: Padding(
           padding: EdgeInsets.all(24.w),

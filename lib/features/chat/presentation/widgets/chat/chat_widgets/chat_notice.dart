@@ -215,7 +215,7 @@ class _RawToggle extends StatelessWidget {
 
     return AppInkCard(
       onTap: onTap,
-      color: colors.surfaceContainerHighest.withValues(alpha: 0.6),
+      color: colors.surface.withValues(alpha: 0.72),
       borderRadius: BorderRadius.circular(radius),
       padding: EdgeInsets.fromLTRB(
         isDesktop ? 8 : 8.w,
@@ -277,7 +277,7 @@ class _RawPanel extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest.withValues(alpha: 0.45),
+        color: colors.surface.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(color: color.withValues(alpha: 0.12)),
       ),

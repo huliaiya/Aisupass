@@ -43,7 +43,7 @@ class AppAiActivationCard extends HookWidget {
     // 渐变只当 1px 描边而非整块填充。
     return AppGlass(
       borderRadius: BorderRadius.circular(16.r),
-      // 激活态用渐变描边，其余状态用 surface 打底 + 状态色描边。
+      // 激活态用渐变描边；底色交给 AppGlass，未激活和未配置态不再自调 alpha。
       borderColor: highlight
           ? colorScheme.primary.withValues(alpha: isDark ? 0.5 : 0.4)
           : unreachable
@@ -51,11 +51,7 @@ class AppAiActivationCard extends HookWidget {
           : colorScheme.outline.withValues(alpha: isDark ? 0.24 : 0.14),
       borderWidth: highlight ? 2.w : 1.w,
       // 文字要在复杂壁纸上也读得清：给一个比默认更高的不透明度下限。
-      color: highlight
-          ? colorScheme.surface.withValues(alpha: isDark ? 0.82 : 0.86)
-          : unreachable
-          ? warnColor
-          : colorScheme.surface.withValues(alpha: isDark ? 0.72 : 0.78),
+      color: unreachable ? warnColor : null,
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
       child: Row(
         children: <Widget>[

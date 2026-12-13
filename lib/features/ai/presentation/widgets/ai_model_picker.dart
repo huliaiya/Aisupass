@@ -86,9 +86,7 @@ class AiModelPicker extends HookWidget {
           child: AppInkCard(
             onTap: openPicker,
             borderRadius: BorderRadius.circular(14.r),
-            color: isDark
-                ? scheme.onSurface.withValues(alpha: 0.04)
-                : scheme.surfaceContainerHighest.withValues(alpha: 0.35),
+            color: scheme.surface.withValues(alpha: 0.72),
             border: Border.all(
               color: errorText == null
                   ? scheme.outline.withValues(alpha: isDark ? 0.28 : 0.16)
@@ -234,11 +232,7 @@ class _AiModelSheet extends HookWidget {
                       color: scheme.onSurfaceVariant,
                     ),
                     filled: true,
-                    fillColor: isDark
-                        ? scheme.onSurface.withValues(alpha: 0.04)
-                        : scheme.surfaceContainerHighest.withValues(
-                            alpha: 0.35,
-                          ),
+                    fillColor: scheme.surface.withValues(alpha: 0.72),
                     contentPadding: EdgeInsets.symmetric(vertical: 13.h),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14.r),

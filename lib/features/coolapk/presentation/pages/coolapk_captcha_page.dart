@@ -46,6 +46,7 @@ class CoolapkCaptchaPage extends HookConsumerWidget {
 
     if (!isAndroidPlatform) {
       return Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.surface,
         appBar: AppBar(title: Text(l10n.coolapkCaptchaTitle)),
         body: Center(
           child: Padding(
@@ -159,6 +160,7 @@ class CoolapkCaptchaPage extends HookConsumerWidget {
     }
 
     return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: Text(l10n.coolapkCaptchaTitle),
         actions: <Widget>[

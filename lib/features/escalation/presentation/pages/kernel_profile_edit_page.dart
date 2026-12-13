@@ -43,6 +43,7 @@ class KernelProfileEditPage extends HookConsumerWidget {
     final bool isBusy = useValueListenable(busy);
 
     return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: Text(l10n.kernelProfileEditTitle),
         actions: <Widget>[

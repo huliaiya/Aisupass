@@ -250,9 +250,7 @@ class _GroupCard extends HookWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(
-          alpha: context.isDark ? 0.24 : 0.36,
-        ),
+        color: scheme.surface.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(14.r),
         border: Border.all(color: scheme.outline.withValues(alpha: 0.14)),
       ),

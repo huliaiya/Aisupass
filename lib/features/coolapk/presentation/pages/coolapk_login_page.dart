@@ -45,6 +45,7 @@ class CoolapkLoginPage extends HookConsumerWidget {
 
     if (!isAndroidPlatform) {
       return Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.surface,
         appBar: AppBar(title: Text(l10n.coolapkLoginTitle)),
         body: Center(
           child: Padding(
@@ -187,6 +188,7 @@ class CoolapkLoginPage extends HookConsumerWidget {
     final ColorScheme colors = context.colorScheme;
 
     return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: Text(l10n.coolapkLoginTitle),
         actions: <Widget>[

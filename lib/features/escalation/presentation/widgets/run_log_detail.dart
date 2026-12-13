@@ -68,6 +68,7 @@ class RunLogDetail extends HookConsumerWidget {
     }
 
     return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: Text(l10n.ghostKeyRunLogDetailTitle(meta.runId)),
         actions: <Widget>[

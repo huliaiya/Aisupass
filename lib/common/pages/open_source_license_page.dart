@@ -119,6 +119,7 @@ class OpenSourceLicensePage extends HookConsumerWidget {
 
     if (!isDesktopPlatform) {
       return Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.surface,
         appBar: AppBar(title: Text(l10n.openSourceLicensePageTitle)),
         body: Column(
           children: <Widget>[selector, Expanded(child: content)],
@@ -127,6 +128,7 @@ class OpenSourceLicensePage extends HookConsumerWidget {
     }
 
     return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: Column(
         children: <Widget>[
           Padding(

@@ -41,6 +41,7 @@ class KernelProfilePage extends HookConsumerWidget {
     }
 
     return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: Text(l10n.kernelProfileTitle),
         actions: <Widget>[

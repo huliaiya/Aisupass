@@ -696,6 +696,7 @@ class AiConfigEditPage extends HookConsumerWidget {
 
     if (!isDesktop) {
       return Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.surface,
         appBar: AppBar(title: Text(title)),
         body: body,
         bottomNavigationBar: bottomBar,
@@ -703,6 +704,7 @@ class AiConfigEditPage extends HookConsumerWidget {
     }
 
     return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: Column(
         children: <Widget>[
           Padding(
@@ -753,7 +755,6 @@ class _RefreshButton extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = context.colorScheme;
-    final bool isDark = context.isDark;
     final bool disabled = onTap == null;
 
     return Tooltip(
@@ -762,9 +763,7 @@ class _RefreshButton extends HookWidget {
         width: 44.w,
         height: 44.h,
         child: Material(
-          color: isDark
-              ? scheme.onSurface.withValues(alpha: 0.04)
-              : scheme.surfaceContainerHighest.withValues(alpha: 0.35),
+          color: scheme.surface.withValues(alpha: 0.72),
           borderRadius: BorderRadius.circular(14.r),
           child: InkWell(
             onTap: loading ? null : onTap,

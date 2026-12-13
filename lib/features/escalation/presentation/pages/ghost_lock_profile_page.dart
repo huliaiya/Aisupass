@@ -91,6 +91,7 @@ class GhostLockProfilePage extends HookConsumerWidget {
         const GhostLockActiveSource(builtin: '', user: '');
 
     return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: Text(l10n.escalationGhostLockProfileEdit),
         actions: <Widget>[

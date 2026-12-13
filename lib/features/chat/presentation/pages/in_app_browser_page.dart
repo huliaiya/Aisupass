@@ -37,6 +37,7 @@ class InAppBrowserPage extends HookConsumerWidget {
     // 只有 Android 有 WebView 实现，其余平台只能退回系统浏览器。
     if (!isAndroidPlatform) {
       return Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.surface,
         appBar: AppBar(title: Text(l10n.chatBrowserPanelTitle)),
         body: Center(
           child: Padding(
@@ -77,6 +78,7 @@ class InAppBrowserPage extends HookConsumerWidget {
 
     if (initialUrl.trim().isEmpty) {
       return Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.surface,
         appBar: AppBar(title: Text(l10n.chatBrowserPanelTitle)),
         body: Center(
           child: Text(l10n.chatBrowserEmptyUrl, style: TextStyle(fontSize: 13.sp)),
@@ -230,6 +232,7 @@ class InAppBrowserPage extends HookConsumerWidget {
     final ColorScheme colors = context.colorScheme;
 
     return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         backgroundColor: colors.surface,
         surfaceTintColor: Colors.transparent,

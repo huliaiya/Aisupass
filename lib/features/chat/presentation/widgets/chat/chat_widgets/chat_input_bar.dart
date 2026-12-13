@@ -485,7 +485,7 @@ class _AttachmentPreview extends HookWidget {
             height: height,
             padding: EdgeInsets.symmetric(horizontal: 8.w),
             alignment: Alignment.centerLeft,
-            color: colors.surfaceContainerHighest.withValues(alpha: 0.6),
+            color: colors.surface.withValues(alpha: 0.72),
             child: Row(
               children: <Widget>[
                 Icon(

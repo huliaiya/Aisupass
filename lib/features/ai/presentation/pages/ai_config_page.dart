@@ -46,6 +46,7 @@ class AiConfigPage extends HookConsumerWidget {
 
     if (!isDesktop) {
       return Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.surface,
         appBar: AppBar(
           title: Text(l10n.aiConfigTitle),
           actions: <Widget>[
@@ -62,6 +63,7 @@ class AiConfigPage extends HookConsumerWidget {
     }
 
     return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: Column(
         children: <Widget>[
           Padding(

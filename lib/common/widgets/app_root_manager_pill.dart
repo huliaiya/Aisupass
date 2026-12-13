@@ -67,7 +67,7 @@ class AppRootManagerPill extends HookConsumerWidget {
         // 先把它叠到一层固定不透明度的面上去，边界才立得住。
         color: Color.alphaBlend(
           scheme.primary.withValues(alpha: 0.12),
-          scheme.surface.withValues(alpha: context.isDark ? 0.70 : 0.80),
+          scheme.surface.withValues(alpha: 0.72),
         ),
         borderColor: scheme.primary.withValues(alpha: hasError ? 0.6 : 0.28),
         onTap: () {

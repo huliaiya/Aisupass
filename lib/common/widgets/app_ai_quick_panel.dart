@@ -172,11 +172,11 @@ class _AiQuickPanel extends HookWidget {
           tailHalfWidth: tailHalfWidth,
         ),
         // 水滴外形由外层 ClipPath 裁好，模糊只需在里面采样一次；
-        // 底色换成半透明，否则不透明的 surface 会把模糊完全盖住。
+        // 自定义裁剪无法换成 AppGlass，底色必须半透明才能露出模糊后的背景。
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           child: ColoredBox(
-            color: colorScheme.surface.withValues(alpha: isDark ? 0.72 : 0.78),
+            color: colorScheme.surface.withValues(alpha: 0.72),
             child: Padding(
               // 底部额外留出尖角高度，内容不会被水滴尾巴挤压。
               padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 16.h + tailHeight),
@@ -228,7 +228,7 @@ class _AiQuickPanel extends HookWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: radius,
-          color: colorScheme.surface.withValues(alpha: isDark ? 0.35 : 0.55),
+          color: colorScheme.surface.withValues(alpha: 0.72),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -394,7 +394,7 @@ class _Section extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(14.w, 10.h, 10.w, 12.h),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: 0.28),
+        color: scheme.surface.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(12.r),
       ),
       child: Column(
@@ -552,7 +552,7 @@ class _RawText extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.all(10.w),
       decoration: BoxDecoration(
-        color: scheme.surface.withValues(alpha: 0.6),
+        color: scheme.surface.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(8.r),
       ),
       child: SelectableText(

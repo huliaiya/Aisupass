@@ -42,9 +42,8 @@ class _AnnouncementSheet extends HookWidget {
       // 底部安全区会留一条没有玻璃的空白，透出下层页面。
       child: AppGlass(
         borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
-        // 公告是长文本，默认的 0.56/0.62 会让正文压在透上来的底层内容上，
-        // 这里提高不透明度换可读性，模糊仍然保留。
-        color: scheme.surface.withValues(alpha: context.isDark ? 0.86 : 0.9),
+        // 公告内容较长，跟随全局表面不透明度以保持所有玻璃卡一致。
+        color: scheme.surface.withValues(alpha: 0.72),
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(

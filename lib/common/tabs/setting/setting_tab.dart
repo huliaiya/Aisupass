@@ -26,70 +26,76 @@ class SettingTab extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      // 拉伸回弹会对列表做缩放变换，BackdropFilter 无法正确采样导致玻璃变透明。
-      physics: const BouncingScrollPhysics(),
-      // 底部留白，避免最后一项被悬浮底栏遮住。
-      padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 100.h),
-      children: <Widget>[
-        AppSettingsSection(
-          title: context.l10n.settingsAiSection,
-          children: const <Widget>[AiConfigEntry()],
-        ),
-        SizedBox(height: 20.h),
-        AppSettingsSection(
-          title: context.l10n.settingsCoolapkSection,
-          children: const <Widget>[CoolapkAccountSettingRow()],
-        ),
-        SizedBox(height: 20.h),
-        AppSettingsSection(
-          title: context.l10n.settingsGeneralSection,
-          children: <Widget>[
-            AppLanguageSwitch(),
-            Divider(height: 1, indent: 62.w, endIndent: 16.w),
-            const AppCommandChannelSwitch(),
-            Divider(height: 1, indent: 62.w, endIndent: 16.w),
-            const AppAdbPairingModeSwitch(),
-            Divider(height: 1, indent: 62.w, endIndent: 16.w),
-            const AppAutoRetrySwitch(),
-            Divider(height: 1, indent: 62.w, endIndent: 16.w),
-            FeatureWishSettingRow(),
-          ],
-        ),
-        SizedBox(height: 20.h),
-        AppSettingsSection(
-          title: context.l10n.settingsBootAutostartSection,
-          children: <Widget>[
-            const DirtyFragBootSwitch(),
-            Divider(height: 1, indent: 62.w, endIndent: 16.w),
-            const RunLogEntry(),
-          ],
-        ),
-        SizedBox(height: 20.h),
-        AppSettingsSection(
-          title: context.l10n.settingsGhostKeySection,
-          children: const <Widget>[GhostKeySettingSection()],
-        ),
-        SizedBox(height: 20.h),
-        AppSettingsSection(
-          title: context.l10n.settingsAppearanceSection,
-          children: <Widget>[
-            const AppThemeModeSwitch(),
-            Divider(height: 1, indent: 62.w, endIndent: 16.w),
-            const AppThemeColorPicker(),
-          ],
-        ),
-        SizedBox(height: 20.h),
-        AppSettingsSection(
-          title: context.l10n.settingsGlassTitle,
-          children: const <Widget>[GlassSettingSection()],
-        ),
-        SizedBox(height: 20.h),
-        AppSettingsSection(
-          title: context.l10n.settingsAboutSection,
-          children: const <Widget>[AboutSettingSection()],
-        ),
-      ],
+    // MainPage 的 Scaffold 背景透明（让首页透出壁纸），设置页是从对话页
+    // push 上来的，若不铺实底，底下对话页的内容会透上来。设置页不需要
+    // 透壁纸，铺不透明 surface 把下层盖住。
+    return ColoredBox(
+      color: context.colorScheme.surface,
+      child: ListView(
+        // 拉伸回弹会对列表做缩放变换，BackdropFilter 无法正确采样导致玻璃变透明。
+        physics: const BouncingScrollPhysics(),
+        // 底部留白，避免最后一项被悬浮底栏遮住。
+        padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 100.h),
+        children: <Widget>[
+          AppSettingsSection(
+            title: context.l10n.settingsAiSection,
+            children: const <Widget>[AiConfigEntry()],
+          ),
+          SizedBox(height: 20.h),
+          AppSettingsSection(
+            title: context.l10n.settingsCoolapkSection,
+            children: const <Widget>[CoolapkAccountSettingRow()],
+          ),
+          SizedBox(height: 20.h),
+          AppSettingsSection(
+            title: context.l10n.settingsGeneralSection,
+            children: <Widget>[
+              AppLanguageSwitch(),
+              Divider(height: 1, indent: 62.w, endIndent: 16.w),
+              const AppCommandChannelSwitch(),
+              Divider(height: 1, indent: 62.w, endIndent: 16.w),
+              const AppAdbPairingModeSwitch(),
+              Divider(height: 1, indent: 62.w, endIndent: 16.w),
+              const AppAutoRetrySwitch(),
+              Divider(height: 1, indent: 62.w, endIndent: 16.w),
+              FeatureWishSettingRow(),
+            ],
+          ),
+          SizedBox(height: 20.h),
+          AppSettingsSection(
+            title: context.l10n.settingsBootAutostartSection,
+            children: <Widget>[
+              const DirtyFragBootSwitch(),
+              Divider(height: 1, indent: 62.w, endIndent: 16.w),
+              const RunLogEntry(),
+            ],
+          ),
+          SizedBox(height: 20.h),
+          AppSettingsSection(
+            title: context.l10n.settingsGhostKeySection,
+            children: const <Widget>[GhostKeySettingSection()],
+          ),
+          SizedBox(height: 20.h),
+          AppSettingsSection(
+            title: context.l10n.settingsAppearanceSection,
+            children: <Widget>[
+              const AppThemeModeSwitch(),
+              Divider(height: 1, indent: 62.w, endIndent: 16.w),
+              const AppThemeColorPicker(),
+            ],
+          ),
+          SizedBox(height: 20.h),
+          AppSettingsSection(
+            title: context.l10n.settingsGlassTitle,
+            children: const <Widget>[GlassSettingSection()],
+          ),
+          SizedBox(height: 20.h),
+          AppSettingsSection(
+            title: context.l10n.settingsAboutSection,
+            children: const <Widget>[AboutSettingSection()],
+          ),
+        ],
+      ),
     );
   }
 }

@@ -102,9 +102,7 @@ class _SuggestionChip extends HookWidget {
     final BorderRadius radius = BorderRadius.circular(999);
 
     return Material(
-      color: colors.surfaceContainerHighest.withValues(
-        alpha: isDark ? 0.4 : 0.55,
-      ),
+      color: colors.surface.withValues(alpha: 0.72),
       borderRadius: radius,
       child: InkWell(
         borderRadius: radius,

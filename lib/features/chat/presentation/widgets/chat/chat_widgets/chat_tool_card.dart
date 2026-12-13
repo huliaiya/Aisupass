@@ -22,7 +22,7 @@ const int _maxBodyLines = 12;
 /// 再展开等宽正文。外层给一层半透明面与发丝边，才能和卡片语言保持一致。
 ///
 /// 不挂 BackdropFilter：这一行在消息流里会成排出现，每行一次全屏模糊采样的
-/// 代价远大于它带来的观感。
+/// 代价远大于它带来的观感，所以保留 AppInkCard 并统一用 surface 0.72 底色。
 class ChatToolCard extends HookWidget {
   const ChatToolCard({super.key, required this.call, this.indent = false});
 
@@ -51,7 +51,7 @@ class ChatToolCard extends HookWidget {
     final Widget row = AppInkCard(
       onTap: hasBody ? () => expanded.value = !expanded.value : null,
       borderRadius: BorderRadius.circular(isDesktop ? 8 : 8.r),
-      color: colors.surface.withValues(alpha: context.isDark ? 0.30 : 0.46),
+      color: colors.surface.withValues(alpha: 0.72),
       border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.40)),
       padding: EdgeInsets.symmetric(
         vertical: isDesktop ? 5 : 5.h,
@@ -165,9 +165,7 @@ class ChatToolGroup extends HookWidget {
           AppInkCard(
             onTap: () => expanded.value = !expanded.value,
             borderRadius: BorderRadius.circular(isDesktop ? 8 : 8.r),
-            color: colors.surface.withValues(
-              alpha: context.isDark ? 0.30 : 0.46,
-            ),
+            color: colors.surface.withValues(alpha: 0.72),
             border: Border.all(
               color: colors.outlineVariant.withValues(alpha: 0.40),
             ),

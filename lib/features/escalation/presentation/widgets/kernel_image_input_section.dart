@@ -72,7 +72,7 @@ class KernelProfileInputChip extends HookWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+        color: scheme.surface.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(8.r),
       ),
       child: Row(
@@ -280,7 +280,7 @@ class KernelImageInputSection extends HookWidget {
               filled: true,
               fillColor: isDark
                   ? scheme.onSurface.withValues(alpha: 0.04)
-                  : scheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                  : scheme.surface.withValues(alpha: 0.72),
               contentPadding: EdgeInsets.symmetric(vertical: 12.h),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12.r),

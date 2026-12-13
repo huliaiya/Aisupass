@@ -87,11 +87,7 @@ class AiTextField extends HookWidget {
               color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
             ),
             filled: true,
-            fillColor: readOnly
-                ? scheme.onSurface.withValues(alpha: isDark ? 0.02 : 0.03)
-                : (isDark
-                      ? scheme.onSurface.withValues(alpha: 0.04)
-                      : scheme.surfaceContainerHighest.withValues(alpha: 0.35)),
+            fillColor: scheme.surface.withValues(alpha: 0.72),
             contentPadding: EdgeInsets.symmetric(
               horizontal: 14.w,
               vertical: 14.h,

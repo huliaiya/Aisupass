@@ -53,12 +53,8 @@ class AppStatusCard extends HookWidget {
     // 卡片看起来就是一张实心纸，与周围玻璃没有层次差别。
     return AppGlass(
       borderRadius: BorderRadius.circular(16.r),
-      // 底色只用 surface：onSurface（浅色主题下是黑）压在暗色壁纸上会变成
-      // 黑卡配黑字，和别处的白卡完全对不上。状态差异靠描边与文字色区分，
-      // 不靠换底色，这样任何壁纸上所有卡片都一致。
-      color: highlight
-          ? null
-          : colorScheme.surface.withValues(alpha: isDark ? 0.42 : 0.55),
+      // 状态差异靠描边与文字色区分，不靠换底色；底色统一由 AppGlass 给。
+      color: null,
       borderColor: highlight
           ? colorScheme.primary.withValues(alpha: isDark ? 0.42 : 0.28)
           : colorScheme.outline.withValues(alpha: isDark ? 0.24 : 0.12),
