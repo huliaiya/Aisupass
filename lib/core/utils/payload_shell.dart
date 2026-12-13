@@ -29,8 +29,27 @@ class PayloadShell {
   /// 一次性短命令（读内核版本、读 boot_id）的单次上限。长任务不经这条路。
   static const int shortTimeoutMs = 15000;
 
+  /// 独立载荷参数的合法字符白名单。
+  ///
+  /// 参数原样拼进 shell 命令，任何 shell 元字符都可能改变命令语义，因此只
+  /// 放行路径、开关、数字与普通字符串用到的字符；含非法字符时拒绝执行。
+  static final RegExp argumentWhitelist = RegExp(r'^[A-Za-z0-9 _./:=_-]*$');
+
   /// 单引号包裹。`nativeLibraryDir` 含 `~` `=`，不加引号会被 shell 吃掉。
   static String quote(String value) => "'$value'";
+
+  static bool argumentsAllowed(String arguments) {
+    final RegExpMatch? match = argumentWhitelist.firstMatch(arguments);
+    return match != null && match.end == arguments.length;
+  }
+
+  /// 独立载荷参数校验失败时抛出。
+  static void validateArguments(String arguments) {
+    // 单个 `;` `$` 反引号或括号就足以把载荷参数变成第二条命令。
+    if (!argumentsAllowed(arguments)) {
+      throw const FormatException('参数含有不允许的字符');
+    }
+  }
 
   /// 环境变量用 `NAME=VALUE` 前缀直接贴给助手，**不能借 `env`**：
   /// `nativeLibraryDir` 形如 `/data/app/~~abc==/pkg-xyz==/lib/arm64`，路径里带
@@ -65,6 +84,7 @@ class PayloadShell {
     required String payloadPath,
     required String arguments,
   }) {
+    validateArguments(arguments);
     final String payload = quote(payloadPath);
     final String args = arguments.isEmpty ? '' : ' $arguments';
     return '$payload$args </dev/null';
@@ -92,7 +112,11 @@ class PayloadShell {
       if (tail.isEmpty) return null;
       resolved = resolved.replaceAll(kernelTailPlaceholder, tail);
     }
-    if (resolved.contains('<') || resolved.contains('>')) return null;
+    try {
+      validateArguments(resolved);
+    } on FormatException {
+      return null;
+    }
     return resolved;
   }
 

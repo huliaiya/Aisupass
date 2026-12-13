@@ -2,10 +2,12 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:Aisupass/core/extensions/context_extensions.dart';
+import 'package:Aisupass/core/providers/glass_settings_provider.dart';
 import 'package:Aisupass/core/themes/ai_activation_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// 底栏单项数据。
 class AppBottomBarItem {
@@ -30,7 +32,7 @@ class AppBottomBarItem {
 ///
 /// [isAiActivated] 为 true 时描边换成 AI 渐变并外发光，与圆球、AI 激活卡片
 /// 使用同一套视觉语言。
-class AppBottomBar extends HookWidget {
+class AppBottomBar extends HookConsumerWidget {
   const AppBottomBar({
     super.key,
     required this.items,
@@ -59,9 +61,12 @@ class AppBottomBar extends HookWidget {
   final bool isAiActivated;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ColorScheme colorScheme = context.colorScheme;
     final bool isDark = context.isDark;
+    // 底栏与卡片共用同一份模糊强度：设置里拉滑块时底栏也要跟着变，
+    // 否则会出现「卡片在变、底栏不动」的不一致。
+    final double blurSigma = ref.watch(glassSettingsProvider).blurSigma;
 
     final double fabDiameter = fabSize.w;
     final double fabCenterY = fabOffsetY.h;
@@ -107,32 +112,51 @@ class AppBottomBar extends HookWidget {
           // Material 上，换成 ColoredBox 就没有可承接水波纹的层了。不能全透：
           // 图标与文字压在滚动的页面内容上，太透标签会读不清。
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+            filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
             child: Material(
               color: colorScheme.surface.withValues(
                 alpha: isDark ? 0.62 : 0.74,
               ),
-              child: SizedBox(
-                height: height.h,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 10.w),
-                  child: Row(
-                    children: <Widget>[
-                      for (int i = 0; i < items.length; i++) ...<Widget>[
-                        // 在正中间留出圆球占位，圆球本身由根页面的浮动按钮绘制。
-                        if (i == items.length ~/ 2)
-                          SizedBox(width: fabDiameter + 18.w),
-                        Expanded(
-                          child: _BottomBarItem(
-                            item: items[i],
-                            selected: currentIndex == i,
-                            onTap: () => onTap(i),
-                          ),
-                        ),
-                      ],
-                    ],
+              child: Stack(
+                children: <Widget>[
+                  SizedBox(
+                    height: height.h,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 10.w),
+                      child: Row(
+                        children: <Widget>[
+                          for (int i = 0; i < items.length; i++) ...<Widget>[
+                            // 在正中间留出圆球占位，圆球本身由根页面的浮动按钮绘制。
+                            if (i == items.length ~/ 2)
+                              SizedBox(width: fabDiameter + 18.w),
+                            Expanded(
+                              child: _BottomBarItem(
+                                item: items[i],
+                                selected: currentIndex == i,
+                                onTap: () => onTap(i),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
                   ),
-                ),
+                  // 液态玻璃光学层：顶边镜面高光 + 厚度明暗带。画在内容层
+                  // 之上、且 IgnorePointer 不吃点击，形状由外层 clipper 裁成
+                  // 带缺口的底栏形。
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: _BottomBarLiquidPainter(
+                          shape: shape,
+                          guestDiameter: fabDiameter,
+                          guestCenterY: fabCenterY,
+                          isDark: isDark,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -272,6 +296,80 @@ class _BottomBarClipper extends CustomClipper<Path> {
     return oldClipper.shape != shape ||
         oldClipper.guestDiameter != guestDiameter ||
         oldClipper.guestCenterY != guestCenterY;
+  }
+}
+
+/// 液态玻璃光学层。
+///
+/// 真折射需要把背后已绘制的像素当纹理重采样（AGSL 的 content uniform），
+/// Flutter 里页面是引擎画的、拿不到那张纹理；BackdropFilter 已经是唯一能
+/// 采到背后内容的机制。所以这里在它的结果之上，用 painter 补上真正让玻璃
+/// 「像玻璃」的光学线索：顶边镜面高光、沿边缘的厚度明暗、缺口处的环抱光。
+class _BottomBarLiquidPainter extends CustomPainter {
+  const _BottomBarLiquidPainter({
+    required this.shape,
+    required this.guestDiameter,
+    required this.guestCenterY,
+    required this.isDark,
+  });
+
+  final _HalfCircleNotchedShape shape;
+  final double guestDiameter;
+  final double guestCenterY;
+  final bool isDark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Rect rect = Offset.zero & size;
+    final Path path = shape.getOuterPathWithGuestMetrics(
+      rect,
+      guestDiameter: guestDiameter,
+      guestCenterY: guestCenterY,
+    );
+
+    // 顶边镜面带：从顶缘向下渐隐的一道亮线。玻璃受光集中在朝上的边，
+    // 这是「厚度」最强的暗示；缺口与底边不画，避免整圈发白。
+    final Rect topBand = Rect.fromLTWH(
+      rect.left,
+      rect.top,
+      rect.width,
+      size.height * 0.42,
+    );
+    final Gradient topGradient = LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: <Color>[
+        Colors.white.withValues(alpha: isDark ? 0.20 : 0.42),
+        Colors.white.withValues(alpha: isDark ? 0.05 : 0.12),
+        Colors.transparent,
+      ],
+      stops: const <double>[0, 0.28, 1],
+    );
+    canvas.save();
+    canvas.clipPath(path);
+    canvas.drawRect(
+      topBand,
+      Paint()..shader = topGradient.createShader(topBand),
+    );
+
+    // 沿边缘的厚度带：内侧一道暗线（玻璃截面的阴影），靠 FittedBox 的
+    // 内容压在上层不被糊。这里用比 border 更宽、更低透明度的 stroke。
+    final Paint innerShade = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4
+      ..color = (isDark ? Colors.black : Colors.white).withValues(
+        alpha: isDark ? 0.16 : 0.30,
+      );
+    canvas.drawPath(path, innerShade);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _BottomBarLiquidPainter oldDelegate) {
+    return oldDelegate.shape != shape ||
+        oldDelegate.guestDiameter != guestDiameter ||
+        oldDelegate.guestCenterY != guestCenterY ||
+        oldDelegate.isDark != isDark;
   }
 }
 

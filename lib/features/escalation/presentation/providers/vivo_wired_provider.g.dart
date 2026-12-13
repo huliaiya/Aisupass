@@ -219,7 +219,7 @@ final class RunVivoWiredProvider
   }
 }
 
-String _$runVivoWiredHash() => r'676a71c5221a5fd2cfe9ab09a692d1a15b5ede20';
+String _$runVivoWiredHash() => r'db18a365d57a10791dbea4cffef16a293d93ecaf';
 
 /// 跑一次 vivo / iQOO 有线提权。
 ///

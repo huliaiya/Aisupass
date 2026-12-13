@@ -1,4 +1,5 @@
 import 'package:Aisupass/core/providers/channel_exec_provider.dart';
+import 'package:Aisupass/features/escalation/data/datasources/escalation_query_datasource.dart';
 import 'package:Aisupass/features/escalation/data/datasources/uhid_root_action_datasource.dart';
 import 'package:Aisupass/features/escalation/domain/enums/escalation_mode.dart';
 import 'package:Aisupass/features/escalation/domain/models/device_identity.dart';
@@ -24,17 +25,22 @@ Future<UhidRootOutcome> runUhidRoot(
   final UhidRootActionDatasource datasource = ref.watch(
     uhidRootActionDatasourceProvider,
   );
-  final DeviceIdentity device = await ref.watch(
+  final Future<DeviceIdentity> deviceFuture = ref.watch(
     currentDeviceIdentityProvider.future,
   );
+  final EscalationQueryDatasource queryDatasource = ref.read(
+    escalationQueryDatasourceProvider,
+  );
+  final EscalationRecordActions recordActions = ref.read(
+    escalationRecordActionsProvider,
+  );
+  final DeviceIdentity device = await deviceFuture;
 
   // ksud 路径只从原生解析一个来源：管理器可能改了名，不能按包名猜。
   // 解析不到就传空串，让 `late-load.sh` 走它自己的兜底扫寻。
   String ksudPath = '';
   try {
-    ksudPath = await ref
-        .read(escalationQueryDatasourceProvider)
-        .resolveKsudPath(managerPackage);
+    ksudPath = await queryDatasource.resolveKsudPath(managerPackage);
   } catch (_) {
     // 管理器可能改了名或没有自带 ksud；空串让脚本走自己的兜底扫寻。
   }
@@ -64,17 +70,15 @@ Future<UhidRootOutcome> runUhidRoot(
 
   // 记账：只有成功与失败进表，超时既不能证明能拿到 root，也不能证明不能。
   if (!outcome.timedOut) {
-    await ref
-        .read(escalationRecordActionsProvider)
-        .record(
-          kernel: device.kernelRelease,
-          mode: EscalationMode.uhidRoot,
-          profile: '',
-          device: device.model,
-          exitCode: outcome.exitCode,
-          durationMs: outcome.durationMs,
-          verify: outcome.exitCode == 0,
-        );
+    await recordActions.record(
+      kernel: device.kernelRelease,
+      mode: EscalationMode.uhidRoot,
+      profile: '',
+      device: device.model,
+      exitCode: outcome.exitCode,
+      durationMs: outcome.durationMs,
+      verify: outcome.exitCode == 0,
+    );
   }
   return outcome;
 }

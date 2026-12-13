@@ -69,12 +69,14 @@ Future<PayloadMatch?> resolvedPayload(
   final EscalationQueryRepository repository = ref.watch(
     escalationQueryRepositoryProvider,
   );
-  final DeviceIdentity device = await ref.watch(
+  final Future<DeviceIdentity> deviceFuture = ref.watch(
     currentDeviceIdentityProvider.future,
   );
-  final List<EscalationRecord> records = await ref.watch(
+  final Future<List<EscalationRecord>> recordsFuture = ref.watch(
     escalationRecordsProvider.future,
   );
+  final DeviceIdentity device = await deviceFuture;
+  final List<EscalationRecord> records = await recordsFuture;
   final Set<String> proven = <String>{
     for (final EscalationRecord record in records)
       if (record.proven &&
@@ -95,12 +97,14 @@ Future<PayloadMatch?> resolvedPayload(
 /// 机型，之前的证据就不再能说明这条路现在跑得通。
 @riverpod
 Future<Set<EscalationMode>> provenModes(Ref ref) async {
-  final DeviceIdentity device = await ref.watch(
+  final Future<DeviceIdentity> deviceFuture = ref.watch(
     currentDeviceIdentityProvider.future,
   );
-  final List<EscalationRecord> records = await ref.watch(
+  final Future<List<EscalationRecord>> recordsFuture = ref.watch(
     escalationRecordsProvider.future,
   );
+  final DeviceIdentity device = await deviceFuture;
+  final List<EscalationRecord> records = await recordsFuture;
   return <EscalationMode>{
     for (final EscalationRecord record in records)
       if (record.proven &&

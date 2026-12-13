@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'package:Aisupass/core/providers/channel_exec_provider.dart';
 import 'package:Aisupass/core/storage/storage_providers.dart';
 import 'package:Aisupass/core/utils/su_shell.dart';
@@ -81,7 +83,9 @@ class EscalationRecordActions {
           );
       _ref.invalidate(escalationRecordsProvider);
       return record;
-    } catch (_) {
+    } catch (error, stack) {
+      // 记账失败静默不抛，只在 debug 留痕供排查。
+      debugPrint('recordRun failed: $error\n$stack');
       return null;
     }
   }

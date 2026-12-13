@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/themes/app_fonts.dart';
+import 'package:Aisupass/core/utils/payload_shell.dart';
 import 'package:Aisupass/features/escalation/domain/models/imported_payload.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/payload_import_action_provider.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
@@ -60,6 +61,11 @@ class PayloadImportDialog extends HookConsumerWidget {
       if (busy.value) return;
       if (path.value.isEmpty) {
         ToastMessage.error(l10n.escalationPayloadImportNeedFile);
+        return;
+      }
+      final String enteredArguments = arguments.text;
+      if (standalone.value && !PayloadShell.argumentsAllowed(enteredArguments)) {
+        ToastMessage.error(l10n.escalationPayloadImportArgumentsInvalid);
         return;
       }
       busy.value = true;

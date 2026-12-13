@@ -52,6 +52,26 @@
   "@settingsGlassBgOpacity": {
     "description": "背景与玻璃分组-背景图自身不透明度滑块"
   },
+  "glassBlurOff": "关",
+  "@glassBlurOff": {
+    "description": "模糊强度档位-关闭"
+  },
+  "glassBlurWeak": "弱",
+  "@glassBlurWeak": {
+    "description": "模糊强度档位-弱"
+  },
+  "glassBlurMedium": "中",
+  "@glassBlurMedium": {
+    "description": "模糊强度档位-中"
+  },
+  "glassBlurStrong": "强",
+  "@glassBlurStrong": {
+    "description": "模糊强度档位-强"
+  },
+  "glassBackgroundFailed": "背景图设置失败",
+  "@glassBackgroundFailed": {
+    "description": "选择背景图或写入失败时的提示"
+  },
   "settingsAboutSection": "关于",
   "@settingsAboutSection": {
     "description": "设置页分组标题-关于"
@@ -1839,6 +1859,10 @@
   "escalationPayloadImportArgumentsHint": "可留空",
   "@escalationPayloadImportArgumentsHint": {
     "description": "导入弹窗-参数输入框提示"
+  },
+  "escalationPayloadImportArgumentsInvalid": "参数含有不允许的字符",
+  "@escalationPayloadImportArgumentsInvalid": {
+    "description": "导入弹窗-参数含 shell 元字符时的提示"
   },
   "escalationPayloadImportConfirm": "导入",
   "@escalationPayloadImportConfirm": {

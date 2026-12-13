@@ -176,6 +176,36 @@ abstract class AppLocalizations {
   /// **'背景图透明度'**
   String get settingsGlassBgOpacity;
 
+  /// 模糊强度档位-关闭
+  ///
+  /// In zh, this message translates to:
+  /// **'关'**
+  String get glassBlurOff;
+
+  /// 模糊强度档位-弱
+  ///
+  /// In zh, this message translates to:
+  /// **'弱'**
+  String get glassBlurWeak;
+
+  /// 模糊强度档位-中
+  ///
+  /// In zh, this message translates to:
+  /// **'中'**
+  String get glassBlurMedium;
+
+  /// 模糊强度档位-强
+  ///
+  /// In zh, this message translates to:
+  /// **'强'**
+  String get glassBlurStrong;
+
+  /// 选择背景图或写入失败时的提示
+  ///
+  /// In zh, this message translates to:
+  /// **'背景图设置失败'**
+  String get glassBackgroundFailed;
+
   /// 设置页分组标题-关于
   ///
   /// In zh, this message translates to:
@@ -3049,6 +3079,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'可留空'**
   String get escalationPayloadImportArgumentsHint;
+
+  /// 导入弹窗-参数含 shell 元字符时的提示
+  ///
+  /// In zh, this message translates to:
+  /// **'参数含有不允许的字符'**
+  String get escalationPayloadImportArgumentsInvalid;
 
   /// 导入弹窗-确认按钮
   ///

@@ -1,3 +1,4 @@
+import 'package:Aisupass/core/utils/payload_shell.dart';
 import 'package:Aisupass/features/escalation/domain/models/payload.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -33,22 +34,26 @@ abstract class ImportedPayload with _$ImportedPayload {
   ///
   /// [Payload.library] 放绝对路径，执行侧据此跳过 `nativeLibraryDir` 拼接；
   /// 内核信息一律按「未知」处理，自定义载荷不参与自动匹配。
-  Payload toPayload() => Payload(
-    id: 'custom:$devicePath',
-    library: devicePath,
-    vendor: 'custom',
-    displayName: displayName,
-    models: const <String>[],
-    kernelUnknown: true,
-    kernelVersion: '',
-    kernelCommits: const <String>[],
-    buildId: '',
-    size: size,
-    sha256: '',
-    command: arguments.isEmpty ? devicePath : '$devicePath $arguments',
-    standalone: standalone,
-    source: 'custom',
-  );
+  Payload toPayload() {
+    // 任何执行入口都经过这里，提前拦住非法参数，避免拼出可执行的多余命令。
+    PayloadShell.validateArguments(arguments);
+    return Payload(
+      id: 'custom:$devicePath',
+      library: devicePath,
+      vendor: 'custom',
+      displayName: displayName,
+      models: const <String>[],
+      kernelUnknown: true,
+      kernelVersion: '',
+      kernelCommits: const <String>[],
+      buildId: '',
+      size: size,
+      sha256: '',
+      command: arguments.isEmpty ? devicePath : '$devicePath $arguments',
+      standalone: standalone,
+      source: 'custom',
+    );
+  }
 }
 
 /// 导入自定义载荷失败。`code` 是稳定原因码，文案由展示层翻译。

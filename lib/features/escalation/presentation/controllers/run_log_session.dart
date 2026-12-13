@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:Aisupass/core/utils/escalation_result_lines.dart';
@@ -106,8 +107,9 @@ class RunLogSession {
         exitCode: exitCode,
         durationMs: durationMs,
       );
-    } catch (_) {
-      // 静默：日志故障不影响提权结果。
+    } catch (error, stack) {
+      // 日志故障不影响提权结果，只在 debug 留痕供排查。
+      debugPrint('run log append/finish failed: $error\n$stack');
     } finally {
       if (isFinal) {
         _file = null;
@@ -142,8 +144,9 @@ class RunLogSession {
             durationMs: durationMs,
             verify: success,
           );
-    } catch (_) {
-      // 静默：记账失败不影响提权结果。
+    } catch (error, stack) {
+      // 记账失败不影响提权结果，只在 debug 留痕供排查。
+      debugPrint('run log record failed: $error\n$stack');
     }
   }
 }

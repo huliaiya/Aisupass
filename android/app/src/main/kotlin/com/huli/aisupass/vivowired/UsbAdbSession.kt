@@ -63,7 +63,7 @@ internal class UsbAdbSession(
         var frame = readFrame(CONNECT_TIMEOUT_MS) ?: return false
         if (frame.command == AdbFrame.A_AUTH && frame.arg0 == AdbFrame.AUTH_TOKEN) {
             if (!authorize(frame.payload ?: return false)) return false
-            frame = readFrame(AUTH_TIMEOUT_MS) ?: return false
+            frame = takeFrame(AUTH_TIMEOUT_MS) ?: return false
         }
         if (frame.command != AdbFrame.A_CNXN) return false
 
@@ -157,16 +157,13 @@ internal class UsbAdbSession(
                     if (text.isNotEmpty()) {
                         collected.append(text)
                         sink(text)
-                        // 标记到了就说明命令结束，不必再等 CLSE。
-                        if (text.contains(EXIT_MARKER)) {
-                            writeFrame(
-                                AdbFrame(AdbFrame.A_OKAY, localStreamId, remoteId, null),
-                            )
-                            return parseExitCode(collected.toString())
-                        }
                     }
                     // 每收到一块都要回 OKAY，否则对端不会再发下一块。
                     writeFrame(AdbFrame(AdbFrame.A_OKAY, localStreamId, remoteId, null))
+                    // 标记可能跨帧切开，只在累积串上判断终局。
+                    if (collected.contains(EXIT_MARKER)) {
+                        return parseExitCode(collected.toString())
+                    }
                 }
                 AdbFrame.A_CLSE -> return parseExitCode(collected.toString())
                 else -> Unit

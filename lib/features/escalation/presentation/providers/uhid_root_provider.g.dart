@@ -126,7 +126,7 @@ final class RunUhidRootProvider
   }
 }
 
-String _$runUhidRootHash() => r'2abfbc5fdc5d0d3c2c6ee43654a821dfab02e474';
+String _$runUhidRootHash() => r'04a7d20578042c86e6068fec5b80121060b9fd59';
 
 /// UHIDRoot 的运行编排。
 ///

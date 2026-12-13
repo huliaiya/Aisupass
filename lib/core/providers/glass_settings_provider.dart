@@ -133,40 +133,84 @@ class GlassSettingsNotifier extends Notifier<GlassSettings> {
   ///
   /// 复制而不是引用原路径：相册缓存与外部存储的临时授权都会失效。
   Future<void> setBackgroundImage(File source) async {
-    final Directory dir = await glassBackgroundDir();
+    final GlassSettings previous = state;
+    final String? oldName = previous.hasCustomBackground
+        ? previous.backgroundPath
+        : null;
     final String extension = source.path.contains('.')
         ? source.path.substring(source.path.lastIndexOf('.'))
         : '.jpg';
     final String name = 'background$extension';
+    Directory? dir;
+    File? staged;
+    File? backup;
+    String? backupPath;
+    bool committed = false;
 
-    // 换图时先删掉旧文件，避免多张残留占空间。
-    if (state.hasCustomBackground) {
-      final File old = File('${dir.path}/${state.backgroundPath}');
-      if (await old.exists() && old.path != '${dir.path}/$name') {
-        await old.delete();
+    try {
+      dir = await glassBackgroundDir();
+      final File target = File('${dir.path}/$name');
+
+      // copy 会先删同名目标；先落到临时名，失败时才能把旧图放回去。
+      staged = File('${dir.path}/.background_staged$extension');
+      await source.copy(staged.path);
+
+      if (oldName != null) {
+        final File old = File('${dir.path}/$oldName');
+        if (await old.exists()) {
+          backupPath = old.path;
+          backup = File('${dir.path}/.background_backup$extension');
+          await old.copy(backup.path);
+        }
       }
+
+      state = previous.copyWith(backgroundPath: name);
+      await _persist();
+
+      // rename 在同一目录内原子替换，正式名不会暴露写了一半的文件。
+      await staged.rename(target.path);
+      staged = null;
+
+      if (backup != null) {
+        await backup.delete();
+        backup = null;
+      }
+      committed = true;
+    } catch (_) {
+      if (!committed) {
+        state = previous;
+        try {
+          await _persist();
+        } catch (_) {}
+      }
+      if (staged != null) {
+        try {
+          if (await staged.exists()) await staged.delete();
+        } catch (_) {}
+      }
+      if (!committed && backup != null && backupPath != null) {
+        try {
+          if (await backup.exists()) await backup.rename(backupPath);
+        } catch (_) {}
+      }
+      rethrow;
     }
-
-    final File target = File('${dir.path}/$name');
-    if (await target.exists()) await target.delete();
-    await source.copy(target.path);
-
-    state = state.copyWith(backgroundPath: name);
-    await _persist();
   }
 
   Future<void> clearBackgroundImage() async {
-    if (state.hasCustomBackground) {
+    final GlassSettings previous = state;
+    state = previous.copyWith(clearBackground: true);
+    await _persist();
+
+    if (previous.hasCustomBackground) {
       try {
         final Directory dir = await glassBackgroundDir();
-        final File old = File('${dir.path}/${state.backgroundPath}');
+        final File old = File('${dir.path}/${previous.backgroundPath}');
         if (await old.exists()) await old.delete();
       } catch (_) {
-        // 删不掉也只是占一点空间，不该阻断「换回默认背景」。
+        // 删不掉也只是占一点空间，state 已经切回默认背景。
       }
     }
-    state = state.copyWith(clearBackground: true);
-    await _persist();
   }
 }
 

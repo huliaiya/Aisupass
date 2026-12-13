@@ -361,7 +361,7 @@ final class ResolvedPayloadProvider
   }
 }
 
-String _$resolvedPayloadHash() => r'aa818153158032f953254695e72d1b413bed142a';
+String _$resolvedPayloadHash() => r'b8c5232ff2b4c06f03705f5a851e259da4a6d1e2';
 
 /// 自动匹配当前设备的最佳载荷；没有候选时为 `null`。
 ///
@@ -442,7 +442,7 @@ final class ProvenModesProvider
   }
 }
 
-String _$provenModesHash() => r'd6bb1ad8b7736fd5894f33e166b7cb596212ad9b';
+String _$provenModesHash() => r'ee9f9e7b62c880d0bc9e37f2f6d230303c6c403e';
 
 /// GhostLock profile 编辑只读数据源。
 

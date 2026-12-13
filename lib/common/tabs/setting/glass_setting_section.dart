@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/common/widgets/app_setting_icon.dart';
+import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/providers/glass_settings_provider.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
@@ -35,7 +36,10 @@ class GlassSettingSection extends HookConsumerWidget {
         final String? path = result?.files.single.path;
         if (path == null) return;
         await notifier.setBackgroundImage(File(path));
-      } catch (_) {}
+      } catch (_) {
+        // 选图或写盘失败必须让用户看见，静默 catch 会表现成点了没反应。
+        ToastMessage.error(l10n.glassBackgroundFailed);
+      }
     }
 
     Future<void> openBackgroundSheet() async {
@@ -108,7 +112,7 @@ class GlassSettingSection extends HookConsumerWidget {
           max: 40,
           divisions: 40,
           valueLabel:
-              '${settings.blurSigma.round()} · ${_blurStrengthLabel(settings.blurSigma)}',
+              '${settings.blurSigma.round()} · ${_blurStrengthLabel(settings.blurSigma, l10n)}',
           onChanged: notifier.setBlurSigma,
         ),
         const _SectionDivider(),
@@ -140,11 +144,11 @@ class GlassSettingSection extends HookConsumerWidget {
   }
 
   /// 模糊档位只做粗读：具体数值留在左侧，这里给一个「看起来有多糊」的判断。
-  String _blurStrengthLabel(double sigma) {
-    if (sigma <= 0) return '关';
-    if (sigma <= 12) return '弱';
-    if (sigma <= 26) return '中';
-    return '强';
+  String _blurStrengthLabel(double sigma, AppLocalizations l10n) {
+    if (sigma <= 0) return l10n.glassBlurOff;
+    if (sigma <= 12) return l10n.glassBlurWeak;
+    if (sigma <= 26) return l10n.glassBlurMedium;
+    return l10n.glassBlurStrong;
   }
 
   Future<String?> _showBackgroundSheet(

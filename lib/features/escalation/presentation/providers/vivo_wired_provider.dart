@@ -1,4 +1,5 @@
 import 'package:Aisupass/core/providers/asset_bundle_provider.dart';
+import 'package:Aisupass/features/escalation/data/datasources/escalation_query_datasource.dart';
 import 'package:Aisupass/features/escalation/data/datasources/vivo_wired_action_datasource.dart';
 import 'package:Aisupass/features/escalation/data/datasources/vivo_wired_channel.dart';
 import 'package:Aisupass/features/escalation/domain/enums/escalation_mode.dart';
@@ -36,17 +37,22 @@ Future<VivoWiredOutcome> runVivoWired(
   final VivoWiredActionDatasource datasource = ref.watch(
     vivoWiredActionDatasourceProvider,
   );
-  final DeviceIdentity device = await ref.watch(
+  final Future<DeviceIdentity> deviceFuture = ref.watch(
     currentDeviceIdentityProvider.future,
   );
+  final EscalationQueryDatasource queryDatasource = ref.read(
+    escalationQueryDatasourceProvider,
+  );
+  final EscalationRecordActions recordActions = ref.read(
+    escalationRecordActionsProvider,
+  );
+  final DeviceIdentity device = await deviceFuture;
 
   // ksud 路径只从原生解析一个来源：管理器可能改了名，不能按包名猜。
   // 解析不到就传空串，让激活脚本走它自己的兜底扫寻。
   String ksudPath = '';
   try {
-    ksudPath = await ref
-        .read(escalationQueryDatasourceProvider)
-        .resolveKsudPath(managerPackage);
+    ksudPath = await queryDatasource.resolveKsudPath(managerPackage);
   } catch (_) {
     // 管理器可能改了名或没有自带 ksud；空串让脚本走自己的兜底扫寻。
   }
@@ -70,16 +76,14 @@ Future<VivoWiredOutcome> runVivoWired(
   );
 
   // 记账：有线链路以激活脚本的退出码为准，没有单独复核 uid=0 的机会。
-  await ref
-      .read(escalationRecordActionsProvider)
-      .record(
-        kernel: device.kernelRelease,
-        mode: EscalationMode.vivoWired,
-        profile: '',
-        device: device.model,
-        exitCode: outcome.exitCode,
-        durationMs: outcome.durationMs,
-        verify: outcome.success,
-      );
+  await recordActions.record(
+    kernel: device.kernelRelease,
+    mode: EscalationMode.vivoWired,
+    profile: '',
+    device: device.model,
+    exitCode: outcome.exitCode,
+    durationMs: outcome.durationMs,
+    verify: outcome.success,
+  );
   return outcome;
 }

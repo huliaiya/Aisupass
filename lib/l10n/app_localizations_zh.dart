@@ -49,6 +49,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsGlassBgOpacity => '背景图透明度';
 
   @override
+  String get glassBlurOff => '关';
+
+  @override
+  String get glassBlurWeak => '弱';
+
+  @override
+  String get glassBlurMedium => '中';
+
+  @override
+  String get glassBlurStrong => '强';
+
+  @override
+  String get glassBackgroundFailed => '背景图设置失败';
+
+  @override
   String get settingsAboutSection => '关于';
 
   @override
@@ -1573,6 +1588,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get escalationPayloadImportArgumentsHint => '可留空';
+
+  @override
+  String get escalationPayloadImportArgumentsInvalid => '参数含有不允许的字符';
 
   @override
   String get escalationPayloadImportConfirm => '导入';

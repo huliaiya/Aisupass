@@ -49,6 +49,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGlassBgOpacity => 'Background opacity';
 
   @override
+  String get glassBlurOff => 'Off';
+
+  @override
+  String get glassBlurWeak => 'Weak';
+
+  @override
+  String get glassBlurMedium => 'Medium';
+
+  @override
+  String get glassBlurStrong => 'Strong';
+
+  @override
+  String get glassBackgroundFailed => 'Failed to set background image';
+
+  @override
   String get settingsAboutSection => 'About';
 
   @override
@@ -1707,6 +1722,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get escalationPayloadImportArgumentsHint => 'Optional';
+
+  @override
+  String get escalationPayloadImportArgumentsInvalid =>
+      'Arguments contain disallowed characters';
 
   @override
   String get escalationPayloadImportConfirm => 'Import';
