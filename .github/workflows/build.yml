@@ -175,12 +175,25 @@ jobs:
         env:
           BUILTIN_API_KEY: ${{ secrets.HULI_API_KEY }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          # 失败时把错误写进 step summary，避免只在折叠日志里看不到根因。
+          build_log="$RUNNER_TEMP/apk-build.log"
+          set +e
           if [ "${has_builtin_key:-false}" = "true" ]; then
             flutter build apk --release \
-              --dart-define=BUILTIN_API_KEY="$BUILTIN_API_KEY"
+              --dart-define=BUILTIN_API_KEY="$BUILTIN_API_KEY" 2>&1 | tee "$build_log"
           else
-            flutter build apk --release
+            flutter build apk --release 2>&1 | tee "$build_log"
+          fi
+          rc=${PIPESTATUS[0]}
+          set -e
+          if [ "$rc" != "0" ]; then
+            echo "### APK build failed (exit $rc)" >> "$GITHUB_STEP_SUMMARY"
+            echo '```text' >> "$GITHUB_STEP_SUMMARY"
+            grep -iE 'error|fail|exception|cannot|unexpected|e:' "$build_log" \
+              | tail -80 >> "$GITHUB_STEP_SUMMARY" || true
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            exit "$rc"
           fi
 
       - name: Read version
