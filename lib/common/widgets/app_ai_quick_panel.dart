@@ -228,7 +228,7 @@ class _AiQuickPanel extends HookWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: radius,
-          color: colorScheme.onSurface.withValues(alpha: isDark ? 0.05 : 0.035),
+          color: colorScheme.surface.withValues(alpha: isDark ? 0.35 : 0.55),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

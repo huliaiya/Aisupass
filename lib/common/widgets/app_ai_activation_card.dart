@@ -49,7 +49,7 @@ class AppAiActivationCard extends HookWidget {
             ? null
             : unreachable
             ? warnColor
-            : colorScheme.onSurface.withValues(alpha: isDark ? 0.08 : 0.05),
+            : colorScheme.surface.withValues(alpha: isDark ? 0.28 : 0.45),
         border: unreachable ? Border.all(color: warnBorder, width: 1.w) : null,
         boxShadow: highlight
             ? buildAiActivationGlowShadows(isDark: isDark)

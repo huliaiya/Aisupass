@@ -48,7 +48,8 @@ class AppBackground extends HookConsumerWidget {
   /// 默认背景：几团低透明度彩色光斑。
   ///
   /// 光斑要足够明显：它们是被上层玻璃模糊、放大成色域的素材，太淡的话
-  /// 背景接近纯灰，玻璃压上去就是一张白纸。中心位置用屏幕宽高的比例表示，换机型时相对位置不变，不会错位。
+  /// 背景接近纯灰，玻璃压上去就是一张白纸。中心位置用屏幕宽高的比例表示，
+  /// 换机型时相对位置不变，不会错位。
   List<Widget> _glows(BuildContext context, Size size) {
     final bool isDark = context.isDark;
     final ColorScheme scheme = context.colorScheme;
@@ -111,10 +112,12 @@ class AppBackground extends HookConsumerWidget {
     }).toList();
   }
 
-  /// 自定义背景图：铺满屏幕，再叠一层径向暗角。
+  /// 自定义背景图：铺满屏幕，盖一层与主题同调的遮罩，再叠径向暗角。
   ///
-  /// 暗角是为了对比度：用户很可能选一张亮色照片，四周如果不压暗，白底卡片
-  /// 压上去就只剩一条淡淡的边，玻璃的层次完全消失。
+  /// 遮罩是关键：壁纸明暗是用户随便选的，可能与当前主题完全相反
+  /// （浅色主题配一张暗壁纸）。不统一基调，白卡压在暗图上、黑字落在暗区，
+  /// 就会一半透明一半实心、还看不清。遮罩把壁纸整体拉到主题的明度，
+  /// 保留图案但让所有前景重新一致。
   Widget _photoLayer(
     BuildContext context,
     File image,
@@ -122,6 +125,9 @@ class AppBackground extends HookConsumerWidget {
     bool isDark,
   ) {
     final double alpha = opacity.clamp(0, 1);
+    final Color base = isDark
+        ? AppColors.darkScaffold
+        : AppColors.lightScaffold;
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
@@ -137,12 +143,16 @@ class AppBackground extends HookConsumerWidget {
           errorBuilder: (BuildContext context, Object error, StackTrace? st) =>
               const SizedBox.shrink(),
         ),
+        // 主题色遮罩：浅色 62% 把暗图提亮成浅灰层次，白卡压上去对比度够；
+        // 深色 68% 把亮图压暗，符合暗主题的文字色。
+        IgnorePointer(
+          child: ColoredBox(
+            color: base.withValues(alpha: isDark ? 0.58 : 0.52),
+          ),
+        ),
         if (alpha < 1)
           IgnorePointer(
-            child: ColoredBox(
-              color: (isDark ? AppColors.darkScaffold : AppColors.lightScaffold)
-                  .withValues(alpha: 1 - alpha),
-            ),
+            child: ColoredBox(color: base.withValues(alpha: 1 - alpha)),
           ),
         IgnorePointer(
           child: DecoratedBox(
@@ -151,7 +161,7 @@ class AppBackground extends HookConsumerWidget {
                 radius: 0.95,
                 colors: <Color>[
                   Colors.transparent,
-                  Colors.black.withValues(alpha: isDark ? 0.50 : 0.30),
+                  Colors.black.withValues(alpha: isDark ? 0.30 : 0.10),
                 ],
                 stops: const <double>[0.45, 1],
               ),
