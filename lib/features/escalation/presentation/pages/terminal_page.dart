@@ -598,6 +598,9 @@ class TerminalPage extends HookConsumerWidget {
     }, <Object?>[uhidRoot]);
 
     return Scaffold(
+      // 全局底色是透明背景层，这里必须自己铺不透明的终端底色：
+      // 终端正文、按键栏、进度面板都是终端配色，透出彩色光斑会糊成一片。
+      backgroundColor: TerminalThemes.defaultTheme.background,
       appBar: AppBar(
         // 通道标在标题旁：两条通道都就绪时顶部提示条是空的，不标就分不清
         // 屏幕上这条 shell 是 adb 的还是本机特权服务的。

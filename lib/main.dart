@@ -1,3 +1,4 @@
+import 'package:Aisupass/common/widgets/app_background.dart';
 import 'package:Aisupass/common/widgets/app_bootstrap.dart';
 import 'package:Aisupass/core/providers/channel_exec_provider.dart';
 import 'package:Aisupass/core/providers/locale_provider.dart';
@@ -48,7 +49,14 @@ class AiSuPassApp extends HookConsumerWidget {
         darkTheme: AppTheme.dark(themeSettings.seedColor),
         themeMode: themeSettings.themeMode,
         // 挂载 SmartDialog，ToastMessage 依赖它。
-        builder: FlutterSmartDialog.init(),
+        //
+        // 背景层包在路由内容之外、SmartDialog 之内：页面全都不必各自处理背景，
+        // 而 Toast 仍然画在最上面。
+        builder: (BuildContext context, Widget? child) =>
+            FlutterSmartDialog.init()(
+              context,
+              AppBackgroundShell(child: child),
+            ),
       ),
     );
   }

@@ -25,6 +25,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAppearanceSection => 'Appearance';
 
   @override
+  String get settingsGlassTitle => 'Background & Glass';
+
+  @override
+  String get settingsGlassBackgroundImage => 'Background image';
+
+  @override
+  String get settingsGlassBackgroundNone => 'Not set';
+
+  @override
+  String get settingsGlassBackgroundPick => 'Choose an image';
+
+  @override
+  String get settingsGlassBackgroundClear => 'Remove background image';
+
+  @override
+  String get settingsGlassBlur => 'Blur strength';
+
+  @override
+  String get settingsGlassSurfaceAlpha => 'Glass opacity';
+
+  @override
+  String get settingsGlassBgOpacity => 'Background opacity';
+
+  @override
   String get settingsAboutSection => 'About';
 
   @override

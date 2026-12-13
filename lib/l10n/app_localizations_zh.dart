@@ -25,6 +25,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAppearanceSection => '外观';
 
   @override
+  String get settingsGlassTitle => '背景与玻璃';
+
+  @override
+  String get settingsGlassBackgroundImage => '背景图';
+
+  @override
+  String get settingsGlassBackgroundNone => '未设置';
+
+  @override
+  String get settingsGlassBackgroundPick => '选择图片';
+
+  @override
+  String get settingsGlassBackgroundClear => '移除背景图';
+
+  @override
+  String get settingsGlassBlur => '模糊强度';
+
+  @override
+  String get settingsGlassSurfaceAlpha => '玻璃不透明度';
+
+  @override
+  String get settingsGlassBgOpacity => '背景图透明度';
+
+  @override
   String get settingsAboutSection => '关于';
 
   @override

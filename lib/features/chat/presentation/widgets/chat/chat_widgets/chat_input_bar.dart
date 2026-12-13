@@ -355,11 +355,11 @@ class ChatInputBar extends HookConsumerWidget {
           ),
         ),
       ),
-      // 不透明度提到 0.88/0.9：输入栏压在消息列表之上，字和按钮都要靠它兜住对比度，
-      // 再低的话滚动中的正文会从字缝里透出来。模糊仍在，只是不再把底色让出去。
+      // 不透明度固定在 0.88/0.9 而不跟随 surfaceAlpha：输入栏压在消息列表之上，
+      // 字和按钮都要靠它兜住对比度，再低的话滚动中的正文会从字缝里透出来。
+      // 模糊半径仍跟随设置。
       child: AppGlass(
         borderRadius: BorderRadius.zero,
-        blur: 20,
         color: colors.surface.withValues(alpha: isDark ? 0.88 : 0.9),
         // 描边会让内容内缩 1px；这里的分隔线已经交给外层，不能再占位。
         borderWidth: 0,

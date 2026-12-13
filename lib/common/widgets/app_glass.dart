@@ -1,21 +1,25 @@
 import 'dart:ui';
 
 import 'package:Aisupass/core/extensions/context_extensions.dart';
+import 'package:Aisupass/core/providers/glass_settings_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 /// 毛玻璃表面。
 ///
 /// 卡片、弹层、导航栏的统一底。做成一圈 [BackdropFilter] 而不是直接调半透明
 /// 颜色：没有模糊的半透明只会让下层文字透上来，看起来是脏的。
 ///
-/// [blur] 默认 18：再大在低端机上是肉眼看不出的差别，但每帧代价翻倍。
-class AppGlass extends StatelessWidget {
+/// 模糊半径与表面不透明度默认跟随 [glassSettingsProvider]：用户在设置里拉的是
+/// 同一份参数，写死会让滑块看起来没反应。个别需要固定对比度的区域仍可显式传
+/// [blur] / [color] 覆盖。
+class AppGlass extends ConsumerWidget {
   const AppGlass({
     super.key,
     required this.child,
     this.borderRadius,
-    this.blur = 18,
+    this.blur,
     this.padding,
     this.margin,
     this.color,
@@ -28,46 +32,163 @@ class AppGlass extends StatelessWidget {
   /// 圆角；传入后同时用来裁剪模糊范围与子节点。
   final BorderRadius? borderRadius;
 
-  final double blur;
+  /// 模糊半径；不传时读设置里的 [GlassSettings.blurSigma]。
+  final double? blur;
+
   final EdgeInsetsGeometry? padding;
   final EdgeInsetsGeometry? margin;
 
-  /// 自定义底色；不传时按明暗与主题推导。
+  /// 自定义底色；不传时用主题 surface 叠设置里的 [GlassSettings.surfaceAlpha]。
   final Color? color;
 
   final Color? borderColor;
   final double borderWidth;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final GlassSettings settings = ref.watch(glassSettingsProvider);
     final ColorScheme scheme = context.colorScheme;
     final BorderRadius radius = borderRadius ?? BorderRadius.circular(16.r);
+    final double sigma = blur ?? settings.blurSigma;
     final Color fill =
-        color ??
-        scheme.surface.withValues(alpha: context.isDark ? 0.56 : 0.62);
+        color ?? scheme.surface.withValues(alpha: settings.surfaceAlpha);
+    final Color stroke =
+        borderColor ??
+        scheme.outline.withValues(alpha: context.isDark ? 0.18 : 0.12);
+
+    // 贴边的矩形（输入栏、状态条）不是浮起的卡片：投影会糊到屏幕边缘，边缘
+    // 高光也没有厚度可依，这两层直接省掉。
+    final bool floating = radius != BorderRadius.zero;
+
+    Widget surface = Container(
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: radius,
+        border: Border.all(color: stroke, width: borderWidth),
+      ),
+      padding: padding,
+      child: child,
+    );
+
+    if (floating) {
+      // 内描边没法直接写成「上亮下暗」的 Border：带 borderRadius 的描边必须是
+      // 均匀的四边同色，非均匀 Border 会把圆角丢掉。改成裁剪内的渐变叠层。
+      surface = Stack(
+        children: <Widget>[
+          surface,
+          Positioned.fill(
+            child: IgnorePointer(
+              child: _GlassEdge(radius: radius, isDark: context.isDark),
+            ),
+          ),
+        ],
+      );
+    }
+
+    // sigma 为 0 时连 BackdropFilter 一起跳过：没有模糊还每帧做一次全屏采样，
+    // 白白掉帧。
+    final Widget body = sigma > 0
+        ? BackdropFilter(filter: _glassFilter(sigma), child: surface)
+        : surface;
 
     return Padding(
       padding: margin ?? EdgeInsets.zero,
-      child: ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-          child: Container(
-            decoration: BoxDecoration(
-              color: fill,
-              borderRadius: radius,
-              border: Border.all(
-                color:
-                    borderColor ??
-                    scheme.outline.withValues(alpha: context.isDark ? 0.18 : 0.12),
-                width: borderWidth,
-              ),
+      child: DecoratedBox(
+        // 投影必须画在裁剪之外：ClipRRect 会把阴影一起裁掉，卡片就贴回背景上。
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          boxShadow: floating
+              ? <BoxShadow>[
+                  BoxShadow(
+                    // 深色背景上同样的透明度看不出层次，要更重一点才浮得起来。
+                    color: Colors.black.withValues(
+                      alpha: context.isDark ? 0.14 : 0.06,
+                    ),
+                    blurRadius: 20,
+                    offset: const Offset(0, 6),
+                  ),
+                ]
+              : null,
+        ),
+        child: ClipRRect(borderRadius: radius, child: body),
+      ),
+    );
+  }
+}
+
+/// 模糊之外还要抬一层饱和度。
+///
+/// 光学上，玻璃会把穿过的光聚一遍，透出来的颜色比背后更浓；只做高斯模糊的
+/// 结果是「磨砂纸」，发灰发脏。所以这里把模糊与饱和度合成一个滤镜链。
+///
+/// 亮度同理微抬一点，否则大面积模糊会把整体压暗。
+ImageFilter _glassFilter(double sigma) => ImageFilter.compose(
+  outer: const ColorFilter.matrix(_saturateMatrix),
+  inner: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+);
+
+/// 保持亮度不变的饱和度矩阵，目标为 135%。
+///
+/// 系数取 Rec.601 的亮度权重（0.213 / 0.715 / 0.072）：换成 Rec.709 在
+/// 大面积纯色背景上会偏绿。
+const double _s = 1.35;
+const double _inv = 1 - _s;
+const List<double> _saturateMatrix = <double>[
+  0.213 * _inv + _s, 0.715 * _inv, 0.072 * _inv, 0, 0, //
+  0.213 * _inv, 0.715 * _inv + _s, 0.072 * _inv, 0, 0, //
+  0.213 * _inv, 0.715 * _inv, 0.072 * _inv + _s, 0, 0, //
+  0, 0, 0, 1, 0,
+];
+
+/// 玻璃的边缘质感：顶部一道 1px 高光，加一层「上亮下暗」的竖向渐变。
+///
+/// 真实玻璃的厚度是靠边缘折射读出来的——少了这两层，半透明色块看着就只是
+/// 一张磨砂纸。
+class _GlassEdge extends StatelessWidget {
+  const _GlassEdge({required this.radius, required this.isDark});
+
+  final BorderRadius radius;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[
+                Colors.white.withValues(alpha: isDark ? 0.10 : 0.16),
+                Colors.transparent,
+                Colors.black.withValues(alpha: isDark ? 0.12 : 0.04),
+              ],
+              stops: const <double>[0, 0.22, 1],
             ),
-            padding: padding,
-            child: child,
           ),
         ),
-      ),
+        // 高光两端淡出：满强度的白线压在圆角上会露出裁切的锯齿。
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          child: Container(
+            height: 1,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: <Color>[
+                  Colors.white.withValues(alpha: 0),
+                  Colors.white.withValues(alpha: isDark ? 0.16 : 0.22),
+                  Colors.white.withValues(alpha: 0),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -85,7 +206,7 @@ class AppGlassCard extends StatelessWidget {
     this.onLongPress,
     this.borderRadius,
     this.padding,
-    this.blur = 18,
+    this.blur,
     this.color,
     this.borderColor,
   });
@@ -95,7 +216,10 @@ class AppGlassCard extends StatelessWidget {
   final VoidCallback? onLongPress;
   final BorderRadius? borderRadius;
   final EdgeInsetsGeometry? padding;
-  final double blur;
+
+  /// 不传时跟随毛玻璃设置；透传给 [AppGlass]。
+  final double? blur;
+
   final Color? color;
   final Color? borderColor;
 
@@ -125,7 +249,7 @@ class AppGlassCard extends StatelessWidget {
 /// 圆角裁剪的可点按表面；用在已经有底色、只需要修水波纹的场景。
 ///
 /// 与 [AppGlassCard] 的区别是它不加模糊——内容是纯色卡片时，模糊只会额外
-/// 消耗一次采样却看不出效果。
+/// 消耗一次采样却看不出效果，所以这里也不读毛玻璃设置。
 class AppInkCard extends StatelessWidget {
   const AppInkCard({
     super.key,

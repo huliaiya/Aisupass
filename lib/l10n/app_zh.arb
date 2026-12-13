@@ -20,6 +20,38 @@
   "@settingsAppearanceSection": {
     "description": "设置页分组标题-外观"
   },
+  "settingsGlassTitle": "背景与玻璃",
+  "@settingsGlassTitle": {
+    "description": "设置页分组标题-背景与玻璃"
+  },
+  "settingsGlassBackgroundImage": "背景图",
+  "@settingsGlassBackgroundImage": {
+    "description": "背景与玻璃分组-背景图设置行"
+  },
+  "settingsGlassBackgroundNone": "未设置",
+  "@settingsGlassBackgroundNone": {
+    "description": "背景与玻璃分组-尚未选择背景图时的状态"
+  },
+  "settingsGlassBackgroundPick": "选择图片",
+  "@settingsGlassBackgroundPick": {
+    "description": "背景图选择弹层-从相册或文件选择图片"
+  },
+  "settingsGlassBackgroundClear": "移除背景图",
+  "@settingsGlassBackgroundClear": {
+    "description": "背景图选择弹层-清除已设置的背景图"
+  },
+  "settingsGlassBlur": "模糊强度",
+  "@settingsGlassBlur": {
+    "description": "背景与玻璃分组-毛玻璃模糊强度滑块"
+  },
+  "settingsGlassSurfaceAlpha": "玻璃不透明度",
+  "@settingsGlassSurfaceAlpha": {
+    "description": "背景与玻璃分组-玻璃表面不透明度滑块"
+  },
+  "settingsGlassBgOpacity": "背景图透明度",
+  "@settingsGlassBgOpacity": {
+    "description": "背景与玻璃分组-背景图自身不透明度滑块"
+  },
   "settingsAboutSection": "关于",
   "@settingsAboutSection": {
     "description": "设置页分组标题-关于"

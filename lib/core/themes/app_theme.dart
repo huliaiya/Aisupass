@@ -30,7 +30,9 @@ class AppTheme {
     return ThemeData(
       colorScheme: colorScheme,
       // 不设置 fontFamily：界面统一使用系统默认字体。
-      scaffoldBackgroundColor: scaffold,
+      // 页面底色交给根部的 AppBackground：Scaffold 自己再铺一层不透明色，
+      // 上层的毛玻璃就只是在模糊这块底色，看不出任何效果。
+      scaffoldBackgroundColor: Colors.transparent,
       appBarTheme: AppBarTheme(
         centerTitle: true,
         elevation: 0,

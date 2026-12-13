@@ -49,19 +49,9 @@ class AiSectionCard extends HookWidget {
       ],
     );
 
-    // 阴影放在 AppGlass 外面：它内部的 ClipRRect 会把阴影一起裁掉。
-    return Container(
+    // 投影由 AppGlass 自己画，这里只负责撑满宽度。
+    return SizedBox(
       width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: scheme.shadow.withValues(alpha: isDark ? 0.20 : 0.035),
-            blurRadius: isDesktopPlatform ? 10 : 18,
-            offset: Offset(0, isDesktopPlatform ? 3 : 6),
-          ),
-        ],
-      ),
       child: AppGlass(
         borderRadius: BorderRadius.circular(radius),
         borderColor: scheme.outline.withValues(alpha: isDark ? 0.30 : 0.14),

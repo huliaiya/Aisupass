@@ -128,6 +128,54 @@ abstract class AppLocalizations {
   /// **'外观'**
   String get settingsAppearanceSection;
 
+  /// 设置页分组标题-背景与玻璃
+  ///
+  /// In zh, this message translates to:
+  /// **'背景与玻璃'**
+  String get settingsGlassTitle;
+
+  /// 背景与玻璃分组-背景图设置行
+  ///
+  /// In zh, this message translates to:
+  /// **'背景图'**
+  String get settingsGlassBackgroundImage;
+
+  /// 背景与玻璃分组-尚未选择背景图时的状态
+  ///
+  /// In zh, this message translates to:
+  /// **'未设置'**
+  String get settingsGlassBackgroundNone;
+
+  /// 背景图选择弹层-从相册或文件选择图片
+  ///
+  /// In zh, this message translates to:
+  /// **'选择图片'**
+  String get settingsGlassBackgroundPick;
+
+  /// 背景图选择弹层-清除已设置的背景图
+  ///
+  /// In zh, this message translates to:
+  /// **'移除背景图'**
+  String get settingsGlassBackgroundClear;
+
+  /// 背景与玻璃分组-毛玻璃模糊强度滑块
+  ///
+  /// In zh, this message translates to:
+  /// **'模糊强度'**
+  String get settingsGlassBlur;
+
+  /// 背景与玻璃分组-玻璃表面不透明度滑块
+  ///
+  /// In zh, this message translates to:
+  /// **'玻璃不透明度'**
+  String get settingsGlassSurfaceAlpha;
+
+  /// 背景与玻璃分组-背景图自身不透明度滑块
+  ///
+  /// In zh, this message translates to:
+  /// **'背景图透明度'**
+  String get settingsGlassBgOpacity;
+
   /// 设置页分组标题-关于
   ///
   /// In zh, this message translates to:

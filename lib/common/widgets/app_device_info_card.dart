@@ -28,23 +28,9 @@ class AppDeviceInfoCard extends HookConsumerWidget {
       deviceSnapshotProvider,
     );
 
-    // 阴影留在 AppGlass 外面：它内部的 ClipRRect 会把阴影一起裁掉。
-    return Container(
+    // 投影由 AppGlass 自己画，这里只负责撑满宽度。
+    return SizedBox(
       width: double.infinity,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: Colors.black.withValues(
-              alpha: isDesktop
-                  ? (isDark ? 0.18 : 0.03)
-                  : (isDark ? 0.22 : 0.04),
-            ),
-            blurRadius: isDesktop ? 10 : 18,
-            offset: Offset(0, isDesktop ? 3 : 6),
-          ),
-        ],
-      ),
       child: AppGlass(
         borderRadius: BorderRadius.circular(radius),
         borderColor: colorScheme.outline.withValues(

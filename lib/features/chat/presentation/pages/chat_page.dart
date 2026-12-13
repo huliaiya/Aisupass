@@ -194,10 +194,9 @@ class ChatPage extends HookConsumerWidget {
       ],
     );
 
-    // 日间对话区用纯白，夜间跟随主题底色。
-    final Color pageBackground = context.isDark
-        ? Theme.of(context).scaffoldBackgroundColor
-        : context.colorScheme.surface;
+    // 页面底透明，让最底层的背景图/光斑透上来；否则玻璃卡片只是在给一块
+    // 纯色做无用采样，看起来与不透明卡片没有区别。
+    const Color pageBackground = Colors.transparent;
 
     if (!isDesktop) {
       return Scaffold(
