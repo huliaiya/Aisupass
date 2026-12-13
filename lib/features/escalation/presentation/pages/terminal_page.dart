@@ -156,7 +156,6 @@ class TerminalPage extends HookConsumerWidget {
         : ref.watch(
             runUhidRootProvider(
               managerPackage: uhidRootManager.packageName,
-              ksudPath: '',
             ),
           );
 
@@ -212,7 +211,6 @@ class TerminalPage extends HookConsumerWidget {
         ref.invalidate(
           runUhidRootProvider(
             managerPackage: manager.packageName,
-            ksudPath: '',
           ),
         );
       },

@@ -21,7 +21,6 @@ UhidRootActionDatasource uhidRootActionDatasource(Ref ref) =>
 Future<UhidRootOutcome> runUhidRoot(
   Ref ref, {
   required String managerPackage,
-  required String ksudPath,
 }) async {
   final UhidRootActionDatasource datasource = ref.watch(
     uhidRootActionDatasourceProvider,
@@ -29,6 +28,17 @@ Future<UhidRootOutcome> runUhidRoot(
   final DeviceIdentity device = await ref.watch(
     currentDeviceIdentityProvider.future,
   );
+
+  // ksud 路径只从原生解析一个来源：管理器可能改了名，不能按包名猜。
+  // 解析不到就传空串，让 `late-load.sh` 走它自己的兜底扫寻。
+  String ksudPath = '';
+  try {
+    ksudPath = await ref
+        .read(escalationQueryDatasourceProvider)
+        .resolveKsudPath(managerPackage);
+  } catch (_) {
+    // 管理器可能改了名或没有自带 ksud；空串让脚本走自己的兜底扫寻。
+  }
 
   final ({String toolPath, String stageScriptPath}) local = await datasource
       .extract();

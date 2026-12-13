@@ -173,8 +173,7 @@ final class RunVivoWiredProvider
   /// [deviceId] 来自 [vivoWiredDevices]；不传时用第一台有权限的设备。
   const RunVivoWiredProvider._({
     required RunVivoWiredFamily super.from,
-    required ({String managerPackage, String ksudPath, int? deviceId})
-    super.argument,
+    required ({String managerPackage, int? deviceId}) super.argument,
   }) : super(
          retry: null,
          name: r'runVivoWiredProvider',
@@ -201,13 +200,10 @@ final class RunVivoWiredProvider
 
   @override
   FutureOr<VivoWiredOutcome> create(Ref ref) {
-    final argument =
-        this.argument
-            as ({String managerPackage, String ksudPath, int? deviceId});
+    final argument = this.argument as ({String managerPackage, int? deviceId});
     return runVivoWired(
       ref,
       managerPackage: argument.managerPackage,
-      ksudPath: argument.ksudPath,
       deviceId: argument.deviceId,
     );
   }
@@ -223,7 +219,7 @@ final class RunVivoWiredProvider
   }
 }
 
-String _$runVivoWiredHash() => r'f3be1d6a6e5edc00893700be2b7ce0fff2b1f155';
+String _$runVivoWiredHash() => r'676a71c5221a5fd2cfe9ab09a692d1a15b5ede20';
 
 /// 跑一次 vivo / iQOO 有线提权。
 ///
@@ -233,7 +229,7 @@ final class RunVivoWiredFamily extends $Family
     with
         $FunctionalFamilyOverride<
           FutureOr<VivoWiredOutcome>,
-          ({String managerPackage, String ksudPath, int? deviceId})
+          ({String managerPackage, int? deviceId})
         > {
   const RunVivoWiredFamily._()
     : super(
@@ -248,18 +244,11 @@ final class RunVivoWiredFamily extends $Family
   ///
   /// [deviceId] 来自 [vivoWiredDevices]；不传时用第一台有权限的设备。
 
-  RunVivoWiredProvider call({
-    required String managerPackage,
-    required String ksudPath,
-    int? deviceId,
-  }) => RunVivoWiredProvider._(
-    argument: (
-      managerPackage: managerPackage,
-      ksudPath: ksudPath,
-      deviceId: deviceId,
-    ),
-    from: this,
-  );
+  RunVivoWiredProvider call({required String managerPackage, int? deviceId}) =>
+      RunVivoWiredProvider._(
+        argument: (managerPackage: managerPackage, deviceId: deviceId),
+        from: this,
+      );
 
   @override
   String toString() => r'runVivoWiredProvider';

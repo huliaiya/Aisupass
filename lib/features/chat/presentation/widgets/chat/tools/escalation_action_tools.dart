@@ -170,7 +170,6 @@ List<ChatToolDefinition> escalationActionTools(Ref ref) => <ChatToolDefinition>[
       final UhidRootOutcome outcome = await ref.read(
         runUhidRootProvider(
           managerPackage: packageName,
-          ksudPath: '',
         ).future,
       );
       return jsonEncode(<String, Object?>{
@@ -248,7 +247,6 @@ List<ChatToolDefinition> escalationActionTools(Ref ref) => <ChatToolDefinition>[
       final VivoWiredOutcome outcome = await ref.read(
         runVivoWiredProvider(
           managerPackage: packageName,
-          ksudPath: '',
           deviceId: deviceId,
         ).future,
       );

@@ -84,7 +84,7 @@ final class RunUhidRootProvider
   /// 缺资产都直接报错：拿不完整的载荷去打内核比不跑更危险。
   const RunUhidRootProvider._({
     required RunUhidRootFamily super.from,
-    required ({String managerPackage, String ksudPath}) super.argument,
+    required String super.argument,
   }) : super(
          retry: null,
          name: r'runUhidRootProvider',
@@ -100,7 +100,7 @@ final class RunUhidRootProvider
   String toString() {
     return r'runUhidRootProvider'
         ''
-        '$argument';
+        '($argument)';
   }
 
   @$internal
@@ -111,13 +111,8 @@ final class RunUhidRootProvider
 
   @override
   FutureOr<UhidRootOutcome> create(Ref ref) {
-    final argument =
-        this.argument as ({String managerPackage, String ksudPath});
-    return runUhidRoot(
-      ref,
-      managerPackage: argument.managerPackage,
-      ksudPath: argument.ksudPath,
-    );
+    final argument = this.argument as String;
+    return runUhidRoot(ref, managerPackage: argument);
   }
 
   @override
@@ -131,7 +126,7 @@ final class RunUhidRootProvider
   }
 }
 
-String _$runUhidRootHash() => r'a4c6ce7a7c041c111a4adf72e9e036d458426bf5';
+String _$runUhidRootHash() => r'2abfbc5fdc5d0d3c2c6ee43654a821dfab02e474';
 
 /// UHIDRoot 的运行编排。
 ///
@@ -139,11 +134,7 @@ String _$runUhidRootHash() => r'a4c6ce7a7c041c111a4adf72e9e036d458426bf5';
 /// 缺资产都直接报错：拿不完整的载荷去打内核比不跑更危险。
 
 final class RunUhidRootFamily extends $Family
-    with
-        $FunctionalFamilyOverride<
-          FutureOr<UhidRootOutcome>,
-          ({String managerPackage, String ksudPath})
-        > {
+    with $FunctionalFamilyOverride<FutureOr<UhidRootOutcome>, String> {
   const RunUhidRootFamily._()
     : super(
         retry: null,
@@ -158,13 +149,8 @@ final class RunUhidRootFamily extends $Family
   /// 顺序固定为「解包 → 选 profile 与符号表 → 推送 → 校验 → 执行」。任何一步
   /// 缺资产都直接报错：拿不完整的载荷去打内核比不跑更危险。
 
-  RunUhidRootProvider call({
-    required String managerPackage,
-    required String ksudPath,
-  }) => RunUhidRootProvider._(
-    argument: (managerPackage: managerPackage, ksudPath: ksudPath),
-    from: this,
-  );
+  RunUhidRootProvider call({required String managerPackage}) =>
+      RunUhidRootProvider._(argument: managerPackage, from: this);
 
   @override
   String toString() => r'runUhidRootProvider';
