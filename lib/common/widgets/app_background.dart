@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:Aisupass/common/widgets/app_glass.dart' show markGlassScrolling;
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/providers/glass_settings_provider.dart';
 import 'package:Aisupass/core/themes/app_colors.dart';
@@ -143,11 +144,12 @@ class AppBackground extends HookConsumerWidget {
           errorBuilder: (BuildContext context, Object error, StackTrace? st) =>
               const SizedBox.shrink(),
         ),
-        // 主题色遮罩：浅色 62% 把暗图提亮成浅灰层次，白卡压上去对比度够；
-        // 深色 68% 把亮图压暗，符合暗主题的文字色。
+        // 主题色遮罩：壁纸可能是高对比动漫图（黑发+亮高光），遮罩必须够重
+        // 才能压平对比度，否则卡片底下的深色块会让黑字完全看不清。
+        // 浅色 68% / 深色 72%，壁纸图案仍在，但只剩淡淡的层次。
         IgnorePointer(
           child: ColoredBox(
-            color: base.withValues(alpha: isDark ? 0.58 : 0.52),
+            color: base.withValues(alpha: isDark ? 0.72 : 0.68),
           ),
         ),
         if (alpha < 1)
@@ -190,7 +192,15 @@ class AppBackgroundShell extends StatelessWidget {
         // 背景层单独成一个 layer：它下面的内容不会变，上层滚动时不该让它
         // 跟着重绘。不加这层的话，每次列表滚动背景都要重新合成一遍。
         const RepaintBoundary(child: AppBackground()),
-        ?child,
+        // 统一监听所有滚动：把状态喂给玻璃卡片，滚动期间关掉 BackdropFilter，
+        // 避免卡片随可见内容变化忽明忽暗（Flutter #104769）。
+        NotificationListener<ScrollNotification>(
+          onNotification: (ScrollNotification notification) {
+            if (notification is ScrollUpdateNotification) markGlassScrolling();
+            return false; // 不拦截，页面自己的滚动监听照常工作。
+          },
+          child: child ?? const SizedBox.shrink(),
+        ),
       ],
     );
   }

@@ -1,10 +1,31 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/providers/glass_settings_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+
+/// 全局滚动状态：列表滚动期间关掉所有玻璃卡片的 BackdropFilter。
+///
+/// Flutter 的 BackdropFilter 在滚动时会按「当前屏幕可见内容」重新采样，卡片
+/// 进出视口时采到的明暗不停变化，看起来就是卡片忽明忽暗、甚至变透明
+/// （Flutter issue #104769 / #138940，引擎预期行为，无 app 层根治）。
+/// 滚动时用户注意力在运动上，用纯半透明色替代模糊完全看不出差别，却能让
+/// 画面稳定；停止滚动后再恢复模糊。
+final ValueNotifier<bool> glassScrolling = ValueNotifier<bool>(false);
+Timer? _resumeTimer;
+
+void markGlassScrolling() {
+  glassScrolling.value = true;
+  _resumeTimer?.cancel();
+  // 停止滚动后再恢复，避免滚动间隙反复开关滤镜造成跳变。
+  _resumeTimer = Timer(const Duration(milliseconds: 180), () {
+    glassScrolling.value = false;
+  });
+}
 
 /// 毛玻璃表面。
 ///
@@ -87,9 +108,15 @@ class AppGlass extends ConsumerWidget {
 
     // sigma 为 0 时连 BackdropFilter 一起跳过：没有模糊还每帧做一次全屏采样，
     // 白白掉帧。
-    final Widget body = sigma > 0
-        ? BackdropFilter(filter: _glassFilter(sigma), child: surface)
-        : surface;
+    // 滚动期间用 ValueListenableBuilder 切回纯色：跳过 BackdropFilter 那次
+    // 「按可见内容重新采样」，卡片就不会忽明忽暗。停下 180ms 后恢复模糊。
+    final Widget body = ValueListenableBuilder<bool>(
+      valueListenable: glassScrolling,
+      builder: (BuildContext context, bool scrolling, Widget? child) {
+        if (sigma <= 0 || scrolling) return surface;
+        return BackdropFilter(filter: _glassFilter(sigma), child: surface);
+      },
+    );
 
     return Padding(
       padding: margin ?? EdgeInsets.zero,
@@ -116,29 +143,17 @@ class AppGlass extends ConsumerWidget {
   }
 }
 
-/// 模糊之外还要抬一层饱和度。
+/// 毛玻璃的模糊滤镜。
 ///
-/// 光学上，玻璃会把穿过的光聚一遍，透出来的颜色比背后更浓；只做高斯模糊的
-/// 结果是「磨砂纸」，发灰发脏。所以这里把模糊与饱和度合成一个滤镜链。
-///
-/// 亮度同理微抬一点，否则大面积模糊会把整体压暗。
-ImageFilter _glassFilter(double sigma) => ImageFilter.compose(
-  outer: const ColorFilter.matrix(_saturateMatrix),
-  inner: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+/// 曾经叠了饱和度矩阵想模拟玻璃聚光，但 ColorFilter.matrix 在 saveLayer
+/// 边界会加剧滚动时的透明度跳变（Flutter #104769），得不偿失，去掉。
+ImageFilter _glassFilter(double sigma) => ImageFilter.blur(
+  sigmaX: sigma,
+  sigmaY: sigma,
+  // 滚动时 backdrop 采样到视口边缘外，clamp 强制用边缘像素，避免采样越界
+  // 导致卡片忽明忽暗（Flutter #104769 / #138940）。
+  tileMode: TileMode.clamp,
 );
-
-/// 保持亮度不变的饱和度矩阵，目标为 135%。
-///
-/// 系数取 Rec.601 的亮度权重（0.213 / 0.715 / 0.072）：换成 Rec.709 在
-/// 大面积纯色背景上会偏绿。
-const double _s = 1.35;
-const double _inv = 1 - _s;
-const List<double> _saturateMatrix = <double>[
-  0.213 * _inv + _s, 0.715 * _inv, 0.072 * _inv, 0, 0, //
-  0.213 * _inv, 0.715 * _inv + _s, 0.072 * _inv, 0, 0, //
-  0.213 * _inv, 0.715 * _inv, 0.072 * _inv + _s, 0, 0, //
-  0, 0, 0, 1, 0,
-];
 
 /// 玻璃的边缘质感：顶部一道 1px 高光，加一层「上亮下暗」的竖向渐变。
 ///

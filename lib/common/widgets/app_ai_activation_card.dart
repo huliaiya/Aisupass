@@ -38,73 +38,68 @@ class AppAiActivationCard extends HookWidget {
     final bool unreachable =
         !isLoading && status.state == AiActivationState.unreachable;
 
-    return Container(
-      constraints: BoxConstraints(minHeight: 96.h),
-      // 激活态靠 2 的 padding 露出外层渐变，形成描边。
-      padding: highlight ? EdgeInsets.all(2.w) : EdgeInsets.zero,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16.r),
-        gradient: highlight ? aiActivationGradient : null,
-        color: highlight
-            ? null
-            : unreachable
-            ? warnColor
-            : colorScheme.surface.withValues(alpha: isDark ? 0.28 : 0.45),
-        border: unreachable ? Border.all(color: warnBorder, width: 1.w) : null,
-        boxShadow: highlight
-            ? buildAiActivationGlowShadows(isDark: isDark)
-            : null,
-      ),
-      // 内层走 AppGlass：铺不透明的 surface 色会把背景层完全挡住，
-      // 这张卡就成了实心纸，与右侧状态卡的玻璃质感对不上。
-      child: AppGlass(
-        borderRadius: BorderRadius.circular(highlight ? 14.r : 16.r),
-        borderWidth: 0,
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-        child: Row(
-          children: <Widget>[
-            _buildIcon(context, highlight),
-            SizedBox(width: 14.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  _buildText(
-                    context,
-                    context.l10n.aiTitle,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                    highlighted: highlight,
-                    error: unreachable,
-                  ),
-                  SizedBox(height: 4.h),
-                  _buildText(
-                    context,
-                    _statusLabel(context),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    highlighted: highlight,
-                    error: unreachable,
-                  ),
-                  if (unreachable && status.message.isNotEmpty) ...<Widget>[
-                    SizedBox(height: 2.h),
-                    Text(
-                      status.message,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11.sp,
-                        height: 1.3,
-                        color: colorScheme.error,
-                      ),
+    // 单层卡片：以前外层渐变块 + 内层玻璃叠出「长卡里一块短卡」，文字压在
+    // 两层半透明上又太淡看不清。现在一层 container 自己画描边 + 模糊，
+    // 渐变只当 1px 描边而非整块填充。
+    return AppGlass(
+      borderRadius: BorderRadius.circular(16.r),
+      // 激活态用渐变描边，其余状态用 surface 打底 + 状态色描边。
+      borderColor: highlight
+          ? colorScheme.primary.withValues(alpha: isDark ? 0.5 : 0.4)
+          : unreachable
+          ? warnBorder
+          : colorScheme.outline.withValues(alpha: isDark ? 0.24 : 0.14),
+      borderWidth: highlight ? 2.w : 1.w,
+      // 文字要在复杂壁纸上也读得清：给一个比默认更高的不透明度下限。
+      color: highlight
+          ? colorScheme.surface.withValues(alpha: isDark ? 0.82 : 0.86)
+          : unreachable
+          ? warnColor
+          : colorScheme.surface.withValues(alpha: isDark ? 0.72 : 0.78),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+      child: Row(
+        children: <Widget>[
+          _buildIcon(context, highlight),
+          SizedBox(width: 14.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                _buildText(
+                  context,
+                  context.l10n.aiTitle,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  highlighted: highlight,
+                  error: unreachable,
+                ),
+                SizedBox(height: 4.h),
+                _buildText(
+                  context,
+                  _statusLabel(context),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  highlighted: highlight,
+                  error: unreachable,
+                ),
+                if (unreachable && status.message.isNotEmpty) ...<Widget>[
+                  SizedBox(height: 2.h),
+                  Text(
+                    status.message,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11.sp,
+                      height: 1.3,
+                      color: colorScheme.error,
                     ),
-                  ],
+                  ),
                 ],
-              ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -180,16 +175,13 @@ class AppAiActivationCard extends HookWidget {
       );
     }
 
-    return ShaderMask(
-      blendMode: BlendMode.srcIn,
-      shaderCallback: (Rect bounds) =>
-          aiActivationGradient.createShader(bounds),
-      child: Text(
-        text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: style.copyWith(color: Colors.white),
-      ),
+    // 渐变文字在 86% 白底上紫色/橙色段对比度不够，读不清。激活态改用
+    // primary 实色保证可读，渐变只保留在图标上做视觉区分。
+    return Text(
+      text,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: style.copyWith(color: context.colorScheme.primary),
     );
   }
 }

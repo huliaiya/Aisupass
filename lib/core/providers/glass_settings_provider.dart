@@ -14,7 +14,7 @@ import 'package:path_provider/path_provider.dart';
 class GlassSettings {
   const GlassSettings({
     this.blurSigma = 24,
-    this.surfaceAlpha = 0.45,
+    this.surfaceAlpha = 0.72,
     this.backgroundOpacity = 1,
     this.backgroundPath,
   });
@@ -57,7 +57,9 @@ class GlassSettings {
 
   static GlassSettings fromJson(Map<String, dynamic> json) => GlassSettings(
     blurSigma: (json['blurSigma'] as num?)?.toDouble() ?? 24,
-    surfaceAlpha: (json['surfaceAlpha'] as num?)?.toDouble() ?? 0.45,
+    // 老版本存过 0.45 这类过透的值，在复杂壁纸上文字完全读不清。
+    // 读取时钳到下限，用户可以在设置里再往上调，但不会被旧值卡在不可读状态。
+    surfaceAlpha: ((json['surfaceAlpha'] as num?)?.toDouble() ?? 0.72).clamp(0.5, 1),
     backgroundOpacity: (json['backgroundOpacity'] as num?)?.toDouble() ?? 1,
     backgroundPath: json['backgroundPath'] as String?,
   );
