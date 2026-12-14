@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,6 +8,9 @@ import 'package:Aisupass/features/chat/domain/models/chat_tool.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/escalation_query_tools.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/tool_helpers.dart';
 import 'package:Aisupass/features/chat/presentation/widgets/chat/tools/tool_schema.dart';
+import 'package:Aisupass/features/escalation/data/datasources/escalation_query_datasource.dart';
+import 'package:Aisupass/features/escalation/data/datasources/shark_moto_action_datasource.dart';
+import 'package:Aisupass/features/escalation/data/datasources/shark_moto_channel.dart';
 import 'package:Aisupass/features/escalation/data/datasources/uhid_root_action_datasource.dart';
 import 'package:Aisupass/features/escalation/data/datasources/vivo_wired_action_datasource.dart';
 import 'package:Aisupass/features/escalation/data/datasources/vivo_wired_channel.dart';
@@ -17,6 +21,7 @@ import 'package:Aisupass/features/escalation/domain/models/root_manager.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_action_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_query_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/uhid_root_provider.dart';
+import 'package:Aisupass/features/escalation/presentation/providers/shark_moto_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/vivo_wired_provider.dart';
 
 /// 手动提权执行类工具：载荷执行、root 移交、管理器选择。
@@ -263,25 +268,109 @@ List<ChatToolDefinition> escalationActionTools(Ref ref) => <ChatToolDefinition>[
     description:
         'Report whether the Shark-Moto route can run on this device. That route '
         'loads a prebuilt KernelSU kernel module, so it is limited to the kernel '
-        'series the bundled module was built for. Returns the kernel series, '
-        'whether the module supports it, and the module checksum. It does not '
-        'run anything.',
+        'series the bundled module was built for. Returns the supported kernel '
+        'series, available runners, cached profile release and current release. '
+        'It does not run anything.',
     parameters: noArgsSchema,
     execute: (Map<String, dynamic> arguments) async {
-      final DeviceIdentity device = await ref.read(
+      final SharkMotoStatus status = await ref.read(
+        sharkMotoStatusProvider.future,
+      );
+      return jsonEncode(status.toJson());
+    },
+  ),
+  ChatToolDefinition(
+    name: 'escalation_run_shark_moto',
+    description:
+        'Run the Shark-Moto escalation: derive a kernel profile from the given '
+        'boot.img, load the bundled KernelSU module and hand root over to the '
+        'manager. Requires explicit user confirmation. If bootPath is omitted, '
+        'prompt the user to pick a boot.img first.',
+    parameters: objectSchema(
+      properties: <String, dynamic>{
+        'bootPath': stringProperty(
+          description:
+              'Path to the device boot.img. Ask the user to pick one if omitted.',
+        ),
+        'managerPackage': stringProperty(
+          description:
+              'Root manager that takes over. Defaults to the currently '
+              'selected manager.',
+        ),
+      },
+    ),
+    execute: (Map<String, dynamic> arguments) async {
+      final String bootPath = stringArg(arguments, 'bootPath');
+      if (bootPath.isEmpty) {
+        return jsonEncode(<String, Object?>{
+          'kind': 'bootPathRequired',
+          'reason': 'Ask the user to pick a boot.img before running Shark-Moto.',
+        });
+      }
+
+      final SharkMotoActionDatasource sharkDatasource = ref.read(
+        sharkMotoActionDatasourceProvider,
+      );
+      final EscalationQueryDatasource queryDatasource = ref.read(
+        escalationQueryDatasourceProvider,
+      );
+      final Future<DeviceIdentity> deviceFuture = ref.read(
         currentDeviceIdentityProvider.future,
       );
+
+      final String requested = stringArg(arguments, 'managerPackage');
+      final RootManager? manager = await resolveRootManager(ref, requested);
+      if (manager == null) {
+        return jsonEncode(<String, Object?>{
+          'kind': 'managerMissing',
+          'reason': requested.isEmpty
+              ? 'no installed root manager'
+              : 'manager not installed: $requested',
+        });
+      }
+      final DeviceIdentity device = await deviceFuture;
+
+      String ksudPath = '';
+      try {
+        ksudPath = await queryDatasource.resolveKsudPath(
+          manager.packageName,
+        );
+      } catch (_) {
+        // 管理器可能改了名或没自带 ksud，空串让原生走自己的兜底扫寻。
+      }
+
+      final File boot = File(bootPath);
+      if (!boot.existsSync() || boot.lengthSync() == 0) {
+        return jsonEncode(<String, Object?>{
+          'kind': 'bootInvalid',
+          'reason': 'boot.img not found or empty: $bootPath',
+        });
+      }
+
+      final SharkMotoProfileResult derived = await sharkDatasource
+          .buildProfileFromBoot(boot);
+      if (!derived.success) {
+        return jsonEncode(<String, Object?>{
+          'kind': 'profileFailed',
+          'code': derived.code ?? '',
+          'message': derived.message ?? '',
+        });
+      }
+
+      final SharkMotoOutcome outcome = await ref.read(
+        runSharkMotoProvider(
+          managerPackage: manager.packageName,
+          ksudPath: ksudPath,
+          kernelRelease: device.kernelRelease,
+          profile: derived.profile!.kernelRelease,
+        ).future,
+      );
       return jsonEncode(<String, Object?>{
+        'success': outcome.success,
+        'exitCode': outcome.exitCode,
+        'output': outcome.output,
+        'error': outcome.error,
         'kernelRelease': device.kernelRelease,
-        'kernelSeries': device.kernelSeries,
-        'supportedSeries': <String>['6.1'],
-        'supported': device.kernelSeries == '6.1',
-        'moduleSha256':
-            '27d45be86a68e03aa9d8e103fe229c66245f5c3ddccd236e52272131ad156f0e',
-        'available': false,
-        'note':
-            'The module is bundled but the boot.img profile derivation and the '
-            'load step are not wired into this build yet.',
       });
     },
   ),

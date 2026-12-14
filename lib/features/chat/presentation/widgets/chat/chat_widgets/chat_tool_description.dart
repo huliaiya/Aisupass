@@ -37,6 +37,10 @@ String localizedChatToolDescription(AppLocalizations l10n, String name) {
     'escalation_handoff_root' => l10n.chatToolDesc_escalation_handoff_root,
     'escalation_select_root_manager' =>
       l10n.chatToolDesc_escalation_select_root_manager,
+    'escalation_shark_moto_status' =>
+      l10n.chatToolDesc_escalation_shark_moto_status,
+    'escalation_run_shark_moto' =>
+      l10n.chatToolDesc_escalation_run_shark_moto,
     'ghost_key_preflight' => l10n.chatToolDesc_ghost_key_preflight,
     'ghost_key_get_run_defaults' =>
       l10n.chatToolDesc_ghost_key_get_run_defaults,

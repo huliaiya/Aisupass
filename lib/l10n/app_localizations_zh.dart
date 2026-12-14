@@ -3701,6 +3701,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '读取 Shark-Moto 路线在本机的可用性（内核系列是否匹配内置模块）';
 
   @override
+  String get chatToolDesc_escalation_run_shark_moto =>
+      '执行 Shark-Moto 提权（从 boot.img 推导内核 profile、加载内置模块、移交给管理器）';
+
+  @override
   String get chatToolDesc_escalation_list_wired_devices =>
       '列出 USB 直连的 ADB 目标设备（vivo / iQOO 有线模式）';
 

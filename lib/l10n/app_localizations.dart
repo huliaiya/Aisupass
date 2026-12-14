@@ -6854,6 +6854,12 @@ abstract class AppLocalizations {
   /// **'读取 Shark-Moto 路线在本机的可用性（内核系列是否匹配内置模块）'**
   String get chatToolDesc_escalation_shark_moto_status;
 
+  /// 工具描述-escalation_run_shark_moto
+  ///
+  /// In zh, this message translates to:
+  /// **'执行 Shark-Moto 提权（从 boot.img 推导内核 profile、加载内置模块、移交给管理器）'**
+  String get chatToolDesc_escalation_run_shark_moto;
+
   /// 工具描述-chatToolDesc_escalation_list_wired_devices
   ///
   /// In zh, this message translates to:

@@ -4681,6 +4681,10 @@
   "@chatToolDesc_escalation_shark_moto_status": {
     "description": "工具描述-escalation_shark_moto_status"
   },
+  "chatToolDesc_escalation_run_shark_moto": "执行 Shark-Moto 提权（从 boot.img 推导内核 profile、加载内置模块、移交给管理器）",
+  "@chatToolDesc_escalation_run_shark_moto": {
+    "description": "工具描述-escalation_run_shark_moto"
+  },
   "chatToolDesc_escalation_list_wired_devices": "列出 USB 直连的 ADB 目标设备（vivo / iQOO 有线模式）",
   "@chatToolDesc_escalation_list_wired_devices": {
     "description": "工具描述-chatToolDesc_escalation_list_wired_devices"

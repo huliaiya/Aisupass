@@ -29,7 +29,7 @@ enum EscalationMode {
     EscalationMode.ghostKey => true,
     EscalationMode.vivoWired => true,
     EscalationMode.uhidRoot => true,
-    EscalationMode.sharkMoto => false,
+    EscalationMode.sharkMoto => true,
   };
 
   /// 需要的最低 API 等级。
