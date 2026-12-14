@@ -4000,6 +4000,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get escalationVivoWiredFailed => 'vivo / iQOO wired escalation failed';
 
   @override
+  String get escalationVivoWiredNoDevice =>
+      'No vivo/iQOO device connected over USB. Connect the target with a data cable, enable USB debugging and authorize this computer, then retry.';
+
+  @override
+  String get escalationUhidRootProfileUnavailable =>
+      'No UHIDRoot profile matches this kernel (a profile must match uname -r exactly). This route is unavailable on this kernel.';
+
+  @override
+  String get escalationSharkMotoKallsymsUnreadable =>
+      'Failed to parse kernel symbols from boot.img. Make sure you picked the current system\'s boot.img (not init_boot or an arbitrary file), and that the kernel hasn\'t had its symbol table stripped.';
+
+  @override
   String get escalationSharkMotoTitle => 'Shark-Moto escalation';
 
   @override

@@ -62,12 +62,16 @@ internal class SharkMotoBridge(
             result.error("badArgs", "boot image not found: $bootPath", null)
             return
         }
+        val kernel = BootImage.extractKernel(boot.readBytes()).getOrElse { error ->
+            result.error("kallsymsUnreadable", error.message ?: error.javaClass.simpleName, null)
+            return
+        }
         // 版本号取 ro.build.display.id，拿不到时退回 Build.DISPLAY：两者都是设置页显示的串。
         val buildString = systemProperty("ro.build.display.id")
             .takeIf { it.isNotBlank() }
             ?: Build.DISPLAY.orEmpty()
         val built = SharkMotoProfileBuilder.build(
-            boot.readBytes(),
+            kernel.bytes,
             Build.MANUFACTURER.orEmpty(),
             Build.MODEL.orEmpty(),
             buildString,

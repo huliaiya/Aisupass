@@ -16,6 +16,7 @@ import 'package:Aisupass/features/escalation/presentation/providers/uhid_root_pr
 import 'package:Aisupass/features/escalation/presentation/providers/vivo_wired_provider.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -108,8 +109,12 @@ class _EscalationRunDialog extends HookConsumerWidget {
                 .buildProfileFromBoot(boot);
             if (!context.mounted) return;
             if (!derived.success) {
+              final String detail = _platformDetail(
+                derived.code,
+                derived.message,
+              );
               message.value = l10n.escalationSharkMotoProfileFailed(
-                derived.message ?? derived.code ?? '',
+                _sharkMotoReason(l10n, detail),
               );
               phase.value = _Phase.failed;
               return;
@@ -145,7 +150,7 @@ class _EscalationRunDialog extends HookConsumerWidget {
             ].where((String part) => part.isNotEmpty).join('\n');
             message.value = outcome.success
                 ? l10n.escalationSharkMotoSucceeded
-                : l10n.escalationSharkMotoFailed;
+                : _sharkMotoReason(l10n, outcome.error);
             phase.value = outcome.success ? _Phase.success : _Phase.failed;
 
           default:
@@ -153,7 +158,7 @@ class _EscalationRunDialog extends HookConsumerWidget {
         }
       } catch (error) {
         if (!context.mounted) return;
-        message.value = '${_failedText(l10n, mode)}：$error';
+        message.value = _friendlyFailure(l10n, mode, error);
         phase.value = _Phase.failed;
       }
     }
@@ -310,3 +315,77 @@ String _failedText(AppLocalizations l10n, EscalationMode mode) => switch (mode) 
   EscalationMode.sharkMoto => l10n.escalationSharkMotoFailed,
   _ => l10n.escalationRunProgressTitle,
 };
+
+/// 把原生/provider 的错误码翻成人话；未知码只去掉 PlatformException 包装。
+String _friendlyFailure(
+  AppLocalizations l10n,
+  EscalationMode mode,
+  Object error,
+) {
+  final String detail = _errorDetail(error);
+  return switch (mode) {
+    EscalationMode.vivoWired =>
+      _vivoWiredReason(l10n, detail, fallback: _failedText(l10n, mode)),
+    EscalationMode.uhidRoot =>
+      _uhidRootReason(l10n, detail, fallback: _failedText(l10n, mode)),
+    EscalationMode.sharkMoto => _sharkMotoReason(l10n, detail),
+    _ => detail,
+  };
+}
+
+String _vivoWiredReason(
+  AppLocalizations l10n,
+  String detail, {
+  required String fallback,
+}) {
+  final String code = _errorCode(detail);
+  if (code == 'noDevice') return l10n.escalationVivoWiredNoDevice;
+  return detail.isEmpty ? fallback : detail;
+}
+
+String _uhidRootReason(
+  AppLocalizations l10n,
+  String detail, {
+  required String fallback,
+}) {
+  final String code = _errorCode(detail);
+  if (code == 'noProfile') return l10n.escalationUhidRootProfileUnavailable;
+  return detail.isEmpty ? fallback : detail;
+}
+
+String _sharkMotoReason(AppLocalizations l10n, String detail) {
+  final String code = _errorCode(detail);
+  if (code == 'kallsymsUnreadable' ||
+      detail.contains('kallsymsUnreadable') ||
+      detail.contains('kallsyms')) {
+    return l10n.escalationSharkMotoKallsymsUnreadable;
+  }
+  return detail.isEmpty ? l10n.escalationSharkMotoFailed : detail;
+}
+
+/// PlatformException 用类型判断先拆一次；字符串形态兜底按 Dart toString 结构解析。
+String _errorDetail(Object error) {
+  if (error is PlatformException) {
+    return _platformDetail(error.code, error.message);
+  }
+  final String text = error.toString();
+  final RegExpMatch? match = RegExp(
+    r'^PlatformException\(([^,]+),\s*(.*),\s*[^,)]*\)$',
+    dotAll: true,
+  ).firstMatch(text.trim());
+  if (match == null) return text;
+  return _platformDetail(match.group(1)?.trim(), match.group(2));
+}
+
+String _platformDetail(String? code, Object? message) {
+  final String? msg = message == null ? null : '$message';
+  if (code == null || code.isEmpty) return msg ?? '';
+  if (msg == null || msg.isEmpty || msg == 'null') return code;
+  return '$code: $msg';
+}
+
+/// 错误码取冒号前的第一段，保留原生 message 里的标点和空格。
+String _errorCode(String detail) {
+  final int colon = detail.indexOf(':');
+  return (colon < 0 ? detail : detail.substring(0, colon)).trim();
+}

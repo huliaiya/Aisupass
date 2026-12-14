@@ -6896,6 +6896,24 @@ abstract class AppLocalizations {
   /// **'vivo / iQOO 有线提权失败'**
   String get escalationVivoWiredFailed;
 
+  /// 没有 USB 连接的 vivo/iQOO 设备时的提示
+  ///
+  /// In zh, this message translates to:
+  /// **'没有检测到通过 USB 连接的 vivo/iQOO 设备。请用数据线连接目标机、开启 USB 调试并授权本机后重试。'**
+  String get escalationVivoWiredNoDevice;
+
+  /// 内核没有匹配 UHIDRoot profile 时的提示
+  ///
+  /// In zh, this message translates to:
+  /// **'当前内核没有匹配的 UHIDRoot profile（profile 必须精确匹配 uname -r）。这条路线在此内核上不可用。'**
+  String get escalationUhidRootProfileUnavailable;
+
+  /// Shark-Moto 解析内核符号表失败时的提示
+  ///
+  /// In zh, this message translates to:
+  /// **'从 boot.img 解析内核符号失败。请确认选的是当前系统的 boot.img（不是 init_boot / 不是任意文件），且内核未被裁剪掉符号表。'**
+  String get escalationSharkMotoKallsymsUnreadable;
+
   /// Shark-Moto 提权确认标题
   ///
   /// In zh, this message translates to:

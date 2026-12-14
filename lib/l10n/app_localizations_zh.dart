@@ -3723,6 +3723,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get escalationVivoWiredFailed => 'vivo / iQOO 有线提权失败';
 
   @override
+  String get escalationVivoWiredNoDevice =>
+      '没有检测到通过 USB 连接的 vivo/iQOO 设备。请用数据线连接目标机、开启 USB 调试并授权本机后重试。';
+
+  @override
+  String get escalationUhidRootProfileUnavailable =>
+      '当前内核没有匹配的 UHIDRoot profile（profile 必须精确匹配 uname -r）。这条路线在此内核上不可用。';
+
+  @override
+  String get escalationSharkMotoKallsymsUnreadable =>
+      '从 boot.img 解析内核符号失败。请确认选的是当前系统的 boot.img（不是 init_boot / 不是任意文件），且内核未被裁剪掉符号表。';
+
+  @override
   String get escalationSharkMotoTitle => 'Shark-Moto 提权';
 
   @override
