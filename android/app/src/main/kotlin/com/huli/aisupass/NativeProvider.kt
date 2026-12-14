@@ -28,6 +28,7 @@ import com.huli.aisupass.core.bridge.system_status_native.SystemStatusNative
 import com.huli.aisupass.core.bridge.system_status_native.SystemStatusNativeImpl
 import com.huli.aisupass.vivowired.VivoWiredBridge
 import com.huli.aisupass.sharkmoto.SharkMotoBridge
+import com.huli.aisupass.chatkeepalive.ChatKeepAliveBridge
 
 /**
  * 原生桥接统一注册入口。
@@ -50,6 +51,7 @@ object NativeProvider {
     private var runLogImpl: Cve98260RunLogNativeImpl? = null
     private var vivoWiredImpl: VivoWiredBridge? = null
     private var sharkMotoImpl: SharkMotoBridge? = null
+    private var chatKeepAliveImpl: ChatKeepAliveBridge? = null
 
     fun registerAll(context: Context, messenger: BinaryMessenger) {
         // 无状态，不持有 Context；读 WebView 的 Cookie 用。
@@ -120,6 +122,10 @@ object NativeProvider {
         sharkMotoImpl?.dispose()
         val sharkImpl = SharkMotoBridge(context.applicationContext, messenger)
         sharkMotoImpl = sharkImpl
+
+        chatKeepAliveImpl?.dispose()
+        val keepAliveImpl = ChatKeepAliveBridge(context.applicationContext, messenger)
+        chatKeepAliveImpl = keepAliveImpl
     }
 
     fun dispose() {
@@ -149,5 +155,7 @@ object NativeProvider {
         vivoWiredImpl = null
         sharkMotoImpl?.dispose()
         sharkMotoImpl = null
+        chatKeepAliveImpl?.dispose()
+        chatKeepAliveImpl = null
     }
 }

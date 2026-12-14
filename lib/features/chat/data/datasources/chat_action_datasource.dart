@@ -7,6 +7,7 @@ import 'package:Aisupass/features/ai/data/datasources/ai_model_query_datasource.
 import 'package:Aisupass/features/ai/data/models/ai_config_dto.dart';
 import 'package:Aisupass/features/ai/domain/enums/ai_api_type.dart';
 import 'package:Aisupass/features/chat/data/datasources/chat_attachment_store.dart';
+import 'package:Aisupass/features/chat/data/datasources/chat_keepalive_channel.dart';
 import 'package:Aisupass/features/chat/domain/constants/chat_system_prompt.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_thinking_level.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_tool_status.dart';
@@ -24,7 +25,7 @@ import 'package:dio/dio.dart';
 /// 失败不抛异常，而是以 [ChatStreamFailed] 结束，附带原始返回，
 /// 便于在对话流里直接展示真实报错。
 class ChatActionDatasource {
-  ChatActionDatasource({Dio? dio})
+  ChatActionDatasource({Dio? dio, ChatKeepaliveChannel? keepaliveChannel})
     : _dio =
           dio ??
           Dio(
@@ -34,9 +35,14 @@ class ChatActionDatasource {
               receiveTimeout: const Duration(minutes: 5),
               sendTimeout: const Duration(seconds: 20),
             ),
-          );
+          ),
+      _keepaliveChannel = keepaliveChannel ?? const ChatKeepaliveChannel();
 
   final Dio _dio;
+  final ChatKeepaliveChannel _keepaliveChannel;
+
+  /// 连接阶段最多额外重试 2 次，退避 1s / 2s。
+  static const int _maxConnectRetries = 2;
 
   /// 失败时展示的原始流内容上限，避免超长回复撑爆界面。
   static const int _maxRawLength = 8000;
@@ -54,6 +60,8 @@ class ChatActionDatasource {
     ChatThinkingLevel thinking = ChatThinkingLevel.off,
   }) async* {
     final _ResponseLog responseLog = _ResponseLog(_debugEnabled);
+    // 保活失败只是少了前台服务兜底，对话照常进行，所以这里不检查 acquire 结果。
+    await _keepaliveChannel.acquire();
     try {
       yield* _streamChat(
         config: config,
@@ -63,7 +71,9 @@ class ChatActionDatasource {
         responseLog: responseLog,
       );
     } finally {
-      // 正常结束、异常退出、消费端取消都会走到这里，保证日志不丢。
+      // async* 的 finally 在正常结束、异常和消费端取消时都会执行，
+      // 因此 acquire/release 必定成对；await 保证取消时 release 真正发出。
+      await _keepaliveChannel.release();
       responseLog.flush();
     }
   }
@@ -96,28 +106,17 @@ class ChatActionDatasource {
     );
     _logRequest(requestBody, config: config, url: url);
 
-    final Response<ResponseBody> response;
-    try {
-      response = await _dio.post<ResponseBody>(
-        url,
-        data: requestBody,
-        options: Options(
-          headers: _streamHeaders(config),
-          responseType: ResponseType.stream,
-          // 状态码自己判断，避免 4xx/5xx 时拿不到正文。
-          validateStatus: (int? status) => status != null,
-        ),
-      );
-    } on DioException catch (error) {
-      yield _track(
-        responseLog,
-        ChatStreamFailed(
-          message: error.message ?? error.type.name,
-          statusCode: error.response?.statusCode,
-        ),
-      );
+    final Object postResult = await _postWithRetry(
+      url: url,
+      requestBody: requestBody,
+      config: config,
+    );
+    if (postResult is _ChatPostFailure) {
+      yield _track(responseLog, postResult.event);
       return;
     }
+    final Response<ResponseBody> response =
+        postResult as Response<ResponseBody>;
 
     final ResponseBody body = response.data!;
     final int? status = response.statusCode;
@@ -216,6 +215,18 @@ class ChatActionDatasource {
         ),
       );
       return;
+    } on DioException catch (error) {
+      // 内容已开始下发后断线不能自动重发：重发会从第一个字开始，界面已经
+      // 拼好的半截回答会整段重复，所以只提示用户手动重试。
+      yield _track(
+        responseLog,
+        ChatStreamFailed(
+          message: '网络中断，请手动重试',
+          rawBody: _pretty(rawSse.toString()),
+          statusCode: error.response?.statusCode ?? status,
+        ),
+      );
+      return;
     }
 
     // 整段 JSON 兜底：只取正文，不解析工具调用。
@@ -272,6 +283,61 @@ class ChatActionDatasource {
 
     yield _track(responseLog, ChatStreamFinished(finishReason: finishReason));
   }
+
+  /// 连接阶段的网络错误重试：只在服务端还没吐出任何字节时自动重发。
+  ///
+  /// 一旦开始接收 SSE 就不能重发——HTTP 流无法续传，重发会让已经下发的
+  /// 半截回答整段重复。因此这里只覆盖 POST 建连阶段；4xx/5xx 是明确的
+  /// 业务/服务端错误，重发没有意义，也不重试。
+  Future<Object> _postWithRetry({
+    required String url,
+    required Map<String, dynamic> requestBody,
+    required AiConfigDto config,
+  }) async {
+    DioException? lastError;
+    for (int attempt = 0; attempt <= _maxConnectRetries; attempt++) {
+      if (attempt > 0) {
+        // 指数退避：1s、2s。网关抖动通常不会立刻恢复。
+        await Future<void>.delayed(Duration(seconds: 1 << (attempt - 1)));
+      }
+      try {
+        return await _dio.post<ResponseBody>(
+          url,
+          data: requestBody,
+          options: Options(
+            headers: _streamHeaders(config),
+            responseType: ResponseType.stream,
+            // 状态码自己判断，避免 4xx/5xx 时拿不到正文。
+            validateStatus: (int? status) => status != null,
+          ),
+        );
+      } on DioException catch (error) {
+        if (!_isRetryableNetworkError(error) || attempt == _maxConnectRetries) {
+          return _ChatPostFailure(
+            ChatStreamFailed(
+              message: error.message ?? error.type.name,
+              statusCode: error.response?.statusCode,
+            ),
+          );
+        }
+        lastError = error;
+      }
+    }
+    // 循环必然在上面返回，这里只是给分析器一个兜底。
+    return _ChatPostFailure(
+      ChatStreamFailed(message: lastError?.message ?? 'Request failed'),
+    );
+  }
+
+  /// 仅网络类错误可重试；HTTP 4xx/5xx（badResponse）与 cancel 都不在列。
+  bool _isRetryableNetworkError(DioException error) => switch (error.type) {
+    DioExceptionType.connectionTimeout ||
+    DioExceptionType.sendTimeout ||
+    DioExceptionType.receiveTimeout ||
+    DioExceptionType.connectionError ||
+    DioExceptionType.unknown => true,
+    _ => false,
+  };
 
   /// 空回复的提示文案：一句话说清接下来该做什么，细节交给「原始响应」。
   ///
@@ -503,8 +569,7 @@ class ChatActionDatasource {
     // Anthropic 要求 budget_tokens 至少 1024 且必须小于 max_tokens；
     // 装不下就退回一半，避免直接 400。
     final int? anthropicBudget = thinking.budgetTokens;
-    final int? anthropicThinkingBudget =
-        anthropicBudget == null
+    final int? anthropicThinkingBudget = anthropicBudget == null
         ? null
         : (anthropicBudget < anthropicMaxTokens
               ? anthropicBudget
@@ -1173,6 +1238,13 @@ class ChatActionDatasource {
     'Accept-Encoding': 'identity',
     ..._headers(config),
   };
+}
+
+/// POST 建连失败的载体：把失败事件从重试方法里带回主流。
+class _ChatPostFailure {
+  const _ChatPostFailure(this.event);
+
+  final ChatStreamFailed event;
 }
 
 /// 本轮响应的日志累积器：文本、思考过程、工具调用、用量与失败原因。

@@ -13,6 +13,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- 开机执行期间按住 CPU，避免跑到一半被系统休眠打断 -->
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <!-- AI 对话切后台保活：前台服务需要 FOREGROUND_SERVICE，
+         Android 14+ 还必须按类型声明 dataSync 专用权限，否则启动即崩。 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
     <!-- vivo / iQOO 有线模式：通过 USB 端点直连目标设备的 ADB 接口。
          `required=false`：不是所有用户都有这条线，不声明成必需项，
          否则不支持 USB host 的设备装不上这个 App。 -->
@@ -70,6 +74,12 @@
                 <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED"/>
             </intent-filter>
         </receiver>
+        <!-- AI 对话保活前台服务：exported=false 只允许本应用启动；
+             dataSync 类型匹配「后台持续网络请求」这个用途。 -->
+        <service
+            android:name=".chatkeepalive.AiChatKeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
