@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:Aisupass/common/widgets/app_background.dart';
 import 'package:Aisupass/common/widgets/app_bootstrap.dart';
 import 'package:Aisupass/core/providers/channel_exec_provider.dart';
@@ -15,6 +17,17 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Flutter 框架层的错误默认会红色屏，但框架之外的异常仍可能直接带崩进程；
+  // 两个钩子把「静默闪退」变成可诊断日志，且都只记录、不改变原有错误展示。
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    debugPrint('FlutterError: ${details.exceptionAsString()}\n${details.stack}');
+  };
+  // 返回 true 表示异常已被处理，避免再抛到 zone 顶层导致进程退出。
+  PlatformDispatcher.instance.onError = (error, stack) {
+    debugPrint('Uncaught (platform): $error\n$stack');
+    return true;
+  };
   // 系统栏必须透明：背景层铺到屏幕最底，不透明的手势条底色会在底部切出
   // 一条跟背景对不上的亮边。
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);

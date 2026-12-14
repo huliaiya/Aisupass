@@ -127,14 +127,17 @@ class AdbShellNativeImpl(private val context: Context) : AdbShellNative {
 
     override fun connection(callback: (Result<ShellConnection>) -> Unit) {
         executor.execute {
-            val connected = adb.status() == ShellStatus.READY
-            val result = ShellConnection(
-                connected = connected,
-                uid = if (connected) adb.uid else UNKNOWN_UID,
-                // 纯查询：只读配对历史快照，不写、不重连。
-                everConnected = connectionManager.pairingHistory.everConnected,
-            )
-            mainHandler.post { callback(Result.success(result)) }
+            // status / uid / 配对历史读取在通道异常时可能抛，兜住后回失败，不能让调用方挂住。
+            val result = runCatching {
+                val connected = adb.status() == ShellStatus.READY
+                ShellConnection(
+                    connected = connected,
+                    uid = if (connected) adb.uid else UNKNOWN_UID,
+                    // 纯查询：只读配对历史快照，不写、不重连。
+                    everConnected = connectionManager.pairingHistory.everConnected,
+                )
+            }
+            mainHandler.post { callback(result) }
         }
     }
 
@@ -234,10 +237,17 @@ class AdbShellNativeImpl(private val context: Context) : AdbShellNative {
         // 否则连 connection 这种只读调用也会被一起堵住。
         Thread(
             {
-                when (job.mode) {
-                    PairingMode.NOTIFICATION -> runNotificationPairing(job)
-                    PairingMode.CARD -> runCardPairing(job)
-                    PairingMode.MANUAL -> runPairing(job)
+                // 三个 run* 内部各有 try，但入口处的通知 / 发现调用在 try 之外；
+                // 统一在最外层再兜一层，任何 Throwable 都必须让会话收尾，否则 Dart 会一直轮询。
+                try {
+                    when (job.mode) {
+                        PairingMode.NOTIFICATION -> runNotificationPairing(job)
+                        PairingMode.CARD -> runCardPairing(job)
+                        PairingMode.MANUAL -> runPairing(job)
+                    }
+                } catch (t: Throwable) {
+                    Log.e(TAG, "pairing thread threw", t)
+                    job.session.fail(PairingReasons.HOST_PAIRING_FAILED, t.javaClass.simpleName)
                 }
             },
             PAIRING_THREAD_NAME,
@@ -272,32 +282,38 @@ class AdbShellNativeImpl(private val context: Context) : AdbShellNative {
 
     override fun pollPairing(sessionId: String, callback: (Result<PairingSnapshot>) -> Unit) {
         executor.execute {
-            val job = synchronized(pairingLock) { pairingSessions[sessionId] }
-            val snapshot = when {
-                job == null -> PairingSnapshot(
-                    sessionId = sessionId,
-                    stage = PairingStage.DONE,
-                    reason = PairingReasons.HOST_PAIRING_FAILED,
-                    detail = "unknown session",
-                    finished = true,
-                )
-                // 重启判定必须早于超时：设备重启后配对线程随进程消失，会话停在
-                // 最后一条快照上，单调钟归零让 `timedOut` 永远不成立。
-                !job.session.finished && job.session.rebootedSinceStart -> {
-                    Log.w(TAG, "pollPairing: session $sessionId rebooted, forcing finish")
-                    job.session.fail(PairingReasons.DEVICE_REBOOTED, "device rebooted")
-                    job.session.snapshot()
+            // snapshot / fail 内部有锁，异常时也要回一个终态，避免 Dart 无限轮询。
+            val result = runCatching {
+                val job = synchronized(pairingLock) { pairingSessions[sessionId] }
+                val snapshot = when {
+                    job == null -> PairingSnapshot(
+                        sessionId = sessionId,
+                        stage = PairingStage.DONE,
+                        reason = PairingReasons.HOST_PAIRING_FAILED,
+                        detail = "unknown session",
+                        finished = true,
+                    )
+                    // 重启判定必须早于超时：设备重启后配对线程随进程消失，会话停在
+                    // 最后一条快照上，单调钟归零让 `timedOut` 永远不成立。
+                    !job.session.finished && job.session.rebootedSinceStart -> {
+                        Log.w(TAG, "pollPairing: session $sessionId rebooted, forcing finish")
+                        job.session.fail(PairingReasons.DEVICE_REBOOTED, "device rebooted")
+                        job.session.snapshot()
+                    }
+                    job.session.timedOut && !job.session.finished -> {
+                        // 配对线程可能还卡在 TLS 握手或 mDNS 发现里收不回来；
+                        // 这里先给上层一个终态，避免 Dart 无限轮询。
+                        Log.w(TAG, "pollPairing: session $sessionId timed out, forcing finish")
+                        job.session.fail(PairingReasons.PAIRING_TIMEOUT, "timed out")
+                        job.session.snapshot()
+                    }
+                    else -> job.session.snapshot()
                 }
-                job.session.timedOut && !job.session.finished -> {
-                    // 配对线程可能还卡在 TLS 握手或 mDNS 发现里收不回来；
-                    // 这里先给上层一个终态，避免 Dart 无限轮询。
-                    Log.w(TAG, "pollPairing: session $sessionId timed out, forcing finish")
-                    job.session.fail(PairingReasons.PAIRING_TIMEOUT, "timed out")
-                    job.session.snapshot()
-                }
-                else -> job.session.snapshot()
+                Result.success(snapshot)
+            }.getOrElse {
+                Result.failure(it)
             }
-            mainHandler.post { callback(Result.success(snapshot)) }
+            mainHandler.post { callback(result) }
         }
     }
 
@@ -390,28 +406,34 @@ class AdbShellNativeImpl(private val context: Context) : AdbShellNative {
 
     override fun pollExec(sessionId: String, callback: (Result<ExecChunk>) -> Unit) {
         pollExecutor.execute {
-            val job = synchronized(execLock) { execSessions[sessionId] }
-            val chunk = if (job == null) {
-                // 会话不存在：要么本来就传错，要么上一次已经拿到 finished 被回收了。
-                // 统一回一个终态，避免上层陷入「永远轮询一个死会话」。
-                ExecChunk(
-                    sessionId = sessionId,
-                    stdout = "",
-                    stderr = UNKNOWN_SESSION,
-                    finished = true,
-                    exitCode = EXIT_NOT_STARTED.toLong(),
-                    timedOut = false,
-                    durationMs = 0L,
-                    droppedBytes = 0L,
-                    failure = UNKNOWN_SESSION,
-                )
-            } else {
-                val snapshot = job.poll()
-                // finished 之后再无人取增量，就地回收，免得表里攒一堆空壳。
-                if (snapshot.finished) synchronized(execLock) { execSessions.remove(sessionId) }
-                snapshot.toPayload()
+            // job.poll() 读缓冲与解码，异常时也要回终态，避免 Dart 永久轮询这条会话。
+            val result = runCatching {
+                val job = synchronized(execLock) { execSessions[sessionId] }
+                val chunk = if (job == null) {
+                    // 会话不存在：要么本来就传错，要么上一次已经拿到 finished 被回收了。
+                    // 统一回一个终态，避免上层陷入「永远轮询一个死会话」。
+                    ExecChunk(
+                        sessionId = sessionId,
+                        stdout = "",
+                        stderr = UNKNOWN_SESSION,
+                        finished = true,
+                        exitCode = EXIT_NOT_STARTED.toLong(),
+                        timedOut = false,
+                        durationMs = 0L,
+                        droppedBytes = 0L,
+                        failure = UNKNOWN_SESSION,
+                    )
+                } else {
+                    val snapshot = job.poll()
+                    // finished 之后再无人取增量，就地回收，免得表里攒一堆空壳。
+                    if (snapshot.finished) synchronized(execLock) { execSessions.remove(sessionId) }
+                    snapshot.toPayload()
+                }
+                Result.success(chunk)
+            }.getOrElse {
+                Result.failure(it)
             }
-            mainHandler.post { callback(Result.success(chunk)) }
+            mainHandler.post { callback(result) }
         }
     }
 

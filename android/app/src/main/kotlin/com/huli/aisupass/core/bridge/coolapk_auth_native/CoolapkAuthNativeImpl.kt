@@ -13,7 +13,9 @@ class CoolapkAuthNativeImpl : CoolapkAuthNative {
 
     override fun readCookie(urls: List<String>, callback: (Result<CoolapkCookie>) -> Unit) {
         mainHandler.post {
-            callback(Result.success(CoolapkCookie(cookie = readCookies(urls))))
+            // CookieManager 在 WebView 未初始化或已销毁时可能抛，兜住后回失败而非挂住通道。
+            val result = runCatching { CoolapkCookie(cookie = readCookies(urls)) }
+            callback(result)
         }
     }
 
@@ -21,8 +23,9 @@ class CoolapkAuthNativeImpl : CoolapkAuthNative {
         val manager = CookieManager.getInstance()
         // 回调可能在任意线程，统一回主线程。
         manager.removeAllCookies {
-            manager.flush()
-            mainHandler.post { callback(Result.success(Unit)) }
+            // flush 异常不该吞掉回调，否则 Dart 侧永远等不到 clearCookie 的应答。
+            val result = runCatching { manager.flush() }
+            mainHandler.post { callback(result) }
         }
     }
 

@@ -35,17 +35,19 @@ class SystemStatusNativeImpl(private val context: Context) : SystemStatusNative 
 
     override fun isRoot(callback: (Result<Boolean>) -> Unit) {
         executor.execute {
-            val rooted = detectRoot()
+            // detectRoot 内部已吞异常，这里再兜一层，确保后台线程绝不带着未捕获异常退出。
+            val result = runCatching { detectRoot() }
             // Pigeon 的回调回到主线程执行，避免跨线程回调 Channel。
-            mainHandler.post { callback(Result.success(rooted)) }
+            mainHandler.post { callback(result) }
         }
     }
 
     override fun isAdbEnabled(callback: (Result<AdbStatus>) -> Unit) {
         // 查询 sticky 广播虽快，但与 ROOT 检测共用后台线程，保持一致的取值时机。
         executor.execute {
-            val status = readAdbStatus()
-            mainHandler.post { callback(Result.success(status)) }
+            // Settings.Global 读取在受限 ROM 上可能抛 SecurityException，兜住后按失败回传。
+            val result = runCatching { readAdbStatus() }
+            mainHandler.post { callback(result) }
         }
     }
 

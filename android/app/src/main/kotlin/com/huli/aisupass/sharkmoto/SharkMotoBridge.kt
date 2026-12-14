@@ -39,11 +39,22 @@ internal class SharkMotoBridge(
                 // boot 解包 + kallsyms 解析是重 CPU/IO，留在平台线程会直接 ANR。
                 "buildProfile" -> executor.execute { buildProfile(call, result) }
                 "run" -> executor.execute { run(call, result) }
-                "status" -> executor.execute { post { result.success(status()) } }
+                // status() 读命令与缓存文件，异常时必须回调，否则 Dart 侧永久 await。
+                "status" -> executor.execute {
+                    val outcome = runCatching { status() }
+                        .getOrElse { mapOf(
+                            "supported" to true,
+                            "runners" to emptyList<String>(),
+                            "cachedRelease" to "",
+                            "currentRelease" to "",
+                            "releaseMatched" to false,
+                        ) }
+                    post { result.success(outcome) }
+                }
                 else -> post { result.notImplemented() }
             }
         } catch (error: Throwable) {
-            post { result.error("sharkMoto", error.message ?: error.javaClass.simpleName, null) }
+            postCatching { result.error("sharkMoto", error.message ?: error.javaClass.simpleName, null) }
         }
     }
 

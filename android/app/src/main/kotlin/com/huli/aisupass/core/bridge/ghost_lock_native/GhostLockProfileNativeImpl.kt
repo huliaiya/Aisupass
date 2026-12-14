@@ -59,33 +59,36 @@ class GhostLockProfileNativeImpl(context: Context) : GhostLockProfileNative {
         callback: (Result<GhostLockProbeResult>) -> Unit,
     ) {
         worker.execute {
-            val outcome = importer.probe(
-                input,
-                insecure,
-                xblPath,
-                uefiPath,
-                vendorBootPath,
-                phys,
-                kallsymsPath,
-                iomemPath,
-                route,
-                allowMissing,
-                noDisasm,
-            )
-            val probe = outcome.probe
-            val result = GhostLockProbeResult(
-                ok = probe != null,
-                release = probe?.release.orEmpty(),
-                conf = probe?.conf.orEmpty(),
-                warnings = probe?.warnings.orEmpty(),
-                bootPath = probe?.bootPath.orEmpty(),
-                reason = outcome.reason,
-                kernelPhysLoad = probe?.kernelPhysLoad.orEmpty(),
-                kernelPhysOffset = probe?.kernelPhysOffset.orEmpty(),
-                physSource = probe?.physSource.orEmpty(),
-                analysis = probe?.analysis ?: outcome.analysis,
-            )
-            mainHandler.post { callback(Result.success(result)) }
+            // probe 涉及下载 / 解包 / 反汇编，任何一步抛异常都要回传，不能让 worker 线程死掉。
+            val result = runCatching {
+                val outcome = importer.probe(
+                    input,
+                    insecure,
+                    xblPath,
+                    uefiPath,
+                    vendorBootPath,
+                    phys,
+                    kallsymsPath,
+                    iomemPath,
+                    route,
+                    allowMissing,
+                    noDisasm,
+                )
+                val probe = outcome.probe
+                GhostLockProbeResult(
+                    ok = probe != null,
+                    release = probe?.release.orEmpty(),
+                    conf = probe?.conf.orEmpty(),
+                    warnings = probe?.warnings.orEmpty(),
+                    bootPath = probe?.bootPath.orEmpty(),
+                    reason = outcome.reason,
+                    kernelPhysLoad = probe?.kernelPhysLoad.orEmpty(),
+                    kernelPhysOffset = probe?.kernelPhysOffset.orEmpty(),
+                    physSource = probe?.physSource.orEmpty(),
+                    analysis = probe?.analysis ?: outcome.analysis,
+                )
+            }
+            mainHandler.post { callback(result) }
         }
     }
 
@@ -105,15 +108,17 @@ class GhostLockProfileNativeImpl(context: Context) : GhostLockProfileNative {
         callback: (Result<GhostLockImportResult>) -> Unit,
     ) {
         worker.execute {
-            val outcome = importer.save(release, conf, overwrite)
-            val result = GhostLockImportResult(
-                ok = outcome.imported != null,
-                release = outcome.imported?.release.orEmpty(),
-                fileName = outcome.imported?.fileName.orEmpty(),
-                reason = outcome.reason,
-                requiresOverwrite = outcome.requiresOverwrite,
-            )
-            mainHandler.post { callback(Result.success(result)) }
+            val result = runCatching {
+                val outcome = importer.save(release, conf, overwrite)
+                GhostLockImportResult(
+                    ok = outcome.imported != null,
+                    release = outcome.imported?.release.orEmpty(),
+                    fileName = outcome.imported?.fileName.orEmpty(),
+                    reason = outcome.reason,
+                    requiresOverwrite = outcome.requiresOverwrite,
+                )
+            }
+            mainHandler.post { callback(result) }
         }
     }
 
@@ -124,15 +129,17 @@ class GhostLockProfileNativeImpl(context: Context) : GhostLockProfileNative {
         callback: (Result<GhostLockImportResult>) -> Unit,
     ) {
         worker.execute {
-            val outcome = importer.import(input, insecure, overwrite)
-            val result = GhostLockImportResult(
-                ok = outcome.imported != null,
-                release = outcome.imported?.release.orEmpty(),
-                fileName = outcome.imported?.fileName.orEmpty(),
-                reason = outcome.reason,
-                requiresOverwrite = outcome.requiresOverwrite,
-            )
-            mainHandler.post { callback(Result.success(result)) }
+            val result = runCatching {
+                val outcome = importer.import(input, insecure, overwrite)
+                GhostLockImportResult(
+                    ok = outcome.imported != null,
+                    release = outcome.imported?.release.orEmpty(),
+                    fileName = outcome.imported?.fileName.orEmpty(),
+                    reason = outcome.reason,
+                    requiresOverwrite = outcome.requiresOverwrite,
+                )
+            }
+            mainHandler.post { callback(result) }
         }
     }
 
@@ -140,16 +147,18 @@ class GhostLockProfileNativeImpl(context: Context) : GhostLockProfileNative {
         callback: (Result<List<GhostLockUserProfile>>) -> Unit,
     ) {
         worker.execute {
-            val profiles = store.list().map { item ->
-                GhostLockUserProfile(
-                    name = item.name,
-                    release = item.release.orEmpty(),
-                    sizeBytes = item.sizeBytes,
-                    importedAtMs = item.importedAt,
-                    parseError = item.parseError,
-                )
+            val result = runCatching {
+                store.list().map { item ->
+                    GhostLockUserProfile(
+                        name = item.name,
+                        release = item.release.orEmpty(),
+                        sizeBytes = item.sizeBytes,
+                        importedAtMs = item.importedAt,
+                        parseError = item.parseError,
+                    )
+                }
             }
-            mainHandler.post { callback(Result.success(profiles)) }
+            mainHandler.post { callback(result) }
         }
     }
 
@@ -166,9 +175,11 @@ class GhostLockProfileNativeImpl(context: Context) : GhostLockProfileNative {
     ) {
         worker.execute {
             // 用户导入优先；name 可传内置 release，未命中时回退内置表。
-            val text = store.rawText(name).orEmpty()
-                .ifEmpty { runCatching { controller.builtinRawText(name) }.getOrDefault("") }
-            mainHandler.post { callback(Result.success(text)) }
+            val result = runCatching {
+                store.rawText(name).orEmpty()
+                    .ifEmpty { runCatching { controller.builtinRawText(name) }.getOrDefault("") }
+            }
+            mainHandler.post { callback(result) }
         }
     }
 
@@ -177,9 +188,12 @@ class GhostLockProfileNativeImpl(context: Context) : GhostLockProfileNative {
         callback: (Result<Boolean>) -> Unit,
     ) {
         worker.execute {
-            val removed = store.delete(name)
-            if (removed) editStore.clearActiveUserProfileIf(name)
-            mainHandler.post { callback(Result.success(removed)) }
+            val result = runCatching {
+                val removed = store.delete(name)
+                if (removed) editStore.clearActiveUserProfileIf(name)
+                removed
+            }
+            mainHandler.post { callback(result) }
         }
     }
 
@@ -190,15 +204,17 @@ class GhostLockProfileNativeImpl(context: Context) : GhostLockProfileNative {
         callback: (Result<GhostLockImportResult>) -> Unit,
     ) {
         worker.execute {
-            val outcome = importer.importText(text, fileName, overwrite)
-            val result = GhostLockImportResult(
-                ok = outcome.imported != null,
-                release = outcome.imported?.release.orEmpty(),
-                fileName = outcome.imported?.fileName.orEmpty(),
-                reason = outcome.reason,
-                requiresOverwrite = outcome.requiresOverwrite,
-            )
-            mainHandler.post { callback(Result.success(result)) }
+            val result = runCatching {
+                val outcome = importer.importText(text, fileName, overwrite)
+                GhostLockImportResult(
+                    ok = outcome.imported != null,
+                    release = outcome.imported?.release.orEmpty(),
+                    fileName = outcome.imported?.fileName.orEmpty(),
+                    reason = outcome.reason,
+                    requiresOverwrite = outcome.requiresOverwrite,
+                )
+            }
+            mainHandler.post { callback(result) }
         }
     }
 
@@ -208,12 +224,15 @@ class GhostLockProfileNativeImpl(context: Context) : GhostLockProfileNative {
         callback: (Result<String>) -> Unit,
     ) {
         worker.execute {
-            val renamed = store.rename(name, newName).orEmpty()
-            // 「当前生效」若指向被改名的文档，跟着改名，否则选择会失效。
-            if (renamed.isNotEmpty() && editStore.activeUserProfile() == name) {
-                editStore.setActiveUserProfile(renamed)
+            val result = runCatching {
+                val renamed = store.rename(name, newName).orEmpty()
+                // 「当前生效」若指向被改名的文档，跟着改名，否则选择会失效。
+                if (renamed.isNotEmpty() && editStore.activeUserProfile() == name) {
+                    editStore.setActiveUserProfile(renamed)
+                }
+                renamed
             }
-            mainHandler.post { callback(Result.success(renamed)) }
+            mainHandler.post { callback(result) }
         }
     }
 
@@ -222,20 +241,22 @@ class GhostLockProfileNativeImpl(context: Context) : GhostLockProfileNative {
         callback: (Result<String>) -> Unit,
     ) {
         worker.execute {
-            val text = store.rawText(name).orEmpty()
-            val rendered = if (text.isBlank()) {
-                ""
-            } else {
-                runCatching {
-                    when (val value = HoconSupport.parseValue(text)) {
-                        is Map<*, *> -> HoconSupport.render(
-                            value.asValueMap() ?: return@runCatching text,
-                        )
-                        else -> text
-                    }
-                }.getOrDefault(text)
+            val result = runCatching {
+                val text = store.rawText(name).orEmpty()
+                if (text.isBlank()) {
+                    ""
+                } else {
+                    runCatching {
+                        when (val value = HoconSupport.parseValue(text)) {
+                            is Map<*, *> -> HoconSupport.render(
+                                value.asValueMap() ?: return@runCatching text,
+                            )
+                            else -> text
+                        }
+                    }.getOrDefault(text)
+                }
             }
-            mainHandler.post { callback(Result.success(rendered)) }
+            mainHandler.post { callback(result) }
         }
     }
 
@@ -244,41 +265,43 @@ class GhostLockProfileNativeImpl(context: Context) : GhostLockProfileNative {
         callback: (Result<GhostLockImportResult>) -> Unit,
     ) {
         worker.execute {
-            val text = store.rawText(name).orEmpty()
-            val result = if (text.isBlank()) {
-                GhostLockImportResult(
-                    ok = false,
-                    release = "",
-                    fileName = "",
-                    reason = "missing",
-                    requiresOverwrite = false,
-                )
-            } else {
-                runCatching {
-                    val entry = HoconSupport.parseValue(text).asValueMap()
-                        ?: error("not an object")
-                    LegacyProfileConverter.convertValue(entry)
-                    entry["schema_version"] = 1
-                    val fileName = "${name.substringBeforeLast('.')}-converted.conf"
-                    val stored = store.save(fileName, HoconSupport.render(entry))
-                    GhostLockImportResult(
-                        ok = stored,
-                        release = (entry["release"] as? String).orEmpty(),
-                        fileName = fileName.takeIf { stored }.orEmpty(),
-                        reason = if (stored) "" else "writeFailed",
-                        requiresOverwrite = false,
-                    )
-                }.getOrElse {
+            val result = runCatching {
+                val text = store.rawText(name).orEmpty()
+                if (text.isBlank()) {
                     GhostLockImportResult(
                         ok = false,
                         release = "",
                         fileName = "",
-                        reason = it.message ?: "convertFailed",
+                        reason = "missing",
                         requiresOverwrite = false,
                     )
+                } else {
+                    runCatching {
+                        val entry = HoconSupport.parseValue(text).asValueMap()
+                            ?: error("not an object")
+                        LegacyProfileConverter.convertValue(entry)
+                        entry["schema_version"] = 1
+                        val fileName = "${name.substringBeforeLast('.')}-converted.conf"
+                        val stored = store.save(fileName, HoconSupport.render(entry))
+                        GhostLockImportResult(
+                            ok = stored,
+                            release = (entry["release"] as? String).orEmpty(),
+                            fileName = fileName.takeIf { stored }.orEmpty(),
+                            reason = if (stored) "" else "writeFailed",
+                            requiresOverwrite = false,
+                        )
+                    }.getOrElse {
+                        GhostLockImportResult(
+                            ok = false,
+                            release = "",
+                            fileName = "",
+                            reason = it.message ?: "convertFailed",
+                            requiresOverwrite = false,
+                        )
+                    }
                 }
             }
-            mainHandler.post { callback(Result.success(result)) }
+            mainHandler.post { callback(result) }
         }
     }
 
@@ -296,14 +319,16 @@ class GhostLockProfileNativeImpl(context: Context) : GhostLockProfileNative {
 
     override fun listExtractedImages(callback: (Result<List<String>>) -> Unit) {
         worker.execute {
-            val dir = File(appContext.cacheDir, "ghostlock-payload")
-            val images = dir.listFiles()
-                .orEmpty()
-                .filter { it.isFile && it.length() > 0 }
-                .filter { it.extension.lowercase() in setOf("img", "bin") }
-                .sortedBy { it.name }
-                .map { it.absolutePath }
-            mainHandler.post { callback(Result.success(images)) }
+            val result = runCatching {
+                val dir = File(appContext.cacheDir, "ghostlock-payload")
+                dir.listFiles()
+                    .orEmpty()
+                    .filter { it.isFile && it.length() > 0 }
+                    .filter { it.extension.lowercase() in setOf("img", "bin") }
+                    .sortedBy { it.name }
+                    .map { it.absolutePath }
+            }
+            mainHandler.post { callback(result) }
         }
     }
 

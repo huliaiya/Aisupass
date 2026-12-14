@@ -279,7 +279,12 @@ Stream<VrDeriveProgress> vrDeriveProgress(Ref ref) async* {
     dirtyFragActionRepositoryProvider,
   );
   while (ref.mounted) {
-    yield await repository.vrDeriveProgress();
+    // 单次进度读取失败不能终止整条流，否则进度会永久停在最后一条。
+    try {
+      yield await repository.vrDeriveProgress();
+    } catch (_) {
+      // 原生通道偶发失败时跳过这一拍，下一轮继续取。
+    }
     await Future<void>.delayed(const Duration(milliseconds: 200));
   }
 }
@@ -523,7 +528,12 @@ Stream<GhostLockProbeProgress> ghostLockProbeProgress(Ref ref) async* {
     ghostLockProfileActionRepositoryProvider,
   );
   while (ref.mounted) {
-    yield await repository.profileProgress();
+    // 单次进度读取失败不能终止整条流，否则解析进度会永久停在最后一条。
+    try {
+      yield await repository.profileProgress();
+    } catch (_) {
+      // 原生通道偶发失败时跳过这一拍，下一轮继续取。
+    }
     await Future<void>.delayed(const Duration(milliseconds: 200));
   }
 }

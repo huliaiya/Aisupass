@@ -61,8 +61,10 @@ class DeviceIdentityNativeImpl(private val context: Context) : DeviceIdentityNat
         // `Os.uname()` 与属性读取都算轻量，但统一放后台线程，
         // 与 SystemStatus 的取值时机保持一致。
         executor.execute {
-            val identity = readIdentity()
-            mainHandler.post { callback(Result.success(identity)) }
+            // 后台线程里任何未捕获异常都会直接杀死线程：callback 永不回调会让
+            // Dart 侧永久挂起，甚至带崩进程。统一 runCatching 后把失败也回传。
+            val result = runCatching { readIdentity() }
+            mainHandler.post { callback(result) }
         }
     }
 

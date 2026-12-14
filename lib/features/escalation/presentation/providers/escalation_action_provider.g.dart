@@ -1036,7 +1036,7 @@ final class VrDeriveProgressProvider
   }
 }
 
-String _$vrDeriveProgressHash() => r'd5664c5663df2891f859e97c89981ec58be9a7a6';
+String _$vrDeriveProgressHash() => r'8879934acf4a0272df7bbc18d94938a1b45d0d9f';
 
 /// 提取进度的单次快照，供一次性查询使用。
 
@@ -2241,7 +2241,7 @@ final class GhostLockProbeProgressProvider
 }
 
 String _$ghostLockProbeProgressHash() =>
-    r'ce040afc80f91953087ed26cf09f4c293b8f3417';
+    r'415ab16ada4f5e72e5fc3bf4cab2c4ff62dd0759';
 
 /// GhostLock profile 编辑数据源。
 

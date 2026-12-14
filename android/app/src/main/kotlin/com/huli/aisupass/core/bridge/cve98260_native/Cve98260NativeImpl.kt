@@ -70,24 +70,30 @@ class Cve98260NativeImpl(
         callback: (Result<Cve98260Chunk>) -> Unit,
     ) {
         sessionExecutor.execute {
-            val chunk = synchronized(sessions) {
-                val session = sessions[sessionId]
-                if (session == null) {
-                    Cve98260Chunk(
-                        sessionId = sessionId,
-                        events = emptyList(),
-                        log = "",
-                        finished = true,
-                        exitCode = -1L,
-                        timedOut = false,
-                        durationMs = 0L,
-                        failure = "unknown session",
-                    )
-                } else {
-                    session.poll().also { if (it.finished) sessions.remove(sessionId) }
+            // session.poll() 读管道与解析日志，异常时也必须回调终态，不能让 Dart 永久轮询。
+            val result = runCatching {
+                val chunk = synchronized(sessions) {
+                    val session = sessions[sessionId]
+                    if (session == null) {
+                        Cve98260Chunk(
+                            sessionId = sessionId,
+                            events = emptyList(),
+                            log = "",
+                            finished = true,
+                            exitCode = -1L,
+                            timedOut = false,
+                            durationMs = 0L,
+                            failure = "unknown session",
+                        )
+                    } else {
+                        session.poll().also { if (it.finished) sessions.remove(sessionId) }
+                    }
                 }
+                Result.success(chunk)
+            }.getOrElse {
+                Result.failure(it)
             }
-            mainHandler.post { callback(Result.success(chunk)) }
+            mainHandler.post { callback(result) }
         }
     }
 
