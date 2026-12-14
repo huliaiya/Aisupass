@@ -2870,6 +2870,24 @@ abstract class AppLocalizations {
   /// **'提权模式'**
   String get escalationModeEntry;
 
+  /// 手动提权页-模式入口行-本机最适合模式的推荐标注
+  ///
+  /// In zh, this message translates to:
+  /// **'推荐：{mode}'**
+  String escalationRecommended(String mode);
+
+  /// 手动提权页-推荐结果尚未算完时的副标题
+  ///
+  /// In zh, this message translates to:
+  /// **'检测中…'**
+  String get escalationRecommendDetecting;
+
+  /// 手动提权页-所有模式都不可用时的推荐副标题
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无可用模式'**
+  String get escalationRecommendNone;
+
   /// 提权模式选择弹窗标题
   ///
   /// In zh, this message translates to:

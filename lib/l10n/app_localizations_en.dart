@@ -1599,6 +1599,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get escalationModeEntry => 'Root mode';
 
   @override
+  String escalationRecommended(String mode) {
+    return 'Recommended: $mode';
+  }
+
+  @override
+  String get escalationRecommendDetecting => 'Detecting…';
+
+  @override
+  String get escalationRecommendNone => 'No mode available';
+
+  @override
   String get escalationModeDialogTitle => 'Choose root mode';
 
   @override

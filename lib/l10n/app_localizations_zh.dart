@@ -1473,6 +1473,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get escalationModeEntry => '提权模式';
 
   @override
+  String escalationRecommended(String mode) {
+    return '推荐：$mode';
+  }
+
+  @override
+  String get escalationRecommendDetecting => '检测中…';
+
+  @override
+  String get escalationRecommendNone => '暂无可用模式';
+
+  @override
   String get escalationModeDialogTitle => '选择提权模式';
 
   @override

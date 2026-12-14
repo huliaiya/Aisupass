@@ -5,6 +5,8 @@ import 'package:Aisupass/common/widgets/app_settings_section.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/routes/app_route.dart';
 import 'package:Aisupass/features/escalation/domain/enums/escalation_mode.dart';
+import 'package:Aisupass/features/escalation/domain/models/mode_recommendation.dart';
+import 'package:Aisupass/features/escalation/presentation/providers/mode_recommendation_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/escalation_log_panel.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/escalation_mode_dialog.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/escalation_run_dialog.dart';
@@ -14,18 +16,35 @@ import 'package:Aisupass/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// 手动提权页：一屏提权操作入口。
 ///
 /// 终端与提权流程都在 `TerminalPage` 里执行，这一页只负责挑动作：点哪一项就把
 /// 动作名带进终端页，由终端页发起并写屏，输出与结果都在那一屏上。
-class ManualEscalationPage extends HookWidget {
+class ManualEscalationPage extends HookConsumerWidget {
   const ManualEscalationPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final AppLocalizations l10n = context.l10n;
+    final AsyncValue<List<ModeRecommendation>> recommendations = ref.watch(
+      modeRecommendationsProvider,
+    );
+    final String? recommendedName = recommendations.whenOrNull(
+      data: (List<ModeRecommendation> list) => list
+          .where((ModeRecommendation r) => r.usable)
+          .firstOrNull
+          ?.mode.displayName,
+    );
+    final String recommendSubtitle = recommendations.when(
+      data: (_) => recommendedName == null
+          ? l10n.escalationRecommendNone
+          : l10n.escalationRecommended(recommendedName),
+      loading: () => l10n.escalationRecommendDetecting,
+      error: (_, __) => l10n.escalationRecommendDetecting,
+    );
 
     /// 带着动作跳终端页，动作在终端页首帧之后执行。
     void openTerminal(String action) {
@@ -77,6 +96,7 @@ class ManualEscalationPage extends HookWidget {
                     _ActionRow(
                       icon: Icons.tune_rounded,
                       title: l10n.escalationModeEntry,
+                      subtitle: recommendSubtitle,
                       onTap: () => unawaited(pickMode()),
                     ),
                   ],
@@ -137,11 +157,13 @@ class _ActionRow extends StatelessWidget {
   const _ActionRow({
     required this.icon,
     required this.title,
+    this.subtitle,
     required this.onTap,
   });
 
   final IconData icon;
   final String title;
+  final String? subtitle;
   final VoidCallback onTap;
 
   @override
@@ -159,12 +181,28 @@ class _ActionRow extends StatelessWidget {
               AppSettingIcon(icon: icon),
               SizedBox(width: 12.w),
               Expanded(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 15.sp,
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (subtitle != null && subtitle!.isNotEmpty)
+                      Padding(
+                        padding: EdgeInsets.only(top: 3.h),
+                        child: Text(
+                          subtitle!,
+                          style: TextStyle(
+                            fontSize: 12.sp,
+                            color: context.colorScheme.primary,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
               SizedBox(width: 8.w),

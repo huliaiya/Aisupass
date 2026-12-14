@@ -1692,6 +1692,23 @@
   "@escalationModeEntry": {
     "description": "手动提权页-打开模式选择弹窗的入口行标题"
   },
+  "escalationRecommended": "推荐：{mode}",
+  "@escalationRecommended": {
+    "description": "手动提权页-模式入口行-本机最适合模式的推荐标注",
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "escalationRecommendDetecting": "检测中…",
+  "@escalationRecommendDetecting": {
+    "description": "手动提权页-推荐结果尚未算完时的副标题"
+  },
+  "escalationRecommendNone": "暂无可用模式",
+  "@escalationRecommendNone": {
+    "description": "手动提权页-所有模式都不可用时的推荐副标题"
+  },
   "escalationModeDialogTitle": "选择提权模式",
   "@escalationModeDialogTitle": {
     "description": "提权模式选择弹窗标题"
