@@ -1885,6 +1885,10 @@
   "escalationSharkMotoProfileFailed": "Failed to derive the kernel profile from boot.img: {detail}",
   "escalationSharkMotoSucceeded": "Shark-Moto escalation finished: the manager took over KernelSU",
   "escalationSharkMotoFailed": "Shark-Moto escalation failed",
+  "escalationSharkMotoTimeout": "Kernel parsing timed out; the boot.img format may be unsupported",
+  "@escalationSharkMotoTimeout": {
+    "description": "Message shown when Shark-Moto kernel parsing times out"
+  },
   "chatToolDesc_escalation_run_uhidroot": "Run the UHIDRoot escalation (push payload, load the kernel module, hand over to the manager)",
   "chatToolDesc_escalation_shark_moto_status": "Report whether the Shark-Moto route can run here (whether the kernel series matches the bundled module)",
   "chatToolDesc_escalation_run_shark_moto": "Run the Shark-Moto escalation (derive kernel profile from boot.img, load the bundled module, hand over to the manager)",

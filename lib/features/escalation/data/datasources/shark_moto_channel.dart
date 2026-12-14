@@ -14,9 +14,13 @@ class SharkMotoChannel {
   ///
   /// 厂商、机型与 build 串由 Kotlin 侧自己读系统属性，Dart 只传 boot 路径。
   Future<SharkMotoProfileResult> buildProfile({required String bootPath}) async {
-    final Map<Object?, Object?>? raw = await _channel.invokeMethod<
-      Map<Object?, Object?>
-    >('buildProfile', <String, Object?>{'bootPath': bootPath});
+    // 原生解析偶尔会永久挂住（畸形 boot）；没有超时 Dart 这侧就永远停在 running。
+    final Map<Object?, Object?>? raw = await _channel
+        .invokeMethod<Map<Object?, Object?>>(
+          'buildProfile',
+          <String, Object?>{'bootPath': bootPath},
+        )
+        .timeout(const Duration(seconds: 60));
     return SharkMotoProfileResult.fromMap(
       raw ?? const <Object?, Object?>{},
     );

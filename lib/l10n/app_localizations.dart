@@ -6968,6 +6968,12 @@ abstract class AppLocalizations {
   /// **'Shark-Moto 提权失败'**
   String get escalationSharkMotoFailed;
 
+  /// Shark-Moto 内核解析超时提示
+  ///
+  /// In zh, this message translates to:
+  /// **'内核解析超时，可能是 boot.img 格式不受支持'**
+  String get escalationSharkMotoTimeout;
+
   /// 工具描述-escalation_run_uhidroot
   ///
   /// In zh, this message translates to:

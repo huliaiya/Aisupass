@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -347,8 +348,17 @@ List<ChatToolDefinition> escalationActionTools(Ref ref) => <ChatToolDefinition>[
         });
       }
 
-      final SharkMotoProfileResult derived = await sharkDatasource
-          .buildProfileFromBoot(boot);
+      SharkMotoProfileResult derived;
+      try {
+        derived = await sharkDatasource.buildProfileFromBoot(boot);
+      } on TimeoutException {
+        // 60s 内原生没回调就给出明确原因，不让工具调用无限挂着。
+        return jsonEncode(<String, Object?>{
+          'kind': 'profileFailed',
+          'code': 'timeout',
+          'message': '内核解析超时，可能是 boot.img 格式不受支持',
+        });
+      }
       if (!derived.success) {
         return jsonEncode(<String, Object?>{
           'kind': 'profileFailed',

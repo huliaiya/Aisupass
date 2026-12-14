@@ -4757,6 +4757,10 @@
   "@escalationSharkMotoFailed": {
     "description": "Shark-Moto 提权失败"
   },
+  "escalationSharkMotoTimeout": "内核解析超时，可能是 boot.img 格式不受支持",
+  "@escalationSharkMotoTimeout": {
+    "description": "Shark-Moto 内核解析超时提示"
+  },
   "chatToolDesc_escalation_run_uhidroot": "执行 UHIDRoot 提权（推载荷、打内核模块、移交给管理器）",
   "@chatToolDesc_escalation_run_uhidroot": {
     "description": "工具描述-escalation_run_uhidroot"

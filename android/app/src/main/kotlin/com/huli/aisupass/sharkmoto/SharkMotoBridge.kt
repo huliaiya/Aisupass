@@ -54,42 +54,61 @@ internal class SharkMotoBridge(
 
     private fun buildProfile(call: MethodCall, result: MethodChannel.Result) {
         // 本函数跑在 executor 后台线程；Result 必须切回主线程回调。
-        fun fail(code: String, message: String) = post {
-            result.error(code, message, null)
+        // onMethodCall 的 try 只包住 executor.execute，包不住这里的 lambda；
+        // 所以整个函数体自己兜底，任何 Throwable 都必须回调一次 result。
+        var replied = false
+        fun fail(code: String, message: String) {
+            // fail 会从 getOrElse 的 lambda 里被调；post 是异步的，但这里先置位再排队，
+            // 外层 return 后排队动作仍会执行，且不会有第二条路径重复回调。
+            if (replied) return
+            replied = true
+            val posted = postCatching { result.error(code, message, null) }
+            // 主线程不可用（页面销毁/looper 退出）时直接回，不能无限挂住调用方。
+            if (!posted) runCatching { result.error(code, message, null) }
         }
-        fun ok(value: Map<String, Any>) = post { result.success(value) }
+        fun ok(value: Map<String, Any>) {
+            if (replied) return
+            replied = true
+            val posted = postCatching { result.success(value) }
+            if (!posted) runCatching { result.success(value) }
+        }
 
-        val bootPath = call.argument<String>("bootPath")
-        if (bootPath.isNullOrBlank()) {
-            fail("badArgs", "bootPath is required")
-            return
+        try {
+            val bootPath = call.argument<String>("bootPath")
+            if (bootPath.isNullOrBlank()) {
+                fail("badArgs", "bootPath is required")
+                return
+            }
+            val boot = File(bootPath)
+            if (!boot.isFile) {
+                fail("badArgs", "boot image not found: $bootPath")
+                return
+            }
+            val kernel = BootImage.extractKernel(boot.readBytes()).getOrElse { error ->
+                fail("kallsymsUnreadable", error.message ?: error.javaClass.simpleName)
+                return
+            }
+            // 版本号取 ro.build.display.id，拿不到时退回 Build.DISPLAY：两者都是设置页显示的串。
+            val buildString = systemProperty("ro.build.display.id")
+                .takeIf { it.isNotBlank() }
+                ?: Build.DISPLAY.orEmpty()
+            val built = SharkMotoProfileBuilder.build(
+                kernel.bytes,
+                Build.MANUFACTURER.orEmpty(),
+                Build.MODEL.orEmpty(),
+                buildString,
+            )
+            val profile = built.getOrElse { error ->
+                val code = (error as? SharkMotoProfileException)?.code ?: "buildFailed"
+                fail(code, error.message ?: error.javaClass.simpleName)
+                return
+            }
+            profileFile.writeText(profile.toDocument())
+            ok(profile.toJson())
+        } catch (error: Throwable) {
+            // 未预期的 IO/内存/解析异常以前会静默吞掉，Dart 侧永远等不到回调。
+            fail("buildFailed", error.message ?: error.javaClass.simpleName)
         }
-        val boot = File(bootPath)
-        if (!boot.isFile) {
-            fail("badArgs", "boot image not found: $bootPath")
-            return
-        }
-        val kernel = BootImage.extractKernel(boot.readBytes()).getOrElse { error ->
-            fail("kallsymsUnreadable", error.message ?: error.javaClass.simpleName)
-            return
-        }
-        // 版本号取 ro.build.display.id，拿不到时退回 Build.DISPLAY：两者都是设置页显示的串。
-        val buildString = systemProperty("ro.build.display.id")
-            .takeIf { it.isNotBlank() }
-            ?: Build.DISPLAY.orEmpty()
-        val built = SharkMotoProfileBuilder.build(
-            kernel.bytes,
-            Build.MANUFACTURER.orEmpty(),
-            Build.MODEL.orEmpty(),
-            buildString,
-        )
-        val profile = built.getOrElse { error ->
-            val code = (error as? SharkMotoProfileException)?.code ?: "buildFailed"
-            fail(code, error.message ?: error.javaClass.simpleName)
-            return
-        }
-        profileFile.writeText(profile.toDocument())
-        ok(profile.toJson())
     }
 
     private fun status(): Map<String, Any?> {
@@ -395,8 +414,14 @@ internal class SharkMotoBridge(
 
     private fun escape(value: String): String = value.replace("'", "'\\''")
 
-    private fun post(action: () -> Unit) {
+    private fun postCatching(action: () -> Unit): Boolean = try {
         android.os.Handler(android.os.Looper.getMainLooper()).post(action)
+    } catch (_: Throwable) {
+        false
+    }
+
+    private fun post(action: () -> Unit) {
+        postCatching(action)
     }
 
     private data class Probed(val ksud: String, val source: String)

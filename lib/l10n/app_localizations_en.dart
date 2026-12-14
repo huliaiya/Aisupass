@@ -4045,6 +4045,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get escalationSharkMotoFailed => 'Shark-Moto escalation failed';
 
   @override
+  String get escalationSharkMotoTimeout =>
+      'Kernel parsing timed out; the boot.img format may be unsupported';
+
+  @override
   String get chatToolDesc_escalation_run_uhidroot =>
       'Run the UHIDRoot escalation (push payload, load the kernel module, hand over to the manager)';
 

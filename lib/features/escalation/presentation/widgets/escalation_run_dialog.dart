@@ -111,8 +111,17 @@ class _EscalationRunDialog extends HookConsumerWidget {
             }
 
             message.value = l10n.escalationSharkMotoBuildProfile;
-            final SharkMotoProfileResult derived = await datasource
-                .buildProfileFromBoot(boot);
+            SharkMotoProfileResult derived;
+            try {
+              derived = await datasource.buildProfileFromBoot(boot);
+            } on TimeoutException {
+              // channel 的 60s 超时：原生再也不回调时给明确终局，不能停在 running。
+              if (!context.mounted) return;
+              log.append(l10n.escalationSharkMotoTimeout, mode: mode);
+              message.value = l10n.escalationSharkMotoTimeout;
+              phase.value = _Phase.failed;
+              return;
+            }
             if (!context.mounted) return;
             if (!derived.success) {
               final String detail = _platformDetail(

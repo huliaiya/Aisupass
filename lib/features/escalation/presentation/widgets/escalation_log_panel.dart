@@ -78,9 +78,9 @@ class EscalationLogPanel extends HookConsumerWidget {
                       : '[$time ${line.mode!.displayName}]';
                   return SelectableText(
                     '$prefix ${line.text}',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontFamily: 'monospace',
-                    ),
+                    // 不指定 monospace：Android 的 monospace 字族没有中文字形，
+                    // 日志里的中文会变成方框。系统默认字体中文正常。
+                    style: theme.textTheme.bodySmall,
                   );
                 },
               ),

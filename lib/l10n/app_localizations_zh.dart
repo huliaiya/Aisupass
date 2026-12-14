@@ -3766,6 +3766,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get escalationSharkMotoFailed => 'Shark-Moto 提权失败';
 
   @override
+  String get escalationSharkMotoTimeout => '内核解析超时，可能是 boot.img 格式不受支持';
+
+  @override
   String get chatToolDesc_escalation_run_uhidroot =>
       '执行 UHIDRoot 提权（推载荷、打内核模块、移交给管理器）';
 
