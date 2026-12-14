@@ -20,6 +20,7 @@ import 'package:Aisupass/features/escalation/domain/models/payload.dart';
 import 'package:Aisupass/features/escalation/domain/models/root_manager.dart';
 import 'package:Aisupass/features/escalation/presentation/controllers/manual_escalation_controller.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_action_provider.dart';
+import 'package:Aisupass/features/escalation/presentation/providers/escalation_log_provider.dart';
 import 'package:Aisupass/features/escalation/data/datasources/uhid_root_action_datasource.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_query_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_record_provider.dart';
@@ -82,8 +83,11 @@ class TerminalPage extends HookConsumerWidget {
       () => ManualEscalationController(
         ref: ref,
         l10n: l10n,
-        writeLine: (String text, EscalationTone tone) =>
-            writer.writeLine(text, color: escalationToneColor(tone)),
+        // 同一份文本既写终端，也落到手动页的常驻日志；回到手动页还能回看。
+        writeLine: (String text, EscalationTone tone) {
+          writer.writeLine(text, color: escalationToneColor(tone));
+          ref.read(escalationLogProvider.notifier).append(text);
+        },
         isBusy: () => busy.value,
         setBusy: (bool value) => busy.value = value,
       ),
@@ -308,6 +312,11 @@ class TerminalPage extends HookConsumerWidget {
       actionFired.value = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!context.mounted) return;
+        // 先标定本轮路线，终端输出据此打上模式标签落进手动页日志框。
+        final EscalationMode? logMode = _modeForAction(action);
+        if (logMode != null) {
+          ref.read(escalationLogProvider.notifier).setActiveMode(logMode);
+        }
         switch (action) {
           case 'payload':
             unawaited(startPayloadRoot());
@@ -723,3 +732,16 @@ class TerminalPage extends HookConsumerWidget {
     );
   }
 }
+
+/// 终端动作名 → 提权模式，用于给日志框里的输出打模式标签。
+/// 别名表与手动页 `_terminalActionOf` 对应，另接受模式 id 本身。
+EscalationMode? _modeForAction(String action) => switch (action) {
+  'payload' => EscalationMode.stellar,
+  'dirtyFrag' => EscalationMode.dirtyFragVr,
+  'ghostKey' => EscalationMode.ghostKey,
+  'ghostLock' => EscalationMode.ghostLock,
+  'vivoWired' => EscalationMode.vivoWired,
+  'uhidRoot' => EscalationMode.uhidRoot,
+  'sharkMoto' => EscalationMode.sharkMoto,
+  _ => EscalationMode.fromId(action),
+};

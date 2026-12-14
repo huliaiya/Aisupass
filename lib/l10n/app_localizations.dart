@@ -7003,6 +7003,30 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'自定义载荷（内核适用性由你判断）'**
   String get escalationPayloadCustom;
+
+  /// 手动提权页下半部分的日志框标题
+  ///
+  /// In zh, this message translates to:
+  /// **'执行日志'**
+  String get escalationLogTitle;
+
+  /// 清空执行日志按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'清空日志'**
+  String get escalationLogClear;
+
+  /// 日志框空状态提示
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无日志。执行一次提权后，输出会显示在这里。'**
+  String get escalationLogEmpty;
+
+  /// 日志里标记一次提权开始的词
+  ///
+  /// In zh, this message translates to:
+  /// **'开始'**
+  String get escalationLogStarted;
 }
 
 class _AppLocalizationsDelegate

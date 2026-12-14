@@ -1870,7 +1870,7 @@
   "escalationRunOutputLabel": "Device output",
   "escalationVivoWiredTitle": "vivo / iQOO wired escalation",
   "escalationVivoWiredConfirmBody": "This pushes the payload, injects it and activates KernelSU on the connected device over USB. Plug in the device and enable USB debugging first.",
-  "escalationVivoWiredRunning": "Running vivo / iQOO wired escalation, keep the device connected\u2026",
+  "escalationVivoWiredRunning": "Running vivo / iQOO wired escalation, keep the device connected…",
   "escalationVivoWiredSucceeded": "vivo / iQOO wired escalation finished: KernelSU activated",
   "escalationVivoWiredFailed": "vivo / iQOO wired escalation failed",
   "escalationVivoWiredNoDevice": "No vivo/iQOO device connected over USB. Connect the target with a data cable, enable USB debugging and authorize this computer, then retry.",
@@ -1878,9 +1878,9 @@
   "escalationSharkMotoKallsymsUnreadable": "Failed to parse kernel symbols from boot.img. Make sure you picked the current system's boot.img (not init_boot or an arbitrary file), and that the kernel hasn't had its symbol table stripped.",
   "escalationSharkMotoTitle": "Shark-Moto escalation",
   "escalationSharkMotoConfirmBody": "This derives a kernel profile from the boot.img you pick, loads the bundled KernelSU module and hands root over to the manager. It cannot be undone.",
-  "escalationSharkMotoRunning": "Running Shark-Moto escalation\u2026",
-  "escalationSharkMotoPickBoot": "Pick a boot.img\u2026",
-  "escalationSharkMotoBuildProfile": "Deriving the kernel profile from boot.img\u2026",
+  "escalationSharkMotoRunning": "Running Shark-Moto escalation…",
+  "escalationSharkMotoPickBoot": "Pick a boot.img…",
+  "escalationSharkMotoBuildProfile": "Deriving the kernel profile from boot.img…",
   "escalationSharkMotoBootCancelled": "Cancelled: no boot.img was picked, Shark-Moto did not run.",
   "escalationSharkMotoProfileFailed": "Failed to derive the kernel profile from boot.img: {detail}",
   "escalationSharkMotoSucceeded": "Shark-Moto escalation finished: the manager took over KernelSU",
@@ -1890,5 +1890,21 @@
   "chatToolDesc_escalation_run_shark_moto": "Run the Shark-Moto escalation (derive kernel profile from boot.img, load the bundled module, hand over to the manager)",
   "chatToolDesc_escalation_list_wired_devices": "List ADB target devices reachable over direct USB (the wired vivo/iQOO route)",
   "chatToolDesc_escalation_run_vivo_wired": "Run the wired vivo/iQOO escalation (push payload, LD_PRELOAD inject, activate KernelSU)",
-  "escalationPayloadCustom": "Custom payload (kernel compatibility is up to you)"
+  "escalationPayloadCustom": "Custom payload (kernel compatibility is up to you)",
+  "escalationLogTitle": "Execution log",
+  "@escalationLogTitle": {
+    "description": "Title of the log panel on the manual escalation page"
+  },
+  "escalationLogClear": "Clear log",
+  "@escalationLogClear": {
+    "description": "Button to clear the execution log"
+  },
+  "escalationLogEmpty": "No log yet. Run an escalation and its output will appear here.",
+  "@escalationLogEmpty": {
+    "description": "Empty-state hint of the log panel"
+  },
+  "escalationLogStarted": "started",
+  "@escalationLogStarted": {
+    "description": "Word marking an escalation start in the log"
+  }
 }

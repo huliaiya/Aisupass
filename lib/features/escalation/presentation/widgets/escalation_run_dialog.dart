@@ -10,6 +10,7 @@ import 'package:Aisupass/features/escalation/data/datasources/uhid_root_action_d
 import 'package:Aisupass/features/escalation/data/datasources/vivo_wired_action_datasource.dart';
 import 'package:Aisupass/features/escalation/domain/enums/escalation_mode.dart';
 import 'package:Aisupass/features/escalation/domain/models/root_manager.dart';
+import 'package:Aisupass/features/escalation/presentation/providers/escalation_log_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_query_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/shark_moto_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/uhid_root_provider.dart';
@@ -63,6 +64,8 @@ class _EscalationRunDialog extends HookConsumerWidget {
       message.value = _runningText(l10n, mode, manager.displayName);
       output.value = '';
       final String packageName = manager.packageName;
+      final EscalationLog log = ref.read(escalationLogProvider.notifier);
+      log.append('${mode.displayName} · ${l10n.escalationLogStarted}', mode: mode);
 
       try {
         switch (mode) {
@@ -72,6 +75,7 @@ class _EscalationRunDialog extends HookConsumerWidget {
             );
             if (!context.mounted) return;
             output.value = outcome.output;
+            log.appendBlock(outcome.output, mode: mode);
             message.value = outcome.success
                 ? l10n.escalationVivoWiredSucceeded
                 : l10n.escalationVivoWiredFailed;
@@ -83,6 +87,7 @@ class _EscalationRunDialog extends HookConsumerWidget {
             );
             if (!context.mounted) return;
             output.value = outcome.output;
+            log.appendBlock(outcome.output, mode: mode);
             final bool succeeded = outcome.exitCode == 0 && !outcome.timedOut;
             message.value = outcome.timedOut
                 ? l10n.escalationUhidRootTimedOut
@@ -99,6 +104,7 @@ class _EscalationRunDialog extends HookConsumerWidget {
             final File? boot = await datasource.pickBootImage();
             if (!context.mounted) return;
             if (boot == null) {
+              log.append(l10n.escalationSharkMotoBootCancelled, mode: mode);
               message.value = l10n.escalationSharkMotoBootCancelled;
               phase.value = _Phase.failed;
               return;
@@ -148,6 +154,7 @@ class _EscalationRunDialog extends HookConsumerWidget {
               outcome.output,
               outcome.error,
             ].where((String part) => part.isNotEmpty).join('\n');
+            log.appendBlock(output.value, mode: mode);
             message.value = outcome.success
                 ? l10n.escalationSharkMotoSucceeded
                 : _sharkMotoReason(l10n, outcome.error);
@@ -158,7 +165,9 @@ class _EscalationRunDialog extends HookConsumerWidget {
         }
       } catch (error) {
         if (!context.mounted) return;
-        message.value = _friendlyFailure(l10n, mode, error);
+        final String reason = _friendlyFailure(l10n, mode, error);
+        log.append(reason, mode: mode);
+        message.value = reason;
         phase.value = _Phase.failed;
       }
     }

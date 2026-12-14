@@ -3787,4 +3787,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get escalationPayloadCustom => '自定义载荷（内核适用性由你判断）';
+
+  @override
+  String get escalationLogTitle => '执行日志';
+
+  @override
+  String get escalationLogClear => '清空日志';
+
+  @override
+  String get escalationLogEmpty => '暂无日志。执行一次提权后，输出会显示在这里。';
+
+  @override
+  String get escalationLogStarted => '开始';
 }

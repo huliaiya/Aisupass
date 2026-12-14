@@ -4067,4 +4067,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get escalationPayloadCustom =>
       'Custom payload (kernel compatibility is up to you)';
+
+  @override
+  String get escalationLogTitle => 'Execution log';
+
+  @override
+  String get escalationLogClear => 'Clear log';
+
+  @override
+  String get escalationLogEmpty =>
+      'No log yet. Run an escalation and its output will appear here.';
+
+  @override
+  String get escalationLogStarted => 'started';
 }

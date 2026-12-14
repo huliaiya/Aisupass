@@ -7,6 +7,7 @@ import 'package:Aisupass/core/providers/command_channel_provider.dart';
 import 'package:Aisupass/core/utils/terminal_text_writer.dart';
 import 'package:Aisupass/features/escalation/domain/enums/terminal_modifier.dart';
 import 'package:Aisupass/features/escalation/presentation/providers/escalation_action_provider.dart';
+import 'package:Aisupass/features/escalation/presentation/providers/escalation_log_provider.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/terminal_key_bar.dart';
 import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -113,6 +114,8 @@ class TerminalSession {
       unawaited(
         _ref.read(escalationActionsProvider).observePayloadOutput(text),
       );
+      // 终端路径的输出统一进手动页日志框；模式标签由发起执行的页面预先设置。
+      _ref.read(escalationLogProvider.notifier).appendBlock(text);
       // 招牌还没画：先攒着，画完再补。攒太多了就先画招牌，别把输出一直扣住。
       if (!_bannerDrawn) {
         _backlog.write(text);

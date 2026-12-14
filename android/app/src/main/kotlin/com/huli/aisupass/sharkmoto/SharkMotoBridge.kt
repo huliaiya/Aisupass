@@ -36,13 +36,14 @@ internal class SharkMotoBridge(
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         try {
             when (call.method) {
-                "buildProfile" -> buildProfile(call, result)
+                // boot 解包 + kallsyms 解析是重 CPU/IO，留在平台线程会直接 ANR。
+                "buildProfile" -> executor.execute { buildProfile(call, result) }
                 "run" -> executor.execute { run(call, result) }
-                "status" -> result.success(status())
-                else -> result.notImplemented()
+                "status" -> executor.execute { post { result.success(status()) } }
+                else -> post { result.notImplemented() }
             }
         } catch (error: Throwable) {
-            result.error("sharkMoto", error.message ?: error.javaClass.simpleName, null)
+            post { result.error("sharkMoto", error.message ?: error.javaClass.simpleName, null) }
         }
     }
 
@@ -52,18 +53,24 @@ internal class SharkMotoBridge(
     }
 
     private fun buildProfile(call: MethodCall, result: MethodChannel.Result) {
+        // 本函数跑在 executor 后台线程；Result 必须切回主线程回调。
+        fun fail(code: String, message: String) = post {
+            result.error(code, message, null)
+        }
+        fun ok(value: Map<String, Any>) = post { result.success(value) }
+
         val bootPath = call.argument<String>("bootPath")
         if (bootPath.isNullOrBlank()) {
-            result.error("badArgs", "bootPath is required", null)
+            fail("badArgs", "bootPath is required")
             return
         }
         val boot = File(bootPath)
         if (!boot.isFile) {
-            result.error("badArgs", "boot image not found: $bootPath", null)
+            fail("badArgs", "boot image not found: $bootPath")
             return
         }
         val kernel = BootImage.extractKernel(boot.readBytes()).getOrElse { error ->
-            result.error("kallsymsUnreadable", error.message ?: error.javaClass.simpleName, null)
+            fail("kallsymsUnreadable", error.message ?: error.javaClass.simpleName)
             return
         }
         // 版本号取 ro.build.display.id，拿不到时退回 Build.DISPLAY：两者都是设置页显示的串。
@@ -78,11 +85,11 @@ internal class SharkMotoBridge(
         )
         val profile = built.getOrElse { error ->
             val code = (error as? SharkMotoProfileException)?.code ?: "buildFailed"
-            result.error(code, error.message ?: error.javaClass.simpleName, null)
+            fail(code, error.message ?: error.javaClass.simpleName)
             return
         }
         profileFile.writeText(profile.toDocument())
-        result.success(profile.toJson())
+        ok(profile.toJson())
     }
 
     private fun status(): Map<String, Any?> {

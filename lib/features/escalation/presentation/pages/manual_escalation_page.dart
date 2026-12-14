@@ -5,6 +5,7 @@ import 'package:Aisupass/common/widgets/app_settings_section.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/routes/app_route.dart';
 import 'package:Aisupass/features/escalation/domain/enums/escalation_mode.dart';
+import 'package:Aisupass/features/escalation/presentation/widgets/escalation_log_panel.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/escalation_mode_dialog.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/escalation_run_dialog.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/kernel_profile_setting_row.dart';
@@ -102,6 +103,7 @@ class ManualEscalationPage extends HookWidget {
               ],
             ),
           ),
+          const EscalationLogPanel(),
         ],
       ),
     );

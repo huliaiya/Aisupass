@@ -4780,5 +4780,21 @@
   "escalationPayloadCustom": "自定义载荷（内核适用性由你判断）",
   "@escalationPayloadCustom": {
     "description": "自定义导入载荷的内核标记"
+  },
+  "escalationLogTitle": "执行日志",
+  "@escalationLogTitle": {
+    "description": "手动提权页下半部分的日志框标题"
+  },
+  "escalationLogClear": "清空日志",
+  "@escalationLogClear": {
+    "description": "清空执行日志按钮"
+  },
+  "escalationLogEmpty": "暂无日志。执行一次提权后，输出会显示在这里。",
+  "@escalationLogEmpty": {
+    "description": "日志框空状态提示"
+  },
+  "escalationLogStarted": "开始",
+  "@escalationLogStarted": {
+    "description": "日志里标记一次提权开始的词"
   }
 }
