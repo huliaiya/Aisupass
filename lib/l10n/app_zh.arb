@@ -4673,6 +4673,78 @@
   "@escalationUhidRootTimedOut": {
     "description": "UHIDRoot 超时"
   },
+  "escalationRunProgressTitle": "正在提权",
+  "@escalationRunProgressTitle": {
+    "description": "就地执行提权对话框的标题"
+  },
+  "escalationRunClose": "关闭",
+  "@escalationRunClose": {
+    "description": "执行结果对话框的关闭按钮"
+  },
+  "escalationRunNoManager": "没有选中 root 管理器：{mode} 需要管理器接管，先装一个并选中它。",
+  "@escalationRunNoManager": {
+    "description": "就地执行前没选中管理器的提示"
+  },
+  "escalationRunOutputLabel": "设备输出",
+  "@escalationRunOutputLabel": {
+    "description": "执行结果里设备输出段落的标签"
+  },
+  "escalationVivoWiredTitle": "vivo / iQOO 有线提权",
+  "@escalationVivoWiredTitle": {
+    "description": "vivo 有线提权确认标题"
+  },
+  "escalationVivoWiredConfirmBody": "这一步会通过 USB 给已连接的目标机推送载荷、注入并激活 KernelSU。请先插好设备并开启 USB 调试。",
+  "@escalationVivoWiredConfirmBody": {
+    "description": "vivo 有线提权确认正文"
+  },
+  "escalationVivoWiredRunning": "正在执行 vivo / iQOO 有线提权，请保持设备连接…",
+  "@escalationVivoWiredRunning": {
+    "description": "vivo 有线提权运行中"
+  },
+  "escalationVivoWiredSucceeded": "vivo / iQOO 有线提权完成：KernelSU 已激活",
+  "@escalationVivoWiredSucceeded": {
+    "description": "vivo 有线提权成功"
+  },
+  "escalationVivoWiredFailed": "vivo / iQOO 有线提权失败",
+  "@escalationVivoWiredFailed": {
+    "description": "vivo 有线提权失败"
+  },
+  "escalationSharkMotoTitle": "Shark-Moto 提权",
+  "@escalationSharkMotoTitle": {
+    "description": "Shark-Moto 提权确认标题"
+  },
+  "escalationSharkMotoConfirmBody": "这一步会从你选的 boot.img 推导内核配置，加载内置的 KernelSU 模块并交给管理器接管，过程不可逆。",
+  "@escalationSharkMotoConfirmBody": {
+    "description": "Shark-Moto 提权确认正文"
+  },
+  "escalationSharkMotoRunning": "正在执行 Shark-Moto 提权…",
+  "@escalationSharkMotoRunning": {
+    "description": "Shark-Moto 提权运行中"
+  },
+  "escalationSharkMotoPickBoot": "请选择 boot.img…",
+  "@escalationSharkMotoPickBoot": {
+    "description": "Shark-Moto 等待选择 boot.img"
+  },
+  "escalationSharkMotoBuildProfile": "正在从 boot.img 推导内核配置…",
+  "@escalationSharkMotoBuildProfile": {
+    "description": "Shark-Moto 推导内核配置中"
+  },
+  "escalationSharkMotoBootCancelled": "已取消：没有选择 boot.img，Shark-Moto 未运行。",
+  "@escalationSharkMotoBootCancelled": {
+    "description": "Shark-Moto 未选 boot.img"
+  },
+  "escalationSharkMotoProfileFailed": "从 boot.img 推导内核配置失败：{detail}",
+  "@escalationSharkMotoProfileFailed": {
+    "description": "Shark-Moto profile 推导失败"
+  },
+  "escalationSharkMotoSucceeded": "Shark-Moto 提权完成：KernelSU 已由管理器接管",
+  "@escalationSharkMotoSucceeded": {
+    "description": "Shark-Moto 提权成功"
+  },
+  "escalationSharkMotoFailed": "Shark-Moto 提权失败",
+  "@escalationSharkMotoFailed": {
+    "description": "Shark-Moto 提权失败"
+  },
   "chatToolDesc_escalation_run_uhidroot": "执行 UHIDRoot 提权（推载荷、打内核模块、移交给管理器）",
   "@chatToolDesc_escalation_run_uhidroot": {
     "description": "工具描述-escalation_run_uhidroot"

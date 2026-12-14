@@ -6842,6 +6842,114 @@ abstract class AppLocalizations {
   /// **'UHIDRoot 超时结束；设备侧可能仍在跑'**
   String get escalationUhidRootTimedOut;
 
+  /// 就地执行提权对话框的标题
+  ///
+  /// In zh, this message translates to:
+  /// **'正在提权'**
+  String get escalationRunProgressTitle;
+
+  /// 执行结果对话框的关闭按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭'**
+  String get escalationRunClose;
+
+  /// 就地执行前没选中管理器的提示
+  ///
+  /// In zh, this message translates to:
+  /// **'没有选中 root 管理器：{mode} 需要管理器接管，先装一个并选中它。'**
+  String escalationRunNoManager(Object mode);
+
+  /// 执行结果里设备输出段落的标签
+  ///
+  /// In zh, this message translates to:
+  /// **'设备输出'**
+  String get escalationRunOutputLabel;
+
+  /// vivo 有线提权确认标题
+  ///
+  /// In zh, this message translates to:
+  /// **'vivo / iQOO 有线提权'**
+  String get escalationVivoWiredTitle;
+
+  /// vivo 有线提权确认正文
+  ///
+  /// In zh, this message translates to:
+  /// **'这一步会通过 USB 给已连接的目标机推送载荷、注入并激活 KernelSU。请先插好设备并开启 USB 调试。'**
+  String get escalationVivoWiredConfirmBody;
+
+  /// vivo 有线提权运行中
+  ///
+  /// In zh, this message translates to:
+  /// **'正在执行 vivo / iQOO 有线提权，请保持设备连接…'**
+  String get escalationVivoWiredRunning;
+
+  /// vivo 有线提权成功
+  ///
+  /// In zh, this message translates to:
+  /// **'vivo / iQOO 有线提权完成：KernelSU 已激活'**
+  String get escalationVivoWiredSucceeded;
+
+  /// vivo 有线提权失败
+  ///
+  /// In zh, this message translates to:
+  /// **'vivo / iQOO 有线提权失败'**
+  String get escalationVivoWiredFailed;
+
+  /// Shark-Moto 提权确认标题
+  ///
+  /// In zh, this message translates to:
+  /// **'Shark-Moto 提权'**
+  String get escalationSharkMotoTitle;
+
+  /// Shark-Moto 提权确认正文
+  ///
+  /// In zh, this message translates to:
+  /// **'这一步会从你选的 boot.img 推导内核配置，加载内置的 KernelSU 模块并交给管理器接管，过程不可逆。'**
+  String get escalationSharkMotoConfirmBody;
+
+  /// Shark-Moto 提权运行中
+  ///
+  /// In zh, this message translates to:
+  /// **'正在执行 Shark-Moto 提权…'**
+  String get escalationSharkMotoRunning;
+
+  /// Shark-Moto 等待选择 boot.img
+  ///
+  /// In zh, this message translates to:
+  /// **'请选择 boot.img…'**
+  String get escalationSharkMotoPickBoot;
+
+  /// Shark-Moto 推导内核配置中
+  ///
+  /// In zh, this message translates to:
+  /// **'正在从 boot.img 推导内核配置…'**
+  String get escalationSharkMotoBuildProfile;
+
+  /// Shark-Moto 未选 boot.img
+  ///
+  /// In zh, this message translates to:
+  /// **'已取消：没有选择 boot.img，Shark-Moto 未运行。'**
+  String get escalationSharkMotoBootCancelled;
+
+  /// Shark-Moto profile 推导失败
+  ///
+  /// In zh, this message translates to:
+  /// **'从 boot.img 推导内核配置失败：{detail}'**
+  String escalationSharkMotoProfileFailed(Object detail);
+
+  /// Shark-Moto 提权成功
+  ///
+  /// In zh, this message translates to:
+  /// **'Shark-Moto 提权完成：KernelSU 已由管理器接管'**
+  String get escalationSharkMotoSucceeded;
+
+  /// Shark-Moto 提权失败
+  ///
+  /// In zh, this message translates to:
+  /// **'Shark-Moto 提权失败'**
+  String get escalationSharkMotoFailed;
+
   /// 工具描述-escalation_run_uhidroot
   ///
   /// In zh, this message translates to:

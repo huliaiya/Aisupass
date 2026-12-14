@@ -3968,6 +3968,71 @@ class AppLocalizationsEn extends AppLocalizations {
       'UHIDRoot timed out; the device may still be running it';
 
   @override
+  String get escalationRunProgressTitle => 'Escalating';
+
+  @override
+  String get escalationRunClose => 'Close';
+
+  @override
+  String escalationRunNoManager(Object mode) {
+    return 'No root manager selected: $mode needs a manager to take over. Install one and select it first.';
+  }
+
+  @override
+  String get escalationRunOutputLabel => 'Device output';
+
+  @override
+  String get escalationVivoWiredTitle => 'vivo / iQOO wired escalation';
+
+  @override
+  String get escalationVivoWiredConfirmBody =>
+      'This pushes the payload, injects it and activates KernelSU on the connected device over USB. Plug in the device and enable USB debugging first.';
+
+  @override
+  String get escalationVivoWiredRunning =>
+      'Running vivo / iQOO wired escalation, keep the device connected…';
+
+  @override
+  String get escalationVivoWiredSucceeded =>
+      'vivo / iQOO wired escalation finished: KernelSU activated';
+
+  @override
+  String get escalationVivoWiredFailed => 'vivo / iQOO wired escalation failed';
+
+  @override
+  String get escalationSharkMotoTitle => 'Shark-Moto escalation';
+
+  @override
+  String get escalationSharkMotoConfirmBody =>
+      'This derives a kernel profile from the boot.img you pick, loads the bundled KernelSU module and hands root over to the manager. It cannot be undone.';
+
+  @override
+  String get escalationSharkMotoRunning => 'Running Shark-Moto escalation…';
+
+  @override
+  String get escalationSharkMotoPickBoot => 'Pick a boot.img…';
+
+  @override
+  String get escalationSharkMotoBuildProfile =>
+      'Deriving the kernel profile from boot.img…';
+
+  @override
+  String get escalationSharkMotoBootCancelled =>
+      'Cancelled: no boot.img was picked, Shark-Moto did not run.';
+
+  @override
+  String escalationSharkMotoProfileFailed(Object detail) {
+    return 'Failed to derive the kernel profile from boot.img: $detail';
+  }
+
+  @override
+  String get escalationSharkMotoSucceeded =>
+      'Shark-Moto escalation finished: the manager took over KernelSU';
+
+  @override
+  String get escalationSharkMotoFailed => 'Shark-Moto escalation failed';
+
+  @override
   String get chatToolDesc_escalation_run_uhidroot =>
       'Run the UHIDRoot escalation (push payload, load the kernel module, hand over to the manager)';
 

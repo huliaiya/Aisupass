@@ -3693,6 +3693,67 @@ class AppLocalizationsZh extends AppLocalizations {
   String get escalationUhidRootTimedOut => 'UHIDRoot 超时结束；设备侧可能仍在跑';
 
   @override
+  String get escalationRunProgressTitle => '正在提权';
+
+  @override
+  String get escalationRunClose => '关闭';
+
+  @override
+  String escalationRunNoManager(Object mode) {
+    return '没有选中 root 管理器：$mode 需要管理器接管，先装一个并选中它。';
+  }
+
+  @override
+  String get escalationRunOutputLabel => '设备输出';
+
+  @override
+  String get escalationVivoWiredTitle => 'vivo / iQOO 有线提权';
+
+  @override
+  String get escalationVivoWiredConfirmBody =>
+      '这一步会通过 USB 给已连接的目标机推送载荷、注入并激活 KernelSU。请先插好设备并开启 USB 调试。';
+
+  @override
+  String get escalationVivoWiredRunning => '正在执行 vivo / iQOO 有线提权，请保持设备连接…';
+
+  @override
+  String get escalationVivoWiredSucceeded => 'vivo / iQOO 有线提权完成：KernelSU 已激活';
+
+  @override
+  String get escalationVivoWiredFailed => 'vivo / iQOO 有线提权失败';
+
+  @override
+  String get escalationSharkMotoTitle => 'Shark-Moto 提权';
+
+  @override
+  String get escalationSharkMotoConfirmBody =>
+      '这一步会从你选的 boot.img 推导内核配置，加载内置的 KernelSU 模块并交给管理器接管，过程不可逆。';
+
+  @override
+  String get escalationSharkMotoRunning => '正在执行 Shark-Moto 提权…';
+
+  @override
+  String get escalationSharkMotoPickBoot => '请选择 boot.img…';
+
+  @override
+  String get escalationSharkMotoBuildProfile => '正在从 boot.img 推导内核配置…';
+
+  @override
+  String get escalationSharkMotoBootCancelled =>
+      '已取消：没有选择 boot.img，Shark-Moto 未运行。';
+
+  @override
+  String escalationSharkMotoProfileFailed(Object detail) {
+    return '从 boot.img 推导内核配置失败：$detail';
+  }
+
+  @override
+  String get escalationSharkMotoSucceeded => 'Shark-Moto 提权完成：KernelSU 已由管理器接管';
+
+  @override
+  String get escalationSharkMotoFailed => 'Shark-Moto 提权失败';
+
+  @override
   String get chatToolDesc_escalation_run_uhidroot =>
       '执行 UHIDRoot 提权（推载荷、打内核模块、移交给管理器）';
 

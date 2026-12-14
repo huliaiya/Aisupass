@@ -6,6 +6,7 @@ import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/routes/app_route.dart';
 import 'package:Aisupass/features/escalation/domain/enums/escalation_mode.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/escalation_mode_dialog.dart';
+import 'package:Aisupass/features/escalation/presentation/widgets/escalation_run_dialog.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/kernel_profile_setting_row.dart';
 import 'package:Aisupass/features/escalation/presentation/widgets/terminal_link_notice.dart';
 import 'package:Aisupass/l10n/app_localizations.dart';
@@ -37,6 +38,12 @@ class ManualEscalationPage extends HookWidget {
         current: null,
       );
       if (mode == null || !context.mounted) return;
+      // vivo 有线 / UHIDRoot / Shark-Moto 已在手动页就地接好 provider，
+      // 走统一的执行对话框；其余模式仍带动作名跳终端页。
+      if (_runsInPlace(mode)) {
+        await showEscalationRunDialog(context, mode);
+        return;
+      }
       final String? action = _terminalActionOf(mode);
       if (action == null) return;
       openTerminal(action);
@@ -101,10 +108,18 @@ class ManualEscalationPage extends HookWidget {
   }
 }
 
+/// 这三条路线在手动页就地跑，不走终端页。
+bool _runsInPlace(EscalationMode mode) => switch (mode) {
+  EscalationMode.vivoWired ||
+  EscalationMode.uhidRoot ||
+  EscalationMode.sharkMoto => true,
+  _ => false,
+};
+
 /// 模式 id 到终端页动作名的映射。
 ///
-/// 终端页目前只认这五个动作；后三条路线还没接进来，弹窗里也不可选，
-/// 映射不到就返回 `null`，不把未实现的动作带进终端。
+/// 终端页只认这五个动作；其余模式要么就地执行（[_runsInPlace]），
+/// 要么映射不到就不把动作带进终端。
 String? _terminalActionOf(EscalationMode mode) => switch (mode) {
   EscalationMode.stellar => 'payload',
   EscalationMode.dirtyFragVr => 'dirtyFrag',
