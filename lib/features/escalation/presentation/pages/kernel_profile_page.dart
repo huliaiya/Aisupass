@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import 'package:Aisupass/common/widgets/app_background.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/features/escalation/domain/enums/kernel_profile_import_target.dart';
 import 'package:Aisupass/features/escalation/presentation/pages/tabs/kernel_profile/kernel_profile_ghost_key_tab.dart';
@@ -53,31 +52,26 @@ class KernelProfilePage extends HookConsumerWidget {
           ),
         ],
       ),
-      body: Stack(
+      body: Column(
         children: <Widget>[
-          const Positioned.fill(child: AppBackground()),
-          Column(
-            children: <Widget>[
-              TabBar(
-                controller: tabController,
-                tabs: <Widget>[
-                  Tab(text: l10n.kernelProfileGhostLockEntry),
-                  Tab(text: l10n.kernelProfileGhostKeyEntry),
-                ],
-              ),
-              Expanded(
-                child: TabBarView(
-                  controller: tabController,
-                  children: <Widget>[
-                    KernelProfileGhostLockTab(
-                      onImported: (KernelProfileImportTarget target) =>
-                          _showTab(tabController, target),
-                    ),
-                    KernelProfileGhostKeyTab(onImport: openImport),
-                  ],
-                ),
-              ),
+          TabBar(
+            controller: tabController,
+            tabs: <Widget>[
+              Tab(text: l10n.kernelProfileGhostLockEntry),
+              Tab(text: l10n.kernelProfileGhostKeyEntry),
             ],
+          ),
+          Expanded(
+            child: TabBarView(
+              controller: tabController,
+              children: <Widget>[
+                KernelProfileGhostLockTab(
+                  onImported: (KernelProfileImportTarget target) =>
+                      _showTab(tabController, target),
+                ),
+                KernelProfileGhostKeyTab(onImport: openImport),
+              ],
+            ),
           ),
         ],
       ),

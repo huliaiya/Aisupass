@@ -3711,4 +3711,7 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get chatToolDesc_escalation_run_vivo_wired =>
       '执行 vivo / iQOO 有线提权（推载荷、LD_PRELOAD 注入、激活 KernelSU）';
+
+  @override
+  String get escalationPayloadCustom => '自定义载荷（内核适用性由你判断）';
 }

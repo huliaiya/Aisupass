@@ -1,4 +1,3 @@
-import 'package:Aisupass/common/widgets/app_background.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/routes/app_route.dart';
 import 'package:Aisupass/core/utils/platform.dart';
@@ -21,34 +20,29 @@ class ErrorPage extends HookWidget {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: Stack(
-        children: <Widget>[
-          const Positioned.fill(child: AppBackground()),
-          Center(
-            child: Padding(
-              padding: EdgeInsets.all(24.w),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: <Widget>[
-                  Icon(Icons.error_outline, size: 72.sp),
-                  SizedBox(height: 16.h),
-                  Text(
-                    context.l10n.errorTitle,
-                    style: context.textTheme.headlineSmall,
-                  ),
-                  SizedBox(height: 8.h),
-                  Text(message, textAlign: TextAlign.center),
-                  SizedBox(height: 24.h),
-                  FilledButton.icon(
-                    onPressed: () => context.go(home),
-                    icon: const Icon(Icons.home),
-                    label: Text(context.l10n.backToHome),
-                  ),
-                ],
+      body: Center(
+        child: Padding(
+          padding: EdgeInsets.all(24.w),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Icon(Icons.error_outline, size: 72.sp),
+              SizedBox(height: 16.h),
+              Text(
+                context.l10n.errorTitle,
+                style: context.textTheme.headlineSmall,
               ),
-            ),
+              SizedBox(height: 8.h),
+              Text(message, textAlign: TextAlign.center),
+              SizedBox(height: 24.h),
+              FilledButton.icon(
+                onPressed: () => context.go(home),
+                icon: const Icon(Icons.home),
+                label: Text(context.l10n.backToHome),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

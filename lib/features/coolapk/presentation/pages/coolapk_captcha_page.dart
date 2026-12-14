@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:Aisupass/common/widgets/app_background.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/coolapk_captcha_script.dart';
@@ -49,20 +48,15 @@ class CoolapkCaptchaPage extends HookConsumerWidget {
       return Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(l10n.coolapkCaptchaTitle)),
-        body: Stack(
-          children: <Widget>[
-            const Positioned.fill(child: AppBackground()),
-            Center(
-              child: Padding(
-                padding: EdgeInsets.all(24.w),
-                child: Text(
-                  l10n.coolapkCaptchaDesktopUnsupported,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13.sp),
-                ),
-              ),
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24.w),
+            child: Text(
+              l10n.coolapkCaptchaDesktopUnsupported,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 13.sp),
             ),
-          ],
+          ),
         ),
       );
     }
@@ -187,31 +181,26 @@ class CoolapkCaptchaPage extends HookConsumerWidget {
                 ),
         ),
       ),
-      body: Stack(
+      body: Column(
         children: <Widget>[
-          const Positioned.fill(child: AppBackground()),
-          Column(
-            children: <Widget>[
-              Expanded(
-                child: LayoutBuilder(
-                  builder: (BuildContext context, BoxConstraints constraints) {
-                    // WebView 是原生平台视图，尺寸为 0 时 Flutter 会直接断言崩溃
-                    // （`!size.isEmpty`）。路由切换的首帧约束可能为空，这里先占位。
-                    if (constraints.maxWidth <= 0 || constraints.maxHeight <= 0) {
-                      return ColoredBox(color: colors.surface);
-                    }
-                    return WebViewWidget(controller: view);
-                  },
-                ),
-              ),
-              CoolapkCaptchaFooter(
-                ready: ready.value,
-                busy: busy.value,
-                failed: failed.value,
-                onRetry: reload,
-                onCopyError: copyError,
-              ),
-            ],
+          Expanded(
+            child: LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) {
+                // WebView 是原生平台视图，尺寸为 0 时 Flutter 会直接断言崩溃
+                // （`!size.isEmpty`）。路由切换的首帧约束可能为空，这里先占位。
+                if (constraints.maxWidth <= 0 || constraints.maxHeight <= 0) {
+                  return ColoredBox(color: colors.surface);
+                }
+                return WebViewWidget(controller: view);
+              },
+            ),
+          ),
+          CoolapkCaptchaFooter(
+            ready: ready.value,
+            busy: busy.value,
+            failed: failed.value,
+            onRetry: reload,
+            onCopyError: copyError,
           ),
         ],
       ),

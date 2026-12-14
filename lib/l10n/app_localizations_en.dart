@@ -3986,4 +3986,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chatToolDesc_escalation_run_vivo_wired =>
       'Run the wired vivo/iQOO escalation (push payload, LD_PRELOAD inject, activate KernelSU)';
+
+  @override
+  String get escalationPayloadCustom =>
+      'Custom payload (kernel compatibility is up to you)';
 }

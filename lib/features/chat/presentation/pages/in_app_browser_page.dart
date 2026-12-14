@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:Aisupass/common/widgets/app_background.dart';
 import 'package:Aisupass/core/extensions/context_extensions.dart';
 import 'package:Aisupass/core/utils/platform.dart';
 import 'package:Aisupass/features/chat/presentation/providers/chat_action_provider.dart';
@@ -40,44 +39,36 @@ class InAppBrowserPage extends HookConsumerWidget {
       return Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(l10n.chatBrowserPanelTitle)),
-        body: Stack(
-          children: <Widget>[
-            const Positioned.fill(child: AppBackground()),
-            Center(
-              child: Padding(
-                padding: EdgeInsets.all(24.w),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Icon(
-                      Icons.desktop_windows_rounded,
-                      size: 40.sp,
-                      color: context.colorScheme.onSurfaceVariant,
-                    ),
-                    SizedBox(height: 12.h),
-                    Text(
-                      l10n.chatBrowserDesktopUnsupported,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13.sp),
-                    ),
-                    SizedBox(height: 16.h),
-                    FilledButton.icon(
-                      onPressed: () async {
-                        final Uri? uri = Uri.tryParse(initialUrl);
-                        if (uri == null) return;
-                        await launchUrl(
-                          uri,
-                          mode: LaunchMode.externalApplication,
-                        );
-                      },
-                      icon: Icon(Icons.open_in_new_rounded, size: 16.sp),
-                      label: Text(l10n.chatBrowserOpen),
-                    ),
-                  ],
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24.w),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(
+                  Icons.desktop_windows_rounded,
+                  size: 40.sp,
+                  color: context.colorScheme.onSurfaceVariant,
                 ),
-              ),
+                SizedBox(height: 12.h),
+                Text(
+                  l10n.chatBrowserDesktopUnsupported,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 13.sp),
+                ),
+                SizedBox(height: 16.h),
+                FilledButton.icon(
+                  onPressed: () async {
+                    final Uri? uri = Uri.tryParse(initialUrl);
+                    if (uri == null) return;
+                    await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  },
+                  icon: Icon(Icons.open_in_new_rounded, size: 16.sp),
+                  label: Text(l10n.chatBrowserOpen),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       );
     }
@@ -86,16 +77,11 @@ class InAppBrowserPage extends HookConsumerWidget {
       return Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(l10n.chatBrowserPanelTitle)),
-        body: Stack(
-          children: <Widget>[
-            const Positioned.fill(child: AppBackground()),
-            Center(
-              child: Text(
-                l10n.chatBrowserEmptyUrl,
-                style: TextStyle(fontSize: 13.sp),
-              ),
-            ),
-          ],
+        body: Center(
+          child: Text(
+            l10n.chatBrowserEmptyUrl,
+            style: TextStyle(fontSize: 13.sp),
+          ),
         ),
       );
     }
@@ -289,42 +275,37 @@ class InAppBrowserPage extends HookConsumerWidget {
               : SizedBox(height: 3, child: ColoredBox(color: colors.surface)),
         ),
       ),
-      body: Stack(
+      body: Column(
         children: <Widget>[
-          const Positioned.fill(child: AppBackground()),
-          Column(
-            children: <Widget>[
-              Expanded(
-                child: Stack(
-                  // 必须 expand：Android 的 platform view 拿到 loose 约束时
-                  // 可能以 0 尺寸挂载，表现为页面永远空转。
-                  fit: StackFit.expand,
-                  children: <Widget>[
-                    WebViewWidget(controller: controller),
-                    if (loadError.value.isNotEmpty)
-                      Positioned.fill(
-                        child: ColoredBox(
-                          color: colors.surface,
-                          child: BrowserLoadFailedView(
-                            message: loadError.value,
-                            title: l10n.chatBrowserLoadFailed,
-                            retryLabel: l10n.chatBrowserRetry,
-                            externalLabel: l10n.chatBrowserOpen,
-                            onRetry: retry,
-                            onExternal: openExternal,
-                          ),
-                        ),
+          Expanded(
+            child: Stack(
+              // 必须 expand：Android 的 platform view 拿到 loose 约束时
+              // 可能以 0 尺寸挂载，表现为页面永远空转。
+              fit: StackFit.expand,
+              children: <Widget>[
+                WebViewWidget(controller: controller),
+                if (loadError.value.isNotEmpty)
+                  Positioned.fill(
+                    child: ColoredBox(
+                      color: colors.surface,
+                      child: BrowserLoadFailedView(
+                        message: loadError.value,
+                        title: l10n.chatBrowserLoadFailed,
+                        retryLabel: l10n.chatBrowserRetry,
+                        externalLabel: l10n.chatBrowserOpen,
+                        onRetry: retry,
+                        onExternal: openExternal,
                       ),
-                  ],
-                ),
-              ),
-              BrowserActionBar(
-                onHandoffSource: handoffSource,
-                onHandoffUrl: handoffUrl,
-                onHandoffFile: handoffFile,
-                onOpenExternal: openExternal,
-              ),
-            ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          BrowserActionBar(
+            onHandoffSource: handoffSource,
+            onHandoffUrl: handoffUrl,
+            onHandoffFile: handoffFile,
+            onOpenExternal: openExternal,
           ),
         ],
       ),

@@ -45,6 +45,32 @@ class AiSuPassApp extends HookConsumerWidget {
       builder: (context) => MaterialApp.router(
         title: 'AiSuPass',
         debugShowCheckedModeBanner: false,
+        // 页面与系统栏都透明，MaterialApp 必须在首帧就向系统声明透明 overlay：
+        // main() 里设过一次也会被 MaterialApp 按主题重建时覆盖，首帧会闪回白底。
+        builder: (BuildContext context, Widget? child) =>
+            AnnotatedRegion<SystemUiOverlayStyle>(
+              value: SystemUiOverlayStyle(
+                statusBarColor: Colors.transparent,
+                statusBarIconBrightness:
+                    Theme.of(context).brightness == Brightness.dark
+                        ? Brightness.light
+                        : Brightness.dark,
+                statusBarBrightness:
+                    Theme.of(context).brightness == Brightness.dark
+                        ? Brightness.dark
+                        : Brightness.light,
+                systemNavigationBarColor: Colors.transparent,
+                systemNavigationBarDividerColor: Colors.transparent,
+                systemNavigationBarIconBrightness:
+                    Theme.of(context).brightness == Brightness.dark
+                        ? Brightness.light
+                        : Brightness.dark,
+              ),
+              child: FlutterSmartDialog.init()(
+                context,
+                AppBackgroundShell(child: child),
+              ),
+            ),
         locale: locale,
         localizationsDelegates: const [
           AppLocalizations.delegate,
@@ -59,15 +85,6 @@ class AiSuPassApp extends HookConsumerWidget {
         theme: AppTheme.light(themeSettings.seedColor),
         darkTheme: AppTheme.dark(themeSettings.seedColor),
         themeMode: themeSettings.themeMode,
-        // 挂载 SmartDialog，ToastMessage 依赖它。
-        //
-        // 背景层包在路由内容之外、SmartDialog 之内：页面全都不必各自处理背景，
-        // 而 Toast 仍然画在最上面。
-        builder: (BuildContext context, Widget? child) =>
-            FlutterSmartDialog.init()(
-              context,
-              AppBackgroundShell(child: child),
-            ),
       ),
     );
   }

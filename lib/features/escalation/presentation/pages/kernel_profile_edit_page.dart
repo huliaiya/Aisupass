@@ -6,7 +6,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import 'package:Aisupass/common/widgets/app_background.dart';
 import 'package:Aisupass/common/widgets/app_glass_dialog.dart';
 import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/common/widgets/ref_error.dart';
@@ -89,84 +88,79 @@ class KernelProfileEditPage extends HookConsumerWidget {
           ),
         ],
       ),
-      body: Stack(
-        children: <Widget>[
-          const Positioned.fill(child: AppBackground()),
-          editorAsync.when(
-            loading: () => const Loading(),
-            error: (Object _, StackTrace _) => RefError(
-              onRetry: () =>
-                  ref.invalidate(kernelProfileEditorProvider(name: name)),
-            ),
-            data: (KernelProfileEditorState state) {
-              if (!state.available) {
-                return Center(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 32.w),
-                    child: Text(
-                      l10n.kernelProfileEditNotEditable,
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 12.5.sp,
-                        color: context.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
+      body: editorAsync.when(
+        loading: () => const Loading(),
+        error: (Object _, StackTrace _) => RefError(
+          onRetry: () =>
+              ref.invalidate(kernelProfileEditorProvider(name: name)),
+        ),
+        data: (KernelProfileEditorState state) {
+          if (!state.available) {
+            return Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 32.w),
+                child: Text(
+                  l10n.kernelProfileEditNotEditable,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12.5.sp,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
-                );
-              }
-              final List<KernelProfileEditorField> basic = state.fields
-                  .where((KernelProfileEditorField f) => !f.advanced)
-                  .toList(growable: false);
-              final List<KernelProfileEditorField> advanced = state.fields
-                  .where((KernelProfileEditorField f) => f.advanced)
-                  .toList(growable: false);
+                ),
+              ),
+            );
+          }
+          final List<KernelProfileEditorField> basic = state.fields
+              .where((KernelProfileEditorField f) => !f.advanced)
+              .toList(growable: false);
+          final List<KernelProfileEditorField> advanced = state.fields
+              .where((KernelProfileEditorField f) => f.advanced)
+              .toList(growable: false);
 
-              return ListView(
-                padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 28.h),
-                children: <Widget>[
-                  _HeaderCard(state: state),
-                  SizedBox(height: 8.h),
-                  Text(
-                    l10n.kernelProfileEditInputHint,
-                    style: TextStyle(
-                      fontSize: 10.5.sp,
-                      color: context.colorScheme.onSurfaceVariant,
-                    ),
+          return ListView(
+            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 28.h),
+            children: <Widget>[
+              _HeaderCard(state: state),
+              SizedBox(height: 8.h),
+              Text(
+                l10n.kernelProfileEditInputHint,
+                style: TextStyle(
+                  fontSize: 10.5.sp,
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              SizedBox(height: 10.h),
+              _SectionTitle(text: l10n.kernelProfileEditBasicSection),
+              for (final KernelProfileEditorField field in basic)
+                _EditorField(
+                  key: ValueKey<String>(field.path),
+                  field: field,
+                  draft: draft,
+                ),
+              SizedBox(height: 8.h),
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: EdgeInsets.only(bottom: 6.h),
+                title: Text(
+                  l10n.kernelProfileEditAdvancedSection,
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w700,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
-                  SizedBox(height: 10.h),
-                  _SectionTitle(text: l10n.kernelProfileEditBasicSection),
-                  for (final KernelProfileEditorField field in basic)
+                ),
+                children: <Widget>[
+                  for (final KernelProfileEditorField field in advanced)
                     _EditorField(
                       key: ValueKey<String>(field.path),
                       field: field,
                       draft: draft,
                     ),
-                  SizedBox(height: 8.h),
-                  ExpansionTile(
-                    tilePadding: EdgeInsets.zero,
-                    childrenPadding: EdgeInsets.only(bottom: 6.h),
-                    title: Text(
-                      l10n.kernelProfileEditAdvancedSection,
-                      style: TextStyle(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w700,
-                        color: context.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    children: <Widget>[
-                      for (final KernelProfileEditorField field in advanced)
-                        _EditorField(
-                          key: ValueKey<String>(field.path),
-                          field: field,
-                          draft: draft,
-                        ),
-                    ],
-                  ),
                 ],
-              );
-            },
-          ),
-        ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }

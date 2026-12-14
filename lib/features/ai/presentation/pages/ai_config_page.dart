@@ -1,4 +1,3 @@
-import 'package:Aisupass/common/widgets/app_background.dart';
 import 'package:Aisupass/common/widgets/app_glass.dart';
 import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/common/widgets/ref_error.dart';
@@ -46,7 +45,6 @@ class AiConfigPage extends HookConsumerWidget {
     );
 
     if (!isDesktop) {
-      // 独立壁纸盖住下层路由，同时保留用户上传的背景图。
       return Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
@@ -60,56 +58,46 @@ class AiConfigPage extends HookConsumerWidget {
             SizedBox(width: 6.w),
           ],
         ),
-        body: Stack(
-          children: <Widget>[
-            const Positioned.fill(child: AppBackground()),
-            content,
-          ],
-        ),
+        body: content,
       );
     }
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: Stack(
-        children: <Widget>[
-          const Positioned.fill(child: AppBackground()),
-          SafeArea(
-            child: Column(
-              children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 28, 8),
-                  child: Row(
-                    children: <Widget>[
-                      IconButton(
-                        onPressed: () => context.pop(),
-                        icon: const Icon(Icons.arrow_back_rounded),
-                        tooltip: MaterialLocalizations.of(context)
-                            .backButtonTooltip,
-                      ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          l10n.aiConfigTitle,
-                          style: context.textTheme.titleLarge?.copyWith(
-                            fontSize: 21,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      IconButton(
-                        onPressed: () => openEditor(AppRoute.newConfigId),
-                        icon: const Icon(Icons.add_rounded, size: 22),
-                        tooltip: l10n.aiConfigNew,
-                      ),
-                    ],
+      body: SafeArea(
+        child: Column(
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 28, 8),
+              child: Row(
+                children: <Widget>[
+                  IconButton(
+                    onPressed: () => context.pop(),
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    tooltip: MaterialLocalizations.of(context)
+                        .backButtonTooltip,
                   ),
-                ),
-                Expanded(child: content),
-              ],
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      l10n.aiConfigTitle,
+                      style: context.textTheme.titleLarge?.copyWith(
+                        fontSize: 21,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => openEditor(AppRoute.newConfigId),
+                    icon: const Icon(Icons.add_rounded, size: 22),
+                    tooltip: l10n.aiConfigNew,
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+            Expanded(child: content),
+          ],
+        ),
       ),
     );
   }

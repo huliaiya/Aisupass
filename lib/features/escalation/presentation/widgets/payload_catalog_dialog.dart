@@ -481,7 +481,11 @@ class _PayloadTile extends StatelessWidget {
     final VoidCallback? onDelete = this.onDelete;
 
     // 内核信息一条不落：已知就写出版本号，未知/不限用文字说明。
-    final String kernelLabel = payload.kernelUnknown
+    // 自定义导入的载荷没有内核元数据，显示「内核未知」会让人误以为设备内核
+    // 没读到；它其实是用户的自有载荷，适用性由用户自己判断。
+    final String kernelLabel = payload.vendor == 'custom'
+        ? l10n.escalationPayloadCustom
+        : payload.kernelUnknown
         ? l10n.escalationPayloadKernelUnknown
         : payload.kernelAgnostic
         ? l10n.escalationPayloadKernelAgnostic

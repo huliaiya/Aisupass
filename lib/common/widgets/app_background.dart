@@ -17,7 +17,6 @@ class AppBackground extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final GlassSettings settings = ref.watch(glassSettingsProvider);
-    final Size size = MediaQuery.sizeOf(context);
 
     // 只按文件名重新解析：换图时文件名会变，其余参数变化不该触发一次磁盘 IO。
     final AsyncSnapshot<File?> background = useFuture(
@@ -31,17 +30,34 @@ class AppBackground extends HookConsumerWidget {
     final File? image = background.data;
     final bool isDark = context.isDark;
 
-    return Stack(
-      fit: StackFit.expand,
-      children: <Widget>[
-        ColoredBox(
-          color: isDark ? AppColors.darkScaffold : AppColors.lightScaffold,
+    // 键盘/底部面板弹出时 viewInsets 会变大；壁纸必须按完整屏幕布局，
+    // 否则会被键盘一起顶上去。这里把 viewInsets/viewPadding 剥掉，只保留
+    // 屏幕物理尺寸，背景永远铺满整个窗口。
+    final MediaQueryData mq = MediaQuery.of(context);
+    final Size size = MediaQueryData(
+      size: mq.size,
+      devicePixelRatio: mq.devicePixelRatio,
+    ).size;
+
+    return MediaQuery.removeViewInsets(
+      context: context,
+      removeBottom: true,
+      child: MediaQuery.removeViewPadding(
+        context: context,
+        removeBottom: true,
+        child: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            ColoredBox(
+              color: isDark ? AppColors.darkScaffold : AppColors.lightScaffold,
+            ),
+            if (image == null)
+              ..._glows(context, size)
+            else
+              _photoLayer(context, image, settings.backgroundOpacity, isDark),
+          ],
         ),
-        if (image == null)
-          ..._glows(context, size)
-        else
-          _photoLayer(context, image, settings.backgroundOpacity, isDark),
-      ],
+      ),
     );
   }
 
@@ -192,6 +208,24 @@ class AppBackgroundShell extends StatelessWidget {
         // 跟着重绘。不加这层的话，每次列表滚动背景都要重新合成一遍。
         const RepaintBoundary(child: AppBackground()),
         ?child,
+      ],
+    );
+  }
+}
+
+/// 给单个路由垫一层壁纸。路由自带不透明背景，侧滑返回时才不会透出下层路由。
+class AppRouteBackground extends StatelessWidget {
+  const AppRouteBackground({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        const RepaintBoundary(child: AppBackground()),
+        child,
       ],
     );
   }

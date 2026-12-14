@@ -1,6 +1,7 @@
 import 'package:Aisupass/common/pages/desktop_page.dart';
 import 'package:Aisupass/common/pages/main_page.dart';
 import 'package:Aisupass/common/pages/open_source_license_page.dart';
+import 'package:Aisupass/common/widgets/app_background.dart';
 import 'package:Aisupass/features/ai/presentation/pages/ai_config_edit_page.dart';
 import 'package:Aisupass/features/ai/presentation/pages/ai_config_page.dart';
 import 'package:Aisupass/features/chat/presentation/pages/chat_page.dart';
@@ -13,6 +14,7 @@ import 'package:Aisupass/features/escalation/presentation/pages/kernel_profile_p
 import 'package:Aisupass/features/escalation/presentation/pages/manual_escalation_page.dart';
 import 'package:Aisupass/features/escalation/presentation/pages/run_log_page.dart';
 import 'package:Aisupass/features/escalation/presentation/pages/terminal_page.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 /// 全局路由路径常量。
@@ -109,74 +111,146 @@ class AppRoute {
 /// 业务路由表。
 ///
 /// 这里只放能正常打开的页面；兜底路由与错误页在 [appRouterProvider] 中追加。
+/// 每条路由都用 [AppRouteBackground] 包住页面：背景属于路由而不是全局，
+/// 侧滑返回时当前路由才能挡住下层内容，不露出两层叠加。
 final List<GoRoute> appRoutes = [
-  GoRoute(path: AppRoute.home, builder: (context, state) => const MainPage()),
-  GoRoute(path: AppRoute.chat, builder: (context, state) => const ChatPage()),
+  GoRoute(
+    path: AppRoute.home,
+    pageBuilder: (context, state) => MaterialPage(
+      key: state.pageKey,
+      child: const AppRouteBackground(child: MainPage()),
+    ),
+  ),
+  GoRoute(
+    path: AppRoute.chat,
+    pageBuilder: (context, state) => MaterialPage(
+      key: state.pageKey,
+      child: const AppRouteBackground(child: ChatPage()),
+    ),
+  ),
   GoRoute(
     path: AppRoute.aiConfig,
-    builder: (context, state) => const AiConfigPage(),
+    pageBuilder: (context, state) => MaterialPage(
+      key: state.pageKey,
+      child: const AppRouteBackground(child: AiConfigPage()),
+    ),
     routes: <RouteBase>[
       GoRoute(
         path: 'edit/:id',
-        builder: (context, state) => AiConfigEditPage(
-          configId: state.pathParameters['id'] ?? AppRoute.newConfigId,
+        pageBuilder: (context, state) => MaterialPage(
+          key: state.pageKey,
+          child: AppRouteBackground(
+            child: AiConfigEditPage(
+              configId: state.pathParameters['id'] ?? AppRoute.newConfigId,
+            ),
+          ),
         ),
       ),
     ],
   ),
   GoRoute(
     path: AppRoute.manualEscalation,
-    builder: (context, state) => const ManualEscalationPage(),
+    pageBuilder: (context, state) => MaterialPage(
+      key: state.pageKey,
+      child: const AppRouteBackground(child: ManualEscalationPage()),
+    ),
   ),
   GoRoute(
     path: AppRoute.manualEscalationTerminal,
-    builder: (context, state) =>
-        TerminalPage(initialAction: state.uri.queryParameters['action']),
+    pageBuilder: (context, state) => MaterialPage(
+      key: state.pageKey,
+      child: AppRouteBackground(
+        child: TerminalPage(initialAction: state.uri.queryParameters['action']),
+      ),
+    ),
   ),
   GoRoute(
     path: AppRoute.browser,
-    builder: (context, state) =>
-        InAppBrowserPage(initialUrl: state.uri.queryParameters['url'] ?? ''),
+    pageBuilder: (context, state) => MaterialPage(
+      key: state.pageKey,
+      child: AppRouteBackground(
+        child: InAppBrowserPage(
+          initialUrl: state.uri.queryParameters['url'] ?? '',
+        ),
+      ),
+    ),
   ),
   GoRoute(
     path: AppRoute.coolapkLogin,
-    builder: (context, state) => const CoolapkLoginPage(),
+    pageBuilder: (context, state) => MaterialPage(
+      key: state.pageKey,
+      child: const AppRouteBackground(child: CoolapkLoginPage()),
+    ),
   ),
   GoRoute(
     path: AppRoute.coolapkCaptcha,
-    builder: (context, state) => CoolapkCaptchaPage(
-      captchaId: state.uri.queryParameters['captchaId'] ?? '',
+    pageBuilder: (context, state) => MaterialPage(
+      key: state.pageKey,
+      child: AppRouteBackground(
+        child: CoolapkCaptchaPage(
+          captchaId: state.uri.queryParameters['captchaId'] ?? '',
+        ),
+      ),
     ),
   ),
   GoRoute(
     path: AppRoute.kernelProfile,
-    builder: (context, state) => KernelProfilePage(
-      initialTab: state.uri.queryParameters['tab'] == 'ghostkey' ? 1 : 0,
+    pageBuilder: (context, state) => MaterialPage(
+      key: state.pageKey,
+      child: AppRouteBackground(
+        child: KernelProfilePage(
+          initialTab: state.uri.queryParameters['tab'] == 'ghostkey' ? 1 : 0,
+        ),
+      ),
     ),
   ),
   GoRoute(
     path: AppRoute.kernelProfileEdit,
-    builder: (context, state) =>
-        KernelProfileEditPage(name: state.uri.queryParameters['name'] ?? ''),
+    pageBuilder: (context, state) => MaterialPage(
+      key: state.pageKey,
+      child: AppRouteBackground(
+        child: KernelProfileEditPage(
+          name: state.uri.queryParameters['name'] ?? '',
+        ),
+      ),
+    ),
   ),
   GoRoute(
     path: AppRoute.ghostLockProfile,
-    builder: (context, state) =>
-        GhostLockProfilePage(name: state.uri.queryParameters['name'] ?? ''),
+    pageBuilder: (context, state) => MaterialPage(
+      key: state.pageKey,
+      child: AppRouteBackground(
+        child: GhostLockProfilePage(
+          name: state.uri.queryParameters['name'] ?? '',
+        ),
+      ),
+    ),
   ),
   GoRoute(
     path: AppRoute.runLog,
-    builder: (context, state) =>
-        RunLogPage(openedFile: state.uri.queryParameters['file']),
+    pageBuilder: (context, state) => MaterialPage(
+      key: state.pageKey,
+      child: AppRouteBackground(
+        child: RunLogPage(openedFile: state.uri.queryParameters['file']),
+      ),
+    ),
   ),
   GoRoute(
     path: AppRoute.openSourceLicense,
-    builder: (context, state) => OpenSourceLicensePage(
-      initialDoc: int.tryParse(state.uri.queryParameters['doc'] ?? ''),
+    pageBuilder: (context, state) => MaterialPage(
+      key: state.pageKey,
+      child: AppRouteBackground(
+        child: OpenSourceLicensePage(
+          initialDoc: int.tryParse(state.uri.queryParameters['doc'] ?? ''),
+        ),
+      ),
     ),
   ),
   GoRoute(
     path: AppRoute.desktopHome,
-    builder: (context, state) => const DesktopPage(),
+    pageBuilder: (context, state) => MaterialPage(
+      key: state.pageKey,
+      child: const AppRouteBackground(child: DesktopPage()),
+    ),
   ),
 ];

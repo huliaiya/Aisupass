@@ -6871,6 +6871,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'执行 vivo / iQOO 有线提权（推载荷、LD_PRELOAD 注入、激活 KernelSU）'**
   String get chatToolDesc_escalation_run_vivo_wired;
+
+  /// 自定义导入载荷的内核标记
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义载荷（内核适用性由你判断）'**
+  String get escalationPayloadCustom;
 }
 
 class _AppLocalizationsDelegate

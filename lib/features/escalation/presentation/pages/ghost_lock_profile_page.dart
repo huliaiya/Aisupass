@@ -6,7 +6,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-import 'package:Aisupass/common/widgets/app_background.dart';
 import 'package:Aisupass/common/widgets/loading.dart';
 import 'package:Aisupass/common/widgets/ref_error.dart';
 import 'package:Aisupass/common/widgets/toast.dart';
@@ -137,47 +136,41 @@ class GhostLockProfilePage extends HookConsumerWidget {
           ),
         ],
       ),
-      body: Stack(
-        children: <Widget>[
-          const Positioned.fill(child: AppBackground()),
-          config == null
-              ? (failure.value != null
-                    ? RefError(onRetry: openSession)
-                    : const Loading())
-              : Column(
-                  children: <Widget>[
-                    GhostLockProfileStatusBar(
-                      config: config,
-                      builtin: source.builtin,
-                      user: source.user,
-                    ),
-                    Expanded(
-                      child: config.hasProfile
-                          ? GhostLockProfileTabs(
-                              config: config,
-                              draft: editDraft,
-                              onUpdated: (GhostLockProfileConfig next) =>
-                                  draft.value = next,
-                            )
-                          : Center(
-                              child: Padding(
-                                padding:
-                                    EdgeInsets.symmetric(horizontal: 32.w),
-                                child: Text(
-                                  l10n.kernelProfileEditorNotEditable,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 12.5.sp,
-                                    color: scheme.onSurfaceVariant,
-                                  ),
-                                ),
+      body: config == null
+          ? (failure.value != null
+                ? RefError(onRetry: openSession)
+                : const Loading())
+          : Column(
+              children: <Widget>[
+                GhostLockProfileStatusBar(
+                  config: config,
+                  builtin: source.builtin,
+                  user: source.user,
+                ),
+                Expanded(
+                  child: config.hasProfile
+                      ? GhostLockProfileTabs(
+                          config: config,
+                          draft: editDraft,
+                          onUpdated: (GhostLockProfileConfig next) =>
+                              draft.value = next,
+                        )
+                      : Center(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 32.w),
+                            child: Text(
+                              l10n.kernelProfileEditorNotEditable,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 12.5.sp,
+                                color: scheme.onSurfaceVariant,
                               ),
                             ),
-                    ),
-                  ],
+                          ),
+                        ),
                 ),
-        ],
-      ),
+              ],
+            ),
     );
   }
 
