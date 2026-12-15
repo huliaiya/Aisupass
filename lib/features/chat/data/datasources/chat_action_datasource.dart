@@ -7,7 +7,6 @@ import 'package:Aisupass/features/ai/data/datasources/ai_model_query_datasource.
 import 'package:Aisupass/features/ai/data/models/ai_config_dto.dart';
 import 'package:Aisupass/features/ai/domain/enums/ai_api_type.dart';
 import 'package:Aisupass/features/chat/data/datasources/chat_attachment_store.dart';
-import 'package:Aisupass/features/chat/data/datasources/chat_keepalive_channel.dart';
 import 'package:Aisupass/features/chat/domain/constants/chat_system_prompt.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_thinking_level.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_tool_status.dart';
@@ -25,7 +24,7 @@ import 'package:dio/dio.dart';
 /// 失败不抛异常，而是以 [ChatStreamFailed] 结束，附带原始返回，
 /// 便于在对话流里直接展示真实报错。
 class ChatActionDatasource {
-  ChatActionDatasource({Dio? dio, ChatKeepaliveChannel? keepaliveChannel})
+  ChatActionDatasource({Dio? dio})
     : _dio =
           dio ??
           Dio(
@@ -35,11 +34,9 @@ class ChatActionDatasource {
               receiveTimeout: const Duration(minutes: 5),
               sendTimeout: const Duration(seconds: 20),
             ),
-          ),
-      _keepaliveChannel = keepaliveChannel ?? const ChatKeepaliveChannel();
+          );
 
   final Dio _dio;
-  final ChatKeepaliveChannel _keepaliveChannel;
 
   /// 连接阶段最多额外重试 2 次，退避 1s / 2s。
   static const int _maxConnectRetries = 2;
@@ -60,8 +57,8 @@ class ChatActionDatasource {
     ChatThinkingLevel thinking = ChatThinkingLevel.off,
   }) async* {
     final _ResponseLog responseLog = _ResponseLog(_debugEnabled);
-    // 保活失败只是少了前台服务兜底，对话照常进行，所以这里不检查 acquire 结果。
-    await _keepaliveChannel.acquire();
+    // 保活由 ChatStreamSession 在整轮（含工具执行）层面持有；这里只管响应日志，
+    // 若在此处 release 会提前关掉 session 的保活，让工具执行窗口裸奔。
     try {
       yield* _streamChat(
         config: config,
@@ -71,9 +68,6 @@ class ChatActionDatasource {
         responseLog: responseLog,
       );
     } finally {
-      // async* 的 finally 在正常结束、异常和消费端取消时都会执行，
-      // 因此 acquire/release 必定成对；await 保证取消时 release 真正发出。
-      await _keepaliveChannel.release();
       responseLog.flush();
     }
   }

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer' show log;
 
 import 'package:Aisupass/features/ai/domain/models/ai_config.dart';
+import 'package:Aisupass/features/chat/data/datasources/chat_keepalive_channel.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_notice.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_role.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_thinking_level.dart';
@@ -24,12 +25,22 @@ class ChatStreamSession {
     required this.sessionId,
     required List<ChatTurn> initialTurns,
     this.title,
-  }) : turns = <ChatTurn>[...initialTurns];
+    ChatKeepaliveChannel? keepalive,
+  }) : keepalive = keepalive ?? const ChatKeepaliveChannel(),
+       turns = <ChatTurn>[...initialTurns];
 
   final String sessionId;
 
   /// 首条消息生成的会话标题，仅在落盘时由会话自己决定是否采用。
   final String? title;
+
+  /// 整轮（含工具执行）的前台保活；单次 HTTP 流级别的那层在 datasource 里，
+  /// 这层覆盖工具执行窗口——模型返回 tool_calls 后流就结束了，而提权工具可能在
+  /// 原生侧跑很久，那段间隙若没有保活，切后台会被系统冻结。
+  final ChatKeepaliveChannel keepalive;
+
+  /// 是否由本会话持有保活：挂起时会归还，避免等用户时白占着 WakeLock。
+  bool _keepaliveHeld = false;
 
   /// 当前累积的轮次，外部只读。
   List<ChatTurn> turns;
@@ -105,100 +116,123 @@ class ChatStreamSession {
     bool autoRetry = false,
     ChatThinkingLevel thinking = ChatThinkingLevel.off,
   }) async {
-    // 不设轮次上限：模型自己决定何时收尾，由用户随时停止或取消。
-    while (true) {
-      final String turnId = _nextId();
-      final Stopwatch watch = Stopwatch()..start();
-      _toolSlots.clear();
-      turns = <ChatTurn>[
-        ...turns,
-        ChatTurn(
-          id: turnId,
-          role: ChatRole.assistant,
-          text: '',
-          reasoning: '',
-          toolCalls: const <ChatToolCall>[],
-          streaming: true,
-          error: '',
-          notice: ChatNotice.none,
-          createdAt: DateTime.now(),
-          duration: Duration.zero,
-          usage: ChatUsage.empty,
-        ),
-      ];
-      _publish();
+    // 整轮保活：覆盖多次模型调用之间的工具执行窗口。取消/异常都由 finally 归还。
+    await keepalive.acquire();
+    _keepaliveHeld = true;
+    try {
+      // 不设轮次上限：模型自己决定何时收尾，由用户随时停止或取消。
+      while (true) {
+        final String turnId = _nextId();
+        final Stopwatch watch = Stopwatch()..start();
+        _toolSlots.clear();
+        turns = <ChatTurn>[
+          ...turns,
+          ChatTurn(
+            id: turnId,
+            role: ChatRole.assistant,
+            text: '',
+            reasoning: '',
+            toolCalls: const <ChatToolCall>[],
+            streaming: true,
+            error: '',
+            notice: ChatNotice.none,
+            createdAt: DateTime.now(),
+            duration: Duration.zero,
+            usage: ChatUsage.empty,
+          ),
+        ];
+        _publish();
 
-      await _streamRoundWithRetry(
-        repository: repository,
-        config: config,
-        tools: tools,
-        turnId: turnId,
-        autoRetry: autoRetry,
-        thinking: thinking,
-      );
-      watch.stop();
-      _updateTurn(
-        turnId,
-        (ChatTurn item) => item.copyWith(duration: watch.elapsed),
-      );
-      if (cancelled) return;
+        await _streamRoundWithRetry(
+          repository: repository,
+          config: config,
+          tools: tools,
+          turnId: turnId,
+          autoRetry: autoRetry,
+          thinking: thinking,
+        );
+        watch.stop();
+        _updateTurn(
+          turnId,
+          (ChatTurn item) => item.copyWith(duration: watch.elapsed),
+        );
+        if (cancelled) return;
 
-      final ChatTurn? turn = _turnById(turnId);
-      if (turn == null || turn.hasError) return;
+        final ChatTurn? turn = _turnById(turnId);
+        if (turn == null || turn.hasError) return;
 
-      if (turn.toolCalls.isEmpty) {
-        if (turn.text.trim().isEmpty) {
+        if (turn.toolCalls.isEmpty) {
+          if (turn.text.trim().isEmpty) {
+            _updateTurn(
+              turnId,
+              (ChatTurn item) => item.copyWith(
+                notice: ChatNotice.emptyReply,
+                streaming: false,
+              ),
+            );
+          } else {
+            _updateTurn(
+              turnId,
+              (ChatTurn item) => item.copyWith(streaming: false),
+            );
+          }
+          return;
+        }
+
+        _updateTurn(turnId, (ChatTurn item) => item.copyWith(streaming: false));
+        final bool awaitsUser = await _executeTools(turnId, tools);
+        // 只在 debug 打：定位「工具已声明 awaitsUser 却没挂起」到底是哪一环丢了。
+        assert(() {
+          final ChatTurn? t = _turnById(turnId);
+          final String calls = (t?.toolCalls ?? const <ChatToolCall>[])
+              .map(
+                (ChatToolCall c) =>
+                    '${c.name}[${c.status.name}]='
+                    '${c.result.length > 90 ? c.result.substring(0, 90) : c.result}',
+              )
+              .join(' | ');
+          log(
+            'chat.pause: turn=$turnId awaitsUser=$awaitsUser calls=$calls',
+            name: 'chat.pause',
+          );
+          return true;
+        }());
+        if (cancelled) return;
+
+        // 本轮渲染了需要用户操作的组件：原地挂起，等用户完成后再继续。
+        if (awaitsUser) {
+          // 等用户操作可能很久，先归还保活，不白占着 WakeLock 和通知。
+          if (_keepaliveHeld) {
+            await keepalive.release();
+            _keepaliveHeld = false;
+          }
+          awaitTurnId = turnId;
           _updateTurn(
             turnId,
-            (ChatTurn item) =>
-                item.copyWith(notice: ChatNotice.emptyReply, streaming: false),
+            (ChatTurn item) => item.copyWith(notice: ChatNotice.awaitingUser),
           );
-        } else {
-          _updateTurn(turnId, (ChatTurn item) => item.copyWith(streaming: false));
+          _userAction = Completer<void>();
+          await _userAction!.future;
+          _userAction = null;
+          awaitTurnId = '';
+          if (cancelled) return;
+          // 用户已完成：重新借保活，带本轮工具结果继续下一轮。
+          if (!_keepaliveHeld) {
+            await keepalive.acquire();
+            _keepaliveHeld = true;
+          }
+          _updateTurn(
+            turnId,
+            (ChatTurn item) => item.copyWith(notice: ChatNotice.none),
+          );
+          continue;
         }
-        return;
       }
-
-      _updateTurn(turnId, (ChatTurn item) => item.copyWith(streaming: false));
-      final bool awaitsUser = await _executeTools(turnId, tools);
-      // 只在 debug 打：定位「工具已声明 awaitsUser 却没挂起」到底是哪一环丢了。
-      assert(() {
-        final ChatTurn? t = _turnById(turnId);
-        final String calls =
-            (t?.toolCalls ?? const <ChatToolCall>[])
-                .map(
-                  (ChatToolCall c) =>
-                      '${c.name}[${c.status.name}]='
-                      '${c.result.length > 90 ? c.result.substring(0, 90) : c.result}',
-                )
-                .join(' | ');
-        log(
-          'chat.pause: turn=$turnId awaitsUser=$awaitsUser calls=$calls',
-          name: 'chat.pause',
-        );
-        return true;
-      }());
-      if (cancelled) return;
-
-      // 本轮渲染了需要用户操作的组件：原地挂起，等用户完成后再继续。
-      if (awaitsUser) {
-        awaitTurnId = turnId;
-        _updateTurn(
-          turnId,
-          (ChatTurn item) => item.copyWith(notice: ChatNotice.awaitingUser),
-        );
-        _userAction = Completer<void>();
-        await _userAction!.future;
-        _userAction = null;
-        awaitTurnId = '';
-        if (cancelled) return;
-        // 用户已完成：清掉提示，带着本轮工具结果继续下一轮，
-        // 不重发请求、不重建会话上下文。
-        _updateTurn(
-          turnId,
-          (ChatTurn item) => item.copyWith(notice: ChatNotice.none),
-        );
-        continue;
+    } finally {
+      // 整轮结束/取消/异常：保活必须归还，否则前台通知和 WakeLock 一直挂着。
+      if (_keepaliveHeld) {
+        await keepalive.release();
+        _keepaliveHeld = false;
       }
     }
   }
@@ -374,7 +408,10 @@ class ChatStreamSession {
           return item.copyWith(toolCalls: calls);
         });
 
-      case ChatStreamUsage(:final int promptTokens, :final int completionTokens):
+      case ChatStreamUsage(
+        :final int promptTokens,
+        :final int completionTokens,
+      ):
         _updateTurn(turnId, (ChatTurn item) {
           final ChatUsage added = ChatUsage(
             promptTokens: promptTokens,

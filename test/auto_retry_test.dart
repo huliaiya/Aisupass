@@ -2,6 +2,7 @@ import 'package:Aisupass/core/providers/auto_retry_provider.dart';
 import 'package:Aisupass/core/storage/preferences_store.dart';
 import 'package:Aisupass/features/ai/domain/enums/ai_api_type.dart';
 import 'package:Aisupass/features/ai/domain/models/ai_config.dart';
+import 'package:Aisupass/features/chat/data/datasources/chat_keepalive_channel.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_notice.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_role.dart';
 import 'package:Aisupass/features/chat/domain/enums/chat_thinking_level.dart';
@@ -32,7 +33,10 @@ void main() {
       final ProviderContainer container = ProviderContainer();
       addTearDown(container.dispose);
 
-      expect(await container.read(autoRetryProvider.notifier).resolve(), isTrue);
+      expect(
+        await container.read(autoRetryProvider.notifier).resolve(),
+        isTrue,
+      );
       expect(container.read(autoRetryProvider), isTrue);
     });
 
@@ -60,7 +64,10 @@ void main() {
 
       final PreferencesStore store = PreferencesStore();
       expect(
-        await store.read<bool>(AutoRetryNotifier.storageKey, defaultValue: false),
+        await store.read<bool>(
+          AutoRetryNotifier.storageKey,
+          defaultValue: false,
+        ),
         isTrue,
       );
     });
@@ -68,9 +75,9 @@ void main() {
 
   group('ChatStreamSession 自动重试', () {
     test('开关关闭时失败不重试', () async {
-      final _FakeRepository repository = _FakeRepository(<Stream<ChatStreamEvent> Function()>[
-        () => _failing(),
-      ]);
+      final _FakeRepository repository = _FakeRepository(
+        <Stream<ChatStreamEvent> Function()>[() => _failing()],
+      );
       final ChatStreamSession session = _session();
 
       await session.run(
@@ -84,12 +91,14 @@ void main() {
     });
 
     test('干净失败后重试一次并成功', () async {
-      final _FakeRepository repository = _FakeRepository(<Stream<ChatStreamEvent> Function()>[
-        () => _failing(),
-        () => Stream<ChatStreamEvent>.fromIterable(
-          const <ChatStreamEvent>[ChatTextDelta('重试成功')],
-        ),
-      ]);
+      final _FakeRepository repository = _FakeRepository(
+        <Stream<ChatStreamEvent> Function()>[
+          () => _failing(),
+          () => Stream<ChatStreamEvent>.fromIterable(const <ChatStreamEvent>[
+            ChatTextDelta('重试成功'),
+          ]),
+        ],
+      );
       final ChatStreamSession session = _session();
 
       await session.run(
@@ -106,9 +115,9 @@ void main() {
     });
 
     test('已经收到正文后失败不重试，保留已收到的内容', () async {
-      final _FakeRepository repository = _FakeRepository(<Stream<ChatStreamEvent> Function()>[
-        () => _partiallyFailing('已收到的内容'),
-      ]);
+      final _FakeRepository repository = _FakeRepository(
+        <Stream<ChatStreamEvent> Function()>[() => _partiallyFailing('已收到的内容')],
+      );
       final ChatStreamSession session = _session();
 
       await session.run(
@@ -125,9 +134,9 @@ void main() {
     });
 
     test('只收到思考内容后失败同样不重试', () async {
-      final _FakeRepository repository = _FakeRepository(<Stream<ChatStreamEvent> Function()>[
-        () => _reasoningThenFailing(),
-      ]);
+      final _FakeRepository repository = _FakeRepository(
+        <Stream<ChatStreamEvent> Function()>[() => _reasoningThenFailing()],
+      );
       final ChatStreamSession session = _session();
 
       await session.run(
@@ -142,9 +151,9 @@ void main() {
     });
 
     test('连续失败时重试次数有上限', () async {
-      final _FakeRepository repository = _FakeRepository(<Stream<ChatStreamEvent> Function()>[
-        () => _failing(),
-      ]);
+      final _FakeRepository repository = _FakeRepository(
+        <Stream<ChatStreamEvent> Function()>[() => _failing()],
+      );
       final ChatStreamSession session = _session();
 
       await session.run(
@@ -173,6 +182,7 @@ AiConfig _config() => const AiConfig(
 
 ChatStreamSession _session() => ChatStreamSession(
   sessionId: 'session-1',
+  keepalive: const ChatKeepaliveChannel.silent(),
   initialTurns: <ChatTurn>[
     ChatTurn(
       id: 'turn-user',

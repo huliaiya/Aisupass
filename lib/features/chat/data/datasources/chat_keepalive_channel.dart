@@ -4,13 +4,18 @@ import 'package:flutter/services.dart';
 ///
 /// invokeMethod 的异常一律吞掉并降级为失败结果——保活不可用不能影响对话本身。
 class ChatKeepaliveChannel {
-  const ChatKeepaliveChannel({MethodChannel? channel})
+  const ChatKeepaliveChannel({MethodChannel? channel, this.silent = false})
     : _channel = channel ?? const MethodChannel('aisupass/chat_keepalive');
 
+  /// 测试用：不碰平台通道，直接返回成功，避免无 binding 环境下 invokeMethod 抛错。
+  const ChatKeepaliveChannel.silent() : this(silent: true);
+
   final MethodChannel _channel;
+  final bool silent;
 
   /// 在请求发出前借用保活；失败时返回 reason，调用方不必特殊处理。
   Future<ChatKeepaliveResult> acquire() async {
+    if (silent) return const ChatKeepaliveResult(success: true);
     try {
       final Object? raw = await _channel.invokeMethod<Map<Object?, Object?>>(
         'acquire',
@@ -24,6 +29,7 @@ class ChatKeepaliveChannel {
 
   /// 流结束（含取消）后归还；无论结果如何调用方都只能执行一次。
   Future<ChatKeepaliveResult> release() async {
+    if (silent) return const ChatKeepaliveResult(success: true);
     try {
       final Object? raw = await _channel.invokeMethod<Map<Object?, Object?>>(
         'release',
