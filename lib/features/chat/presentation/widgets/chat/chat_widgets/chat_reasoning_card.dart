@@ -21,6 +21,9 @@ class ChatReasoningCard extends HookWidget {
     this.active = false,
   });
 
+  /// 折叠态预览滚动区的标识，便于测试定位（外壳也有一层滚动区）。
+  static const Key previewScrollKey = Key('chat_reasoning_preview_scroll');
+
   /// 折叠态露出的行数。
   static const int collapsedLines = 2;
 
@@ -39,6 +42,18 @@ class ChatReasoningCard extends HookWidget {
     final ValueNotifier<bool> expanded = useState(false);
     final ObjectRef<Stopwatch?> stopwatch = useRef<Stopwatch?>(null);
     final ValueNotifier<Duration?> elapsed = useState<Duration?>(null);
+
+    // 折叠态两行预览是滚动区：思考中跟着最新文本走，用户手动滑过后暂停跟随。
+    final ScrollController previewScroll = useScrollController();
+    final ValueNotifier<bool> userScrolled = useState(false);
+    useEffect(() {
+      if (userScrolled.value || expanded.value) return null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!previewScroll.hasClients) return;
+        previewScroll.jumpTo(previewScroll.position.maxScrollExtent);
+      });
+      return null;
+    }, <Object?>[reasoning, active, expanded.value, userScrolled.value]);
 
     // 思考进行中用呼吸式明暗变化代替转圈：图标保持脑子，动画只表示「还在想」。
     final AnimationController pulse = useAnimationController(
@@ -156,14 +171,29 @@ class ChatReasoningCard extends HookWidget {
                 ),
               ),
             ),
-            // 折叠态用 Text 才能拿到省略号；展开态换成可选中的全文。
+            // 折叠态是固定两行高度的滚动区：能手动滑、思考中自动跟到最新；
+            // 展开态换成不限高的可选中全文。
             child: expanded.value
                 ? SelectableText(text, style: bodyStyle)
-                : Text(
-                    text,
-                    maxLines: collapsedLines,
-                    overflow: TextOverflow.ellipsis,
-                    style: bodyStyle,
+                : SizedBox(
+                    height:
+                        (isDesktop ? 12.5 : 12.5.sp) * 1.55 * collapsedLines,
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: (ScrollNotification notification) {
+                        // 只有用户主动拖动才暂停自动跟随；程序 jumpTo 不触发 dimension change 之外的 drag。
+                        if (notification is ScrollUpdateNotification &&
+                            notification.dragDetails != null) {
+                          userScrolled.value = true;
+                        }
+                        return false;
+                      },
+                      child: SingleChildScrollView(
+                        key: previewScrollKey,
+                        controller: previewScroll,
+                        scrollDirection: Axis.vertical,
+                        child: Text(text, style: bodyStyle),
+                      ),
+                    ),
                   ),
           ),
         ],
